@@ -14,12 +14,14 @@
  *                  held 1.5 s: the piece back to its recipe */
 #include "fastmath.h"
 
-/* the pages, one a layer (a button each); SELECT steps through them in this order */
-enum { V_GARDEN, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, NVIEWS };
-static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Pad", "Bells", "Bass", "Pulse", "Space", "Setup"};
-static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO};
+/* the pages, one a layer (a button each); SELECT steps through them in this order. Live (the GARDEN
+ * organisms) has no button of its own: SELECT reaches it after Setup, and SELECT-held or PRESETS picks the
+ * organism it edits. */
+enum { V_GARDEN, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_LIVE, NVIEWS };
+static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Pad", "Bells", "Bass", "Pulse", "Space", "Setup", "Live"};
+static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF};
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
-enum { K_LEDS = 100, K_CPU, K_NONE };
+enum { K_LEDS = 100, K_CPU, K_NONE, K_ORGACT, K_ORGPROB, K_ORGDENS, K_ORGMOT };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_TEMPO, P_EVOLVE, P_MOTION, P_DRIFT},
     {P_PAD, P_SWELL, P_BRIGHT, P_PADTONE},
@@ -28,6 +30,7 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_PULSE, P_HITS, P_SWING, P_HATS},
     {P_ECHO, P_ETIME, P_REVERB, P_SIZE},
     {P_ROOT, P_TUNE, P_MIDI, K_LEDS},
+    {K_ORGACT, K_ORGPROB, K_ORGDENS, K_ORGMOT},
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Evolve", "Motion", "Drift"},
@@ -37,6 +40,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Level", "Hits", "Swing", "Hats"},
     {"Echo", "Echo time", "Reverb", "Size"},
     {"Root", "Tune", "MIDI out", "Lights"},
+    {"Activity", "Probability", "Density", "Motion"},
 };
 
 /* the screen's colours: the cover of Ambient 1: Music for Airports (1978), as the web app and the site.
@@ -61,6 +65,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
 
 static struct {
     uint8_t view;
+    uint8_t sel_org;                   /* the Live page's organism (ORG_PAD..ORG_PULSE) */
     uint32_t btn, keys, btn_used;
     uint32_t enc_t[NE];
     uint8_t enc_run[NE];               /* detents in the current quick run, per knob (accel) */
@@ -156,14 +161,28 @@ static const char *mode_name(void)
 }
 
 /* ------------------------------------------------------------ values --- */
+static int org_sel(void) { return ui.sel_org < N_ORG ? ui.sel_org : ORG_PAD; }
+
 static int knob_get(int k)
 {
+    org_param_t *o;
     if (k < P_NPARAMS)
         return proj.par[k];
     if (k == K_LEDS)
         return proj.leds;
     if (k == K_CPU)
         return (int)plat_cpu_pct();
+    o = gen_org_param((org_id_t)org_sel());
+    if (!o)
+        return 0;
+    if (k == K_ORGACT)
+        return o->activity;
+    if (k == K_ORGPROB)
+        return o->probability;
+    if (k == K_ORGDENS)
+        return o->density;
+    if (k == K_ORGMOT)
+        return o->motion;
     return 0;
 }
 static void knob_range(int k, int *lo, int *hi)
@@ -173,14 +192,26 @@ static void knob_range(int k, int *lo, int *hi)
         *hi = en_param_info(k)->hi;
     } else {
         *lo = 0;
-        *hi = k == K_LEDS ? 2 : k == K_CPU ? 100 : 0;
+        *hi = k == K_LEDS ? 2 : (k == K_CPU || k >= K_ORGACT) ? 100 : 0;
     }
 }
 static const char *knob_name(int k)
 {
     if (k < P_NPARAMS)
         return en_param_info(k)->name;
-    return k == K_LEDS ? "Lights" : k == K_CPU ? "CPU" : "";
+    if (k == K_LEDS)
+        return "Lights";
+    if (k == K_CPU)
+        return "CPU";
+    if (k == K_ORGACT)
+        return "Activity";
+    if (k == K_ORGPROB)
+        return "Probability";
+    if (k == K_ORGDENS)
+        return "Density";
+    if (k == K_ORGMOT)
+        return "Motion";
+    return "";
 }
 static void knob_text(int k, char *b)
 {
@@ -197,6 +228,8 @@ static void knob_text(int k, char *b)
             b++;
         *b++ = '%';
         *b = 0;
+    } else if (k >= K_ORGACT) {                  /* the organism's 0..100 values, as plain numbers */
+        itoa_u((uint32_t)v, b);
     } else {
         b[0] = 0;
     }
@@ -216,6 +249,17 @@ static void knob_set(int k, int v)
         en_set(k, v);
     } else if (k == K_LEDS) {
         proj.leds = (uint8_t)v;
+    } else if (k >= K_ORGACT) {
+        org_param_t o = *gen_org_param((org_id_t)org_sel());
+        if (k == K_ORGACT)
+            o.activity = (uint8_t)v;
+        else if (k == K_ORGPROB)
+            o.probability = (uint8_t)v;
+        else if (k == K_ORGDENS)
+            o.density = (uint8_t)v;
+        else if (k == K_ORGMOT)
+            o.motion = (uint8_t)v;
+        gen_org_set((org_id_t)org_sel(), &o);
     }
     mark_dirty();
 }
@@ -296,6 +340,45 @@ static void set_view(int v)
 {
     ui.view = (uint8_t)v;
     ui.touched = -1;
+}
+
+/* the Live page: step the selected organism (Pad, Bells, Bass, Pulse) and say it with its state */
+static void org_step(int dir)
+{
+    int o = (org_sel() + (dir > 0 ? 1 : N_ORG - 1)) % N_ORG;
+    ui.sel_org = (uint8_t)o;
+    say((char *)gen_org_name((org_id_t)o), gen_org_param((org_id_t)o)->activity ? "ACTIVE" : "DORMANT");
+}
+
+/* the routing the ALGORITHM encoder cycles on the Live page: both, internal, USB, off */
+static const uint8_t ROUTE_CYCLE[4] = {DEST_INTERNAL | DEST_USB, DEST_INTERNAL, DEST_USB, 0};
+
+static void org_route(int dir)                  /* on Live: the ALGORITHM encoder steps the routing */
+{
+    static const char *const N[4] = {"BOTH", "INTERNAL", "USB", "OFF"};
+    dest_mask_t cur = gen_dest_mask((org_id_t)org_sel());
+    int i = 0, k;
+    for (k = 0; k < 4; k++)
+        if (ROUTE_CYCLE[k] == cur)
+            i = k;
+    i = (i + (dir > 0 ? 1 : 3)) & 3;
+    gen_set_dest((org_id_t)org_sel(), ROUTE_CYCLE[i]);
+    ui.touched = -1;
+    mark_dirty();
+    say((char *)gen_org_name((org_id_t)org_sel()), N[i]);
+}
+
+/* the routing, for the header's Live tag */
+static const char *route_text(void)
+{
+    dest_mask_t d = gen_dest_mask((org_id_t)org_sel());
+    if (d == (DEST_INTERNAL | DEST_USB))
+        return "1+USB";
+    if (d == DEST_INTERNAL)
+        return "INT";
+    if (d == DEST_USB)
+        return "USB";
+    return "OFF";
 }
 
 static void button(int b)
@@ -415,17 +498,22 @@ static void input(void)
     if (btn || keys || ch)
         ui.act_t = plat_ms();
     midi_in();
-    if ((e = plat_enc(EN_SELECT)) != 0) {        /* SELECT: the pages; with HOME held, the tempo */
+    if ((e = plat_enc(EN_SELECT)) != 0) {        /* SELECT: the pages; with HOME held, the tempo (or, on
+                                                   * Live, the organism) */
         if (btn >> B_HOME & 1u) {
-            turn(EN_SELECT, P_TEMPO, e);
             ui.btn_used |= 1u << B_HOME;
-            if (ui.view == V_GARDEN) {           /* Tempo is the Garden's first knob */
-                ui.touched = 0;
-                ui.touch_until = plat_ms() + 1200u;
+            if (ui.view == V_LIVE) {
+                org_step(e);
             } else {
-                char t[8];
-                itoa_u((uint32_t)proj.par[P_TEMPO], t);
-                say("TEMPO", t);
+                turn(EN_SELECT, P_TEMPO, e);
+                if (ui.view == V_GARDEN) {           /* Tempo is the Garden's first knob */
+                    ui.touched = 0;
+                    ui.touch_until = plat_ms() + 1200u;
+                } else {
+                    char t[8];
+                    itoa_u((uint32_t)proj.par[P_TEMPO], t);
+                    say("TEMPO", t);
+                }
             }
         } else {
             int v = (int)ui.view + (e > 0 ? 1 : -1);
@@ -434,12 +522,18 @@ static void input(void)
         }
         ui.turn_t = plat_ms();
     }
-    if ((e = plat_enc(EN_ALGO)) != 0) {
-        set_mode(proj.par[P_MODE] + (e > 0 ? 1 : -1));
+    if ((e = plat_enc(EN_ALGO)) != 0) {          /* ALGORITHM: the mode; on Live, the organism's routing */
+        if (ui.view == V_LIVE)
+            org_route(e);
+        else
+            set_mode(proj.par[P_MODE] + (e > 0 ? 1 : -1));
         ui.turn_t = plat_ms();
     }
-    if ((e = plat_enc(EN_PRESET)) != 0) {
-        set_piece(proj.piece + (e > 0 ? 1 : -1));
+    if ((e = plat_enc(EN_PRESET)) != 0) {        /* PRESETS: the piece; on Live, the organism */
+        if (ui.view == V_LIVE)
+            org_step(e);
+        else
+            set_piece(proj.piece + (e > 0 ? 1 : -1));
         ui.turn_t = plat_ms();
     }
     if ((btn >> B_SAVE & 1u) && !ui.reset_done && plat_ms() - ui.down_t[B_SAVE] > RESET_HOLD) {
@@ -667,6 +761,8 @@ static void draw_header(void)
     uint32_t h = hash(hash(hash(2166136261u, proj.piece | (uint32_t)proj.par[P_ROOT] << 8 | (uint32_t)proj.pool << 12),
                            en_playing | ui.dirty << 4 | (uint32_t)msg << 5 | (uint32_t)en_ext << 6 | (uint32_t)proj.par[P_MODE] << 8),
                       (uint32_t)proj.par[P_TEMPO] | (ui.view == V_SETUP ? plat_cpu_pct() << 8 : 0u) |
+                      (ui.view == V_LIVE ? ((uint32_t)ui.sel_org << 9 | (uint32_t)gen_org_param((org_id_t)org_sel())->activity << 16 |
+                      (uint32_t)gen_dest_mask((org_id_t)org_sel()) << 21) : 0u) |
                       (uint32_t)(batt() + 1) << 24);
     if (msg)
         h = hash(hash(h, (uint32_t)ui.msg[0][0] << 8 | ui.msg[0][1]), ui.msg_until);
@@ -716,14 +812,25 @@ static void draw_header(void)
             for (j = 0; j < 5; j++)
                 cv_rect(x + 2 + j, 9 + j, 1, 11 - 2 * j, K_DIM);
         }
-        w = text_w(&FONT_B, piece_name(proj.piece)) + 12;   /* the piece, in a coral tag */
-        cv_round(4, 4, w, 20, 6, K_TEXT);
-        cv_text(10, 6, &FONT_B, piece_name(proj.piece), K_BG);
-        w += 10;                                  /* the root, then the mode, where they clear the right side */
-        if (w + text_w(&FONT_XS, EN_NOTE_NAME[proj.par[P_ROOT]]) + 4 <= x) {
-            w = cv_text(w, 8, &FONT_XS, EN_NOTE_NAME[proj.par[P_ROOT]], K_TEXT);
-            if (w + 3 + text_w(&FONT_XS, mode_name()) + 4 <= x)
-                cv_text(w + 3, 8, &FONT_XS, mode_name(), K_DIM);
+        if (ui.view == V_LIVE) {                     /* the selected organism, its state and routing */
+            const char *on = gen_org_name((org_id_t)org_sel());
+            const char *st = gen_org_param((org_id_t)org_sel())->activity ? "active" : "dormant";
+            w = text_w(&FONT_B, on) + 12;
+            cv_round(4, 4, w, 20, 6, K_TEXT);
+            cv_text(10, 6, &FONT_B, on, K_BG);
+            cv_text(w + 4, 8, &FONT_XS, st, gen_org_param((org_id_t)org_sel())->activity ? K_ACC : K_DIM);
+            w += 4 + text_w(&FONT_XS, st);
+            cv_text(w + 4, 8, &FONT_XS, route_text(), K_DIM);
+        } else {
+            w = text_w(&FONT_B, piece_name(proj.piece)) + 12;   /* the piece, in a coral tag */
+            cv_round(4, 4, w, 20, 6, K_TEXT);
+            cv_text(10, 6, &FONT_B, piece_name(proj.piece), K_BG);
+            w += 10;                         /* the root, then the mode, where they clear the right side */
+            if (w + text_w(&FONT_XS, EN_NOTE_NAME[proj.par[P_ROOT]]) + 4 <= x) {
+                w = cv_text(w, 8, &FONT_XS, EN_NOTE_NAME[proj.par[P_ROOT]], K_TEXT);
+                if (w + 3 + text_w(&FONT_XS, mode_name()) + 4 <= x)
+                    cv_text(w + 3, 8, &FONT_XS, mode_name(), K_DIM);
+            }
         }
     }
     cv_blit(0, 0);
@@ -988,7 +1095,8 @@ static void draw_knobs(void)
 static void leds(void)
 {
     uint32_t b = 0, k = 0, i, ap = pool_abs();
-    b |= 1u << VIEW_BTN[ui.view];
+    if (VIEW_BTN[ui.view] < NB)
+        b |= 1u << VIEW_BTN[ui.view];
     if (en_playing)
         b |= 1u << B_PLAY;
     if (en_frozen)
@@ -1342,6 +1450,7 @@ static void speak_dump(void)
     static const char *const WARN[][2] = {{"THE ROOT STAYS", "(SETUP)"}, {"3 NOTES", "AT LEAST"},
                                           {"NOT SAVED", "FLASH ERROR"}};
     project_t keep = proj;
+    org_param_t keep_org = *gen_org_param((org_id_t)(ui.sel_org < N_ORG ? ui.sel_org : ORG_PAD));
     uint8_t keep_view = ui.view, keep_help = ui.help, keep_dirty = ui.dirty, keep_play = sp_tp.playing;
     uint8_t keep_ext = en_ext, keep_frozen = en_frozen, keep_rest = en_pulse_rest;
     int v, i, x, lo, hi;
@@ -1356,7 +1465,18 @@ static void speak_dump(void)
             for (x = lo; x <= hi; x++) {
                 if (k < P_NPARAMS)
                     proj.par[k] = (int16_t)x;
-                else
+                else if (k >= K_ORGACT) {
+                    org_param_t o = *gen_org_param((org_id_t)org_sel());
+                    if (k == K_ORGACT)
+                        o.activity = (uint8_t)x;
+                    else if (k == K_ORGPROB)
+                        o.probability = (uint8_t)x;
+                    else if (k == K_ORGDENS)
+                        o.density = (uint8_t)x;
+                    else if (k == K_ORGMOT)
+                        o.motion = (uint8_t)x;
+                    gen_org_set((org_id_t)org_sel(), &o);
+                } else
                     proj.leds = (uint8_t)x;
                 sp_n = 0;
                 sp_knob(v, i);
@@ -1440,6 +1560,7 @@ static void speak_dump(void)
         sp_print("MSG", t);
     }
     proj = keep;
+    gen_org_set((org_id_t)(ui.sel_org < N_ORG ? ui.sel_org : ORG_PAD), &keep_org);
     sp_print("MSG", "Tempo EXT");
     sp_print("MSG", "Tempo 72");
     for (x = 0; x <= 4; x++)                          /* the battery, at the end of WHERE's first part */

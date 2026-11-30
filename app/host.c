@@ -45,6 +45,24 @@ int app_expect(const char *what, int *got)
                 g += en_loop_note[l][i] >= 0;
     } else if (!strncmp(what, "par", 3))          /* parN: parameter N (amb.h P_*) */
         g = proj.par[atoi(what + 3)];
+    else if (!strcmp(what, "org")) {             /* the Live page's selected organism (org_id_t) */
+        g = ui.sel_org;
+    } else if (!strncmp(what, "orgact", 6) || !strncmp(what, "orgprob", 7) ||
+               !strncmp(what, "orgdens", 7) || !strncmp(what, "orgmot", 6)) {   /* the selected organism's control */
+        org_param_t *o = gen_org_param((org_id_t)ui.sel_org);
+        if (o) {
+            if (!strncmp(what, "orgact", 6))
+                g = o->activity;
+            else if (!strncmp(what, "orgprob", 7))
+                g = o->probability;
+            else if (!strncmp(what, "orgdens", 7))
+                g = o->density;
+            else
+                g = o->motion;
+        } else
+            g = -1;
+    } else if (!strcmp(what, "orgroute"))        /* the selected organism's destinations (DEST_* bits) */
+        g = (int)gen_dest_mask((org_id_t)ui.sel_org);
     else
         return 0;
     *got = g;
@@ -76,6 +94,49 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             o.slot[i].pool = proj.slot[i].pool;
         }
         o.slot[proj.piece].par[P_PAD] = o.par[P_PAD];
+        plat_store_save(OBJ_PROJ, &o, sizeof o);
+        return 1;
+    }
+    if (!strcmp(cmd, "storev4")) {               /* the project as before the GARDEN organisms, format 4 */
+        static project_v4_t o;
+        int i, k;
+        memset(&o, 0, sizeof o);
+        o.magic = PROJ_MAGIC;
+        o.format = 4u;
+        for (k = 0; k < P_NPARAMS; k++)
+            o.par[k] = proj.par[k];
+        o.par[P_PAD] = (int16_t)atoi(a);
+        o.pool = proj.pool;
+        o.leds = proj.leds;
+        o.piece = proj.piece;
+        for (i = 0; i < NPIECES; i++) {
+            for (k = 0; k < P_NPARAMS; k++)
+                o.slot[i].par[k] = proj.slot[i].par[k];
+            o.slot[i].pool = proj.slot[i].pool;
+        }
+        o.slot[proj.piece].par[P_PAD] = o.par[P_PAD];
+        plat_store_save(OBJ_PROJ, &o, sizeof o);
+        return 1;
+    }
+    if (!strcmp(cmd, "storev5")) {               /* the project before the pieces were whole gardens, format 5 */
+        static project_v5_t o;
+        int i, k;
+        memset(&o, 0, sizeof o);
+        o.magic = PROJ_MAGIC;
+        o.format = 5u;
+        for (k = 0; k < P_NPARAMS; k++)
+            o.par[k] = proj.par[k];
+        o.par[P_PAD] = (int16_t)atoi(a);
+        o.pool = proj.pool;
+        o.leds = proj.leds;
+        o.piece = proj.piece;
+        for (i = 0; i < NPIECES; i++) {
+            for (k = 0; k < P_NPARAMS; k++)
+                o.slot[i].par[k] = proj.slot[i].par[k];
+            o.slot[i].pool = proj.slot[i].pool;
+        }
+        o.slot[proj.piece].par[P_PAD] = o.par[P_PAD];
+        gen_org_store(o.org, o.org_seed);        /* the garden it was playing */
         plat_store_save(OBJ_PROJ, &o, sizeof o);
         return 1;
     }

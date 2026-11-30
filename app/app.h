@@ -20,13 +20,15 @@
 enum { OBJ_PROJ, OBJ_PANEL, OBJ_NOBJ };
 #define APP_STORE_MAP {0xFC000u, 0xDC000u}
 #define PROJ_MAGIC 0x314F4E45u           /* "ENO1" */
-#define PROJ_FORMAT 4u                   /* 4: the bass's and the pulse's own settings (3 is carried over;
-                                          * older formats give the recipes) */
+#define PROJ_FORMAT 6u                   /* 6: each piece is a whole garden (5 carried over; the GARDEN
+                                          * organisms of 4; older formats give the recipes) */
 #define NPIECES EN_NPIECES
 
 typedef struct {
     int16_t par[P_NPARAMS];
     uint16_t pool;
+    org_param_t org[N_ORG];              /* GARDEN: the piece's organisms (behaviour, routing, seeds) */
+    uint32_t org_seed[N_ORG];
 } slot_t;
 
 typedef struct {
@@ -36,7 +38,7 @@ typedef struct {
     uint8_t leds;                        /* lights: 0 off, 1 keys and the buttons' glow, 2 keys only */
     uint8_t piece;                       /* which piece */
     uint8_t rsv0[2];
-    slot_t slot[NPIECES];                /* every piece as it was left (Tune and MIDI out are global) */
+    slot_t slot[NPIECES];                /* every piece as it was left: a whole garden (Tune, MIDI out global) */
     uint8_t rsv[16];                     /* room to grow */
 } project_t;
 

@@ -4,6 +4,8 @@
  * fm1-base's contract (app.h) and AMB-1's parts: the project (project.c), the UI (ui.c) and the engine (dsp/amb.c,
  * its own -O2 unit). */
 #include "project.c"
+#include "gen/org.c"
+#include "gen/route.c"
 #include "ui.c"
 
 /* the engine's MIDI out (clock, notes when MIDI out is on): to USB */

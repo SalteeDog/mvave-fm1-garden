@@ -1,0 +1,56 @@
+# the organisms (GARDEN): Live page after Setup; SELECT-held or PRESETS picks the organism;
+# Activity/Probability/Density/Motion drive it. Activity 0 = dormant (the pad fades out and stays quiet).
+wait 300
+expect view 0
+expect org 0
+# reach Live: Setup, then SELECT once forward
+tap GLO
+expect view 6
+turn SELECT 1
+expect view 7
+# the Live page edits the Pad first: its controls at their defaults
+expect org 0
+expect orgact 100
+expect orgprob 100
+expect orgdens 100
+expect orgmot 100
+# PRESETS selects the organism (Pad -> Bells: two forward detents)
+turn PRESET 2 100
+expect org 2
+# the four knobs change the selected organism's controls
+turn K1 -50 60
+expect orgact 50
+turn K2 -30 60
+expect orgprob 70
+turn K3 -25 60
+expect orgdens 75
+turn K4 -20 60
+expect orgmot 80
+# SELECT-held picks the organism too (Bells -> Bass: backward)
+press HOME
+turn SELECT -3 60
+release HOME
+expect org 3
+# on Live, the ALGORITHM encoder cycles the organism's routing: both, internal, USB, off
+expect orgroute 3
+turn ALGO 1 60
+expect orgroute 1
+turn ALGO 1 60
+expect orgroute 2
+turn ALGO 1 60
+expect orgroute 0
+turn ALGO 1 60
+expect orgroute 3
+# back to the Pad (Bass -> Pad: one forward detent), and quiet it: Activity 0 = dormant
+turn PRESET 1 60
+expect org 0
+turn K1 -100 60
+expect orgact 0
+wait 9000
+expect pad_level <40
+# restore it: the pad swells back
+turn K1 100 60
+expect orgact 100
+wait 7000
+expect pad_level >60
+shot organisms.png

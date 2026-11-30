@@ -1,0 +1,44 @@
+# every piece is a whole garden: its organisms are part of the saved piece (format 6). A format-5 save
+# carries the one garden it was playing; a piece change swaps gardens; a save + reboot keeps them.
+wait 300
+# build piece 0's garden on the Live page: Pad activity 40, density 75, routed to USB only
+tap GLO
+expect view 6
+turn SELECT 1
+expect view 7
+expect org 0
+turn K1 -60 60
+expect orgact 40
+turn K3 -25 60
+expect orgdens 75
+turn ALGO 2 60
+expect orgroute 2
+# a format-5 save (the garden it was playing) upgrades to format 6 and keeps it
+storev5 33
+reboot
+wait 300
+expect piece 0
+expect par0 33
+expect org 0
+expect orgact 40
+expect orgdens 75
+expect orgroute 2
+# another piece is a whole garden of its own: the recipe's defaults
+turn PRESET 1 60
+expect piece 1
+expect orgact 100
+expect orgdens 100
+# back to piece 0: its garden returns
+turn PRESET -1 60
+expect piece 0
+expect orgact 40
+expect orgdens 75
+expect orgroute 2
+# and a save + reboot keeps the recalled garden
+tap SAVE
+reboot
+wait 300
+expect orgact 40
+expect orgdens 75
+expect orgroute 2
+shot org_preset.png

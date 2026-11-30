@@ -1,0 +1,28 @@
+# the GARDEN organisms are part of the project: Live's settings (and routing) survive a reboot
+wait 300
+expect view 0
+expect org 0
+# reach Live: Setup, then SELECT once forward
+tap GLO
+expect view 6
+turn SELECT 1
+expect view 7
+expect org 0
+# Pad: Activity to 40, Density to 75, routing to USB-only
+turn K1 -60 60
+expect orgact 40
+turn K3 -25 60
+expect orgdens 75
+turn ALGO 1 60
+expect orgroute 1   # both -> internal
+turn ALGO 1 60
+expect orgroute 2   # -> USB only
+# save, and the reboot finds them again
+tap SAVE
+reboot
+wait 300
+expect org 0
+expect orgact 40
+expect orgdens 75
+expect orgroute 2
+shot org_save.png

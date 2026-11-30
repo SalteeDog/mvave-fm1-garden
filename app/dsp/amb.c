@@ -274,7 +274,7 @@ const char *en_chord_name(const int *pcs, int n, char *buf)
 }
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_RESED, C_PANIC, C_CLOCK, C_REGROW };
 #define QN 64u
 static uint32_t q[QN];
 static volatile uint32_t q_w, q_r;
@@ -293,6 +293,7 @@ void en_play(int on) { post(C_PLAY, on, 0); }
 void en_next(void) { post(C_NEXT, 0, 0); }
 void en_freeze(int on) { post(C_FREEZE, on, 0); }
 void en_seed(uint32_t s) { post(C_SEED, 0, (int)(s & 0xFFFFu)); }
+void en_reseed(uint32_t s) { post(C_RESED, (int)(s >> 16), (int)(s & 0xFFFFu)); }
 void en_panic(void) { post(C_PANIC, 0, 0); }
 void en_clock(int msg) { post(C_CLOCK, msg, 0); }
 void en_regrow(void) { post(C_REGROW, 0, 0); }
@@ -330,12 +331,164 @@ static uint32_t rnd(void)                       /* Marsaglia's xorshift (Xorshif
     return rng;
 }
 static float frand(void) { return (float)(rnd() >> 8) * (1.0f / 16777216.0f); }
-static int irand(int n) { return n > 0 ? (int)((rnd() >> 8) % (uint32_t)n) : 0; }
+
+/* GARDEN Phase 2: each organism may draw from its own reproducible stream. A seed of 0 is "unseeded": the
+ * organism draws from the shared rng (exactly as AMB-1 always did), so the default garden is unchanged. */
+static uint32_t org_rng[N_ORG], org_seen[N_ORG];
+
+static void org_streams(void)                   /* pick up a changed seed (called from gen_render_sync) */
+{
+    int o;
+    for (o = 0; o < N_ORG; o++) {
+        uint32_t s = gen_org_seed((org_id_t)o);
+        if (org_seen[o] != s) {
+            org_seen[o] = s;
+            org_rng[o] = s;                     /* 0: unseeded (falls back to rnd) */
+        }
+    }
+}
+static uint32_t org_rnd(org_id_t og)
+{
+    uint32_t x;
+    if (og >= N_ORG || !org_rng[og])
+        return rnd();
+    x = org_rng[og];
+    x = x ^ (x << 13);
+    x = x ^ (x >> 17);
+    org_rng[og] = x ^ (x << 5);
+    return org_rng[og];
+}
+static float org_frand(org_id_t og) { return (float)(org_rnd(og) >> 8) * (1.0f / 16777216.0f); }
+static int org_irand(org_id_t og, int n) { return n > 0 ? (int)((org_rnd(og) >> 8) % (uint32_t)n) : 0; }
+
+/* GARDEN Phase 2 memory: each organism remembers a short history of what it last sounded — a fixed,
+ * bounded budget (8 notes a ring, 32 bytes + four pointers in all). A phrase can then echo itself, or a
+ * note be avoided: the spec's motifs, phrase development and return. Pushed and read only from the
+ * organism's own decisions, so a fixed seed replays it exactly. */
+#define EN_MEM 8
+static uint8_t mem_note[N_ORG][EN_MEM];
+static uint8_t mem_w[N_ORG];
+static int8_t pulse_last_dir;                  /* the pulse: its last turn, remembered (avoid a repeat) */
+
+static void mem_clear(org_id_t og) { if (og < N_ORG) mem_w[og] = 0; }
+static void mem_push(org_id_t og, uint8_t note)
+{
+    if (og >= N_ORG)
+        return;
+    mem_note[og][mem_w[og] % EN_MEM] = note;
+    mem_w[og]++;
+}
+static int mem_recent(org_id_t og, uint8_t note, int n)   /* among the n last remembered (n <= EN_MEM) */
+{
+    int i, w = (int)mem_w[og];
+    for (i = 1; i <= n && i <= EN_MEM; i++)
+        if (mem_note[og][(w - i + EN_MEM) % EN_MEM] == note)
+            return 1;
+    return 0;
+}
+static uint8_t mem_pick(org_id_t og)            /* a remembered note, 0 if the memory is empty */
+{
+    int n = (int)mem_w[og];
+    uint8_t x;
+    if (!n)
+        return 0;
+    n = n < EN_MEM ? n : EN_MEM;
+    x = mem_note[og][(org_rnd(og) >> 8) % n];
+    return x ? x : 1;                            /* 0 is the empty/of-the-chord marker; a real note stays above */
+}
+
+/* GARDEN Phase 2 tendencies: each organism's slow disposition toward action (0 shy .. 1 bold; 0.5 the
+ * middle, where nothing changes). It drifts to a new target every few minutes, drawn from its own stream,
+ * and weighs on its Probability and Density decisions. Fixed state, no allocation, deterministic. */
+static float tend[N_ORG], tend_tgt[N_ORG];
+static uint32_t tend_left[N_ORG];
+static float tend_effect(org_id_t og) { return 0.6f + 0.8f * tend[og < N_ORG ? og : 0]; }  /* 0.5 -> 1.0 */
+
+/* GARDEN Phase 3 influence: one organism's recent activity reaches its peers. infl[o][j] (int8, +50 to
+ * -50, 0 = none) is how strongly o listens to j: positive supports/imitate, negative avoids/competes.
+ * A quiet (dormant) organism broadcasts at once; a loud one at its level. Fixed state, deterministic.
+ * (infl_publish, en_infl and en_infl_sig are defined below, after the engines, once their levels exist.) */
+static int8_t infl[N_ORG][N_ORG] = {
+    {0, 0, 25, 0},    /* pad: supported by the bass */
+    {20, 0, 0, 0},    /* bells: imitate the pad */
+    {0, -15, 0, 0},   /* bass: avoid the bells */
+    {-20, 0, 0, 0},   /* pulse: compete with the pad */
+};
+static float infl_sig[N_ORG];
+static float infl_in[N_ORG];
+
+static void tend_step(uint32_t n)               /* once a chunk (control): the tendencies' slow lean */
+{
+    int o;
+    for (o = 0; o < N_ORG; o++) {
+        if (tend_left[o] <= n) {
+            tend_tgt[o] = 0.2f + 0.6f * org_frand((org_id_t)o);
+            tend_left[o] = (uint32_t)((120.0f + 240.0f * org_frand((org_id_t)o)) * EN_SR);
+        } else
+            tend_left[o] -= n;
+        tend[o] += (tend_tgt[o] - tend[o]) * (float)n * (1.0f / (90.0f * EN_SR));  /* a slow lean */
+    }
+}
 
 static void midi(uint32_t st, uint32_t d1, uint32_t d2)
 {
     if (par[P_MIDI])
         en_midi_out(st, d1, d2);
+}
+
+/* --------------------------------------------------------- GARDEN routing --- */
+static float arcm;                             /* forward: the slow arc, -1 sparse .. +1 full (times Motion) */
+static float arc, arc_tgt;                     /* forward: the arc itself, and where it is going */
+static uint32_t arc_left;                      /* forward: samples until the arc turns */
+
+/* The environment, refreshed each block; organisms read it, the router and UI read it. */
+gen_env_t gen_env;
+
+/* an organism's five controls as 0..1 factors (100 = the full, unchanged behaviour, the default). */
+static float getf(uint8_t v) { return v > 0 ? (float)v * 0.01f : 0.0f; }
+static int org_on(org_id_t o) { org_param_t *p = gen_org_param(o); return p ? p->activity != 0 : 1; }
+static float org_prob(org_id_t o)      { org_param_t *p = gen_org_param(o); return p ? getf(p->probability) * tend_effect(o) * (1.0f + infl_in[o]) : 1.0f; }
+static float org_density(org_id_t o)   { org_param_t *p = gen_org_param(o); return p ? getf(p->density) * tend_effect(o) * (1.0f + infl_in[o]) : 1.0f; }
+static float org_evolution(org_id_t o) { org_param_t *p = gen_org_param(o); return p ? getf(p->evolution) : 1.0f; }
+static float org_motion(org_id_t o)    { org_param_t *p = gen_org_param(o); return p ? getf(p->motion) : 1.0f; }
+
+/* USB delivery: the router's note events reach the wire as the engine always sent them (gated by P_MIDI). */
+static void gen_usb_deliver_hook(uint8_t org, uint8_t ch, uint8_t pitch, uint8_t vel)
+{
+    org_param_t *p = gen_org_param((org_id_t)(org < N_ORG ? org : 0));
+    if (p && p->activity == 0)
+        return;                        /* a dormant organism sends nothing */
+    if (!par[P_MIDI])
+        return;
+    en_midi_out(vel ? 0x90u | ch : 0x80u | ch, pitch, vel);
+}
+
+/* internal delivery: AMB-1's engines are continuous (the pad breathes, the bass drones) or triggered directly
+ * (bells, drums) by the generators themselves, so a routed note event has nothing to add here; the internal
+ * sound is DEST_INTERNAL and it is always what the FM-1 plays. The hook is bound so a future event-driven
+ * engine can take over, and so routing to DEST_INTERNAL is honoured symmetrically. */
+static void gen_internal_note_hook(uint8_t org, uint8_t pitch, uint8_t vel)
+{
+    (void)org;
+    (void)pitch;
+    (void)vel;
+}
+
+static void gen_render_sync(void)
+{
+    org_streams();
+    gen_env.tempo = (uint16_t)par[P_TEMPO];
+    gen_env.pool = (uint16_t)pool;
+    gen_env.root = (uint8_t)par[P_ROOT];
+    gen_env.chord_n = (uint8_t)chord_nt;
+    gen_env.playing = en_playing;
+    gen_env.frozen = en_frozen;
+    gen_env.energy = (int8_t)(arcm * 100.0f);
+    gen_env.chord_root = (uint8_t)chord_pcs[0];
+    gen_env.chord[0] = (uint8_t)chord_pcs[0];
+    gen_env.chord[1] = (uint8_t)chord_pcs[1 % chord_nt];
+    gen_env.chord[2] = (uint8_t)chord_pcs[2 % chord_nt];
+    gen_env.chord[3] = (uint8_t)chord_pcs[3 % chord_nt];
 }
 
 static float mtof(float n) { return 440.0f * tunefac * fm_exp2f((n - 69.0f) * (1.0f / 12.0f)); }
@@ -399,7 +552,7 @@ static const float PAD_PAN[EN_NPAD] = {-0.55f, -0.18f, 0.18f, 0.55f};
 static const float BREATH[EN_NPAD] = {1.0f, 1.21f, 1.43f, 1.67f};    /* unequal cycles, as 2/1's 12..20 s loops */
 static const float START_T[EN_NPAD] = {0.0f, 0.9f, 0.82f, 0.95f};    /* the first breaths overlap */
 static const float VOWEL[4][2] = {{320.0f, 800.0f}, {480.0f, 900.0f}, {730.0f, 1090.0f}, {530.0f, 1840.0f}};
-static float arcm;                              /* the slow arc, -1 sparse .. +1 full, times Motion */
+/* (arcm is forward-declared above, before gen_render_sync) */
 
 static float breath(float t)                    /* rise, hang, fall, a short rest */
 {
@@ -424,16 +577,18 @@ static void svf_coefs(float *c, float f, float k)
 static void midi(uint32_t st, uint32_t d1, uint32_t d2);
 static void pad_breathe(pad_t *v, int i)        /* a new breath: its length, its strength, its note */
 {
-    float secs = (4.0f + 0.12f * swell) * BREATH[i] * (0.85f + 0.3f * frand());
+    float secs = (4.0f + 0.12f * swell) * BREATH[i] * (0.85f + 0.3f * org_frand(ORG_PAD));
+    float ret = mem_recent(ORG_PAD, (uint8_t)((int)v->target % 12), 6) ? 0.08f : 0.0f;
+    mem_push(ORG_PAD, (uint8_t)((int)v->target % 12));   /* a tone it has sung, remembered */
     v->rate = 32.0f / (secs * EN_SR);
-    v->peak = 0.6f + 0.4f * frand();
+    v->peak = org_on(ORG_PAD) ? fm_minf(0.6f + 0.4f * org_frand(ORG_PAD) + ret, 1.0f) : 0.0f;  /* a return swells */
     if (en_playing && v->midi_note)
-        midi(0x80, v->midi_note, 0);
+        gen_route_note(ORG_PAD, v->midi_note, 0);
     v->note = v->target;
     v->voices = (uint8_t)(par[P_PADTONE] != 0);
     v->midi_note = (uint8_t)v->target;
-    if (en_playing)
-        midi(0x90, v->midi_note, (uint32_t)(50.0f + 40.0f * v->peak));
+    if (en_playing && v->peak > 0.0f)
+        gen_route_note(ORG_PAD, v->midi_note, (uint8_t)(50 + 40.0f * v->peak));
 }
 
 /* a new key (piece, root, scale): the voices still singing the old one fade out in about a second and
@@ -496,7 +651,7 @@ static void pad_coefs(pad_t *v, int i)          /* every 32 samples: the breath,
     v->vib += (4.6f + 0.4f * (float)i) * 32.0f / EN_SR;
     if (v->vib >= 1.0f)
         v->vib -= 1.0f;
-    f = mtof(v->note + 0.08f * motion * mod[i].v);                          /* a slow drift, as tape */
+    f = mtof(v->note + 0.08f * motion * org_motion(ORG_PAD) * mod[i].v);    /* a slow drift, as tape */
     v->inc[0] = f * 0.99856f * (1.0f / EN_SR);  /* -2.5 and +2.5 cents */
     v->inc[1] = f * 1.00144f * (1.0f / EN_SR);
     vw = fm_clampf((float)bright * 0.01f + 0.25f * arcm + 0.2f * motion * mod[(i + 2) % NMOD_PAD].v, 0.0f, 1.0f) * 2.999f;
@@ -600,10 +755,11 @@ static void pad_retarget(void)                  /* the chord's tones to the four
 static void bass_to(int pc)
 {
     int n = 36 + pc % 12 + 12 * par[P_BASSOCT];     /* C2..B2, an octave down or up */
+    mem_push(ORG_BASS, (uint8_t)(n % 12));          /* a root it has sung, remembered */
     bass.target = (float)n;
     if (en_playing && bass.midi_note != n) {
-        midi(0x82, bass.midi_note, 0);
-        midi(0x92, (uint32_t)n, 80);
+        gen_route_note(ORG_BASS, bass.midi_note, 0);
+        gen_route_note(ORG_BASS, (uint8_t)n, 80);
     }
     bass.midi_note = (uint8_t)n;
 }
@@ -640,18 +796,21 @@ static void chord_change(void)                  /* to another degree: the near, 
     pad_leave();
     bass_to(chord_pcs[0]);
     /* Evolve: the bass sometimes sits a chord out, more often when the arc is sparse */
-    bass.rest = frand() < evolve * 0.3f + 0.25f * fm_maxf(-arcm, 0.0f);
+    bass.rest = org_frand(ORG_BASS) < (evolve * 0.3f + 0.25f * fm_maxf(-arcm, 0.0f)) * org_evolution(ORG_BASS) * org_prob(ORG_BASS);
+    if (!bass.rest && chord_nt >= 3 && mem_recent(ORG_BASS, (uint8_t)(chord_pcs[0] % 12), 4) &&
+        org_frand(ORG_BASS) < 0.3f * org_evolution(ORG_BASS))
+        bass_to(chord_pcs[2]);                  /* a root it remembers: it leans to the fifth instead */
     drift_reset();
 }
 
 /* ------------------------------------------------------------- the loops --- */
-static int rand_offset(void)                    /* scale steps above the chord's degree */
+static int rand_offset(void)                    /* scale steps above the chord's degree (the bells) */
 {
-    if (frand() < 0.72f) {                      /* a chord tone, sometimes an octave up */
-        int o = 2 * irand(chord_nt);
-        return o + (frand() < 0.3f ? nsteps : 0);
+    if (org_frand(ORG_BELLS) < 0.72f) {          /* a chord tone, sometimes an octave up */
+        int o = 2 * org_irand(ORG_BELLS, chord_nt);
+        return o + (org_frand(ORG_BELLS) < 0.3f ? nsteps : 0);
     }
-    return 1 + 2 * irand(3);                    /* a passing note: the 2nd, 4th or 6th */
+    return 1 + 2 * org_irand(ORG_BELLS, 3);      /* a passing note: the 2nd, 4th or 6th */
 }
 
 static int loop_count(int l)
@@ -664,8 +823,8 @@ static int loop_count(int l)
 
 static int loop_target(void)                    /* 0..5 notes: Density, swelled and thinned by the arc */
 {
-    float d = (float)par[P_DENSITY] * 0.05f * (1.0f + 0.8f * arcm);
-    return (int)(fm_clampf(d, 0.0f, 5.0f) + frand());
+    float d = (float)par[P_DENSITY] * org_density(ORG_BELLS) * 0.05f * (1.0f + 0.8f * arcm);
+    return (int)(fm_clampf(d, 0.0f, 5.0f) + org_frand(ORG_BELLS));
 }
 static uint8_t loop_rest[EN_NLOOP];             /* this pass: silent (Evolve) */
 
@@ -673,10 +832,10 @@ static void loop_add(int l)
 {
     int len = EN_LOOP_LEN[l], i, s;
     for (i = 0; i < 8; i++) {
-        s = irand(len);
+        s = org_irand(ORG_BELLS, len);
         if (loop_note[l][s] < 0) {
             loop_note[l][s] = (int8_t)rand_offset();
-            loop_vel[l][s] = (uint8_t)(50 + irand(50));
+            loop_vel[l][s] = (uint8_t)(50 + org_irand(ORG_BELLS, 50));
             return;
         }
     }
@@ -684,7 +843,7 @@ static void loop_add(int l)
 
 static int loop_pick(int l)                     /* a random sounding slot, -1 none */
 {
-    int len = EN_LOOP_LEN[l], i, s = irand(len);
+    int len = EN_LOOP_LEN[l], i, s = org_irand(ORG_BELLS, len);
     for (i = 0; i < len; i++, s = (s + 1) % len)
         if (loop_note[l][s] >= 0)
             return s;
@@ -715,12 +874,15 @@ static void loop_pass(int l)                    /* the end of a pass: grow, prun
         loop_add(l);
     for (; c > t && (s = loop_pick(l)) >= 0; c--)
         loop_note[l][s] = -1;
-    loop_rest[l] = frand() < evolve * 0.15f + 0.15f * fm_maxf(-arcm, 0.0f);
-    if (frand() < evolve * 0.7f && (s = loop_pick(l)) >= 0) {
-        if (frand() < 0.5f) {
-            loop_note[l][s] = (int8_t)rand_offset();             /* another note */
+    loop_rest[l] = org_frand(ORG_BELLS) < (evolve * 0.15f + 0.15f * fm_maxf(-arcm, 0.0f)) * org_evolution(ORG_BELLS) * org_prob(ORG_BELLS);
+    if (org_frand(ORG_BELLS) < evolve * 0.7f * org_evolution(ORG_BELLS) && (s = loop_pick(l)) >= 0) {
+        if (org_frand(ORG_BELLS) < 0.5f) {
+            if (org_frand(ORG_BELLS) < 0.4f * org_evolution(ORG_BELLS))
+                loop_note[l][s] = (int8_t)mem_pick(ORG_BELLS);  /* an echo: a phrase it has rung */
+            else
+                loop_note[l][s] = (int8_t)rand_offset();       /* another note */
         } else {
-            int d = irand(EN_LOOP_LEN[l]);                       /* the same note, elsewhere */
+            int d = org_irand(ORG_BELLS, EN_LOOP_LEN[l]);                       /* the same note, elsewhere */
             if (loop_note[l][d] < 0) {
                 loop_note[l][d] = loop_note[l][s];
                 loop_vel[l][d] = loop_vel[l][s];
@@ -749,7 +911,7 @@ static void bell_voice(int l, int n, float vel, int32_t wait)
     }
     v = &bell[best];
     if (v->on)
-        midi(0x81, v->note, 0);
+        gen_route_note(ORG_BELLS, v->note, 0);
     v->on = 1;
     v->note = (uint8_t)n;
     v->loop = (uint8_t)l;
@@ -770,17 +932,18 @@ static void bell_voice(int l, int n, float vel, int32_t wait)
     v->gr = fm_sinf(p);
     v->wait = wait;
     en_loop_glow[l] = 1.0f;
-    midi(0x91, (uint32_t)n, (uint32_t)(vel * 110.0f));
+    gen_route_note(ORG_BELLS, (uint8_t)n, (uint8_t)(vel * 110.0f));
 }
 
 static void bell_ring(int l, int slot)
 {
     int n = bell_note(l, loop_note[l][slot]);
     float vel = (float)loop_vel[l][slot] * 0.01f;
-    int32_t wait = irand(2600);                 /* a human hand: up to 60 ms late */
+    int32_t wait = org_irand(ORG_BELLS, 2600);                 /* a human hand: up to 60 ms late */
+    mem_push(ORG_BELLS, (uint8_t)((uint8_t)loop_note[l][slot] & 0x7F));   /* remember the phrase it rang */
     bell_voice(l, n, vel, wait);
-    if (n + 12 <= 103 && frand() < 0.08f + 0.12f * fm_maxf(arcm, 0.0f))
-        bell_voice(l, n + 12, vel * 0.4f, wait + 300 + irand(2000));   /* now and then, its octave */
+    if (n + 12 <= 103 && org_frand(ORG_BELLS) < (0.08f + 0.12f * fm_maxf(arcm, 0.0f)) * org_prob(ORG_BELLS))
+        bell_voice(l, n + 12, vel * 0.4f, wait + 300 + org_irand(ORG_BELLS, 2000));   /* now and then, its octave */
 }
 
 /* ---------------------------------------------------------------- pulse --- */
@@ -797,7 +960,8 @@ static void drums_pattern(void)                 /* Hits: the patterns' home */
 {
     int d;
     for (d = 0; d < EN_NDRUM; d++) {
-        drum_kb[d] = drum_k[d] = (par[P_HITS] * DRUM_KMAX[d] + 50) / 100;
+        int hits = (int)((float)par[P_HITS] * org_density(ORG_PULSE));
+        drum_kb[d] = drum_k[d] = (hits * DRUM_KMAX[d] + 50) / 100;
         drum_rot[d] = DRUM_ROT[d];
         drum_publish(d);
     }
@@ -805,13 +969,17 @@ static void drums_pattern(void)                 /* Hits: the patterns' home */
 
 static void drums_evolve(void)                  /* a bar: a pattern turns, or gains or loses a hit */
 {
-    int d = irand(EN_NDRUM), n = EN_DRUM_N[d];
+    int d = org_irand(ORG_PULSE, EN_NDRUM), n = EN_DRUM_N[d];
     if (!drum_kb[d])
         return;
-    if (frand() < 0.5f) {
-        drum_rot[d] = (drum_rot[d] + (frand() < 0.5f ? 1 : n - 1)) % n;
+    if (org_frand(ORG_PULSE) < 0.5f) {
+        int dir = org_frand(ORG_PULSE) < 0.5f ? 1 : n - 1;
+        if (dir == pulse_last_dir)              /* it remembers its last turn: no repeat */
+            dir = dir == 1 ? n - 1 : 1;
+        pulse_last_dir = (int8_t)dir;
+        drum_rot[d] = (drum_rot[d] + dir) % n;
     } else {
-        int k = drum_k[d] + (frand() < 0.5f ? 1 : -1);
+        int k = drum_k[d] + (org_frand(ORG_PULSE) < 0.5f ? 1 : -1);
         if (k >= drum_kb[d] - 1 && k <= drum_kb[d] + 1 && k >= 1 && k <= n)
             drum_k[d] = k;
     }
@@ -844,8 +1012,8 @@ static void drum_fire(int d, float vel)
         break;
     }
     en_drum_glow[d] = 1.0f;
-    midi(0x99, v->note, (uint32_t)(vel * 100.0f));
-    midi(0x89, v->note, 0);
+    gen_route_note(ORG_PULSE, v->note, (uint8_t)(vel * 100.0f));
+    gen_route_note(ORG_PULSE, v->note, 0);
 }
 
 static void drum_hit(int d, float vel, int off)  /* off: an off sixteenth, which Swing delays */
@@ -888,15 +1056,15 @@ static void tick(void)
     if ((sixteenth & 15u) == 0u) {              /* a bar: Evolve's rests and turns */
         if (pulse_rest > 0)
             pulse_rest--;
-        else if (frand() < evolve * 0.015f)
-            pulse_rest = 2 + irand(3);           /* a short breath: 2 to 4 bars */
+        else if (org_frand(ORG_PULSE) < evolve * 0.015f * org_evolution(ORG_PULSE) * org_prob(ORG_PULSE))
+            pulse_rest = 2 + org_irand(ORG_PULSE, 3);           /* a short breath: 2 to 4 bars */
         en_pulse_rest = (uint8_t)(pulse_rest > 0);
-        if (frand() < evolve * 0.25f)
+        if (org_frand(ORG_PULSE) < evolve * 0.25f * org_evolution(ORG_PULSE))
             drums_evolve();
     }
     for (d = 0; d < EN_NDRUM; d++) {
-        if (drum_pat[d] >> drum_pos[d] & 1u && !pulse_rest)
-            drum_hit(d, ((drum_pos[d] == 0 ? 0.95f : 0.6f) + 0.25f * frand()) * pa, (int)(sixteenth & 1u));
+        if (drum_pat[d] >> drum_pos[d] & 1u && !pulse_rest && org_on(ORG_PULSE))
+            drum_hit(d, ((drum_pos[d] == 0 ? 0.95f : 0.6f) + 0.25f * org_frand(ORG_PULSE)) * pa, (int)(sixteenth & 1u));
         en_drum_pos[d] = drum_pos[d];
         if (++drum_pos[d] >= EN_DRUM_N[d])
             drum_pos[d] = 0;
@@ -904,7 +1072,7 @@ static void tick(void)
     if ((sixteenth & 3u) == 0u) {               /* the loops step in quarter notes */
         for (l = 0; l < EN_NLOOP; l++) {
             int s = loop_pos[l];
-            if (loop_note[l][s] >= 0 && !loop_rest[l])
+            if (loop_note[l][s] >= 0 && !loop_rest[l] && org_on(ORG_BELLS))
                 bell_ring(l, s);
             en_loop_pos[l] = (uint8_t)s;
             if (++loop_pos[l] >= EN_LOOP_LEN[l]) {
@@ -1223,8 +1391,11 @@ static void apply(int p, int v)
         }
         break;
     case P_MIDI:
-        if (!v)
+        gen_midi_enabled = (uint8_t)(v != 0);
+        if (!v) {
             en_midi_out(0xB0, 123, 0);
+            gen_usb_all_off();
+        }
         break;
     default: break;
     }
@@ -1244,6 +1415,9 @@ static void pool_set(uint32_t p)
 static void regrow(void)                        /* a new piece: fresh loops, home chord, patterns home */
 {
     int l;
+    for (l = 0; l < N_ORG; l++)
+        mem_clear((org_id_t)l);                /* a new piece: nothing remembered, a new key's phrases */
+    pulse_last_dir = 0;
     for (l = 0; l < EN_NLOOP; l++) {
         loop_regrow(l);
         loop_rest[l] = 0;
@@ -1266,6 +1440,7 @@ static void notes_off(void)
     for (i = 0; i < 4; i++)
         en_midi_out(0xB0 | (uint32_t)i, 123, 0);
     en_midi_out(0xB9, 123, 0);
+    gen_usb_all_off();                    /* the router's owed note-offs, consistently */
 }
 
 static void quiet(void)
@@ -1283,7 +1458,21 @@ static void quiet(void)
 
 void en_init(void)
 {
-    int i;
+    int i, o;
+    gen_usb_deliver = gen_usb_deliver_hook;
+    gen_internal_note = gen_internal_note_hook;
+    gen_internal_note_off = gen_internal_note_hook;
+    gen_route_init();
+    gen_org_defaults();
+    for (o = 0; o < N_ORG; o++) {
+        org_seen[o] = 0xFFFFFFFFu;
+        org_rng[o] = 0;
+        mem_clear((org_id_t)o);                /* a fresh garden remembers nothing */
+        tend[o] = tend_tgt[o] = 0.5f;         /* its disposition in the middle: nothing changed */
+        tend_left[o] = 1;
+        infl_sig[o] = infl_in[o] = 0.0f;      /* the influence bus: nothing measured, nothing felt */
+    }
+    pulse_last_dir = 0;
     for (i = 0; i <= SN; i++)
         sint[i] = fm_sinf((float)i * (FM_TWO_PI / (float)SN));
     plate_init();
@@ -1312,6 +1501,9 @@ void en_init(void)
         pad[i].hand = 0;
     }
     arcm = 0.0f;
+    arc = arc_tgt = 0.0f;                 /* the slow arc and the echo heads arm at the first control() */
+    arc_left = 0;
+    head_left = 0;
     pad_gain = 0.0f;
     for (i = 0; i < P_NPARAMS; i++)
         apply(i, PARAMS[i].def);
@@ -1361,7 +1553,7 @@ static void play_start(int from_top)
         }
     if (bass.amp < 1e-4f)
         bass.note = bass.target;
-    midi(0x92, bass.midi_note, 80);
+    gen_route_note(ORG_BASS, bass.midi_note, 80);
     if (!en_ext)
         midi(from_top ? 0xFA : 0xFB, 0, 0);
 }
@@ -1406,6 +1598,11 @@ static void drain(void)
         case C_FREEZE: en_frozen = (uint8_t)(a != 0); break;
         case C_SEED:
             rng ^= (uint32_t)(b & 0xFFFF) * 2654435761u;
+            if (!rng)
+                rng = 1u;
+            break;
+        case C_RESED:                           /* a fixed, reproducible state: the whole stream */
+            rng = (uint32_t)(a & 0xFFFF) << 16 | (uint32_t)b;
             if (!rng)
                 rng = 1u;
             break;
@@ -1471,7 +1668,8 @@ static void render_pad(uint32_t n)
     for (j0 = 0; j0 < n; j0++)
         padl[j0] = padr[j0] = 0.0f;
     const float g = pad_vol * 0.5f;
-    pad_gain += (pad_gate - pad_gain) * fm_minf((float)n / ((pad_gate > 0.0f ? 2.0f : 5.0f) * EN_SR), 1.0f);
+    const float pgate = pad_gate && org_on(ORG_PAD) ? pad_gate : 0.0f;   /* dormant: the pad fades out */
+    pad_gain += (pgate - pad_gain) * fm_minf((float)n / ((pgate > 0.0f ? 2.0f : 5.0f) * EN_SR), 1.0f);
     for (i = 0; i < EN_NPAD; i++) {
         pad_t *v = &pad[i];
         float p0 = v->ph[0], p1 = v->ph[1], amp = v->amp, s0 = v->ic[0], s1 = v->ic[1], s2 = v->ic[2], s3 = v->ic[3],
@@ -1547,7 +1745,7 @@ static void render_pad(uint32_t n)
 static void render_bass(uint32_t n)
 {
     uint32_t j;
-    const float g = bass_vol * 0.42f, tgt = en_playing && !bass.rest ? 1.0f : 0.0f,
+    const float g = bass_vol * 0.42f, tgt = en_playing && !bass.rest && org_on(ORG_BASS) ? 1.0f : 0.0f,
                 rate = tgt > 0.0f ? 1.0f / (2.5f * EN_SR) : 1.0f / (4.0f * EN_SR);
     float ph = bass.ph, amp = bass.amp, inc;
     if (amp < 1e-5f && !en_playing) {
@@ -1616,7 +1814,7 @@ static void render_bells(uint32_t n)
         v->att = att;
         if (amp < 0.0008f) {
             v->on = 0;
-            midi(0x81, v->note, 0);
+            gen_route_note(ORG_BELLS, v->note, 0);
         }
     }
 }
@@ -1710,12 +1908,40 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
 }
 
 /* the arc: a slow tide, minutes long, between sparse (-1) and full (+1); Motion sets how far it goes */
-static float arc, arc_tgt;
-static uint32_t arc_left;
+/* (arc, arc_tgt and arc_left are forward-declared above, before en_init) */
+
+static float org_act_frac(org_id_t og) { org_param_t *p = gen_org_param(og); return p ? getf(p->activity) : 1.0f; }
+
+static void infl_publish(void)                   /* once a chunk: measure, and each peer's smooth input */
+{
+    float b = 0.0f, d = 0.0f;
+    int o, j;
+    for (o = 0; o < NBELL; o++)
+        if (bell[o].amp > b)
+            b = bell[o].amp;
+    for (o = 0; o < EN_NDRUM; o++)
+        if (drum[o].amp > d)
+            d = drum[o].amp;
+    infl_sig[ORG_PAD] = 0.5f * org_act_frac(ORG_PAD) + 0.5f * en_pad_level;
+    infl_sig[ORG_BELLS] = b;
+    infl_sig[ORG_BASS] = bass.amp;
+    infl_sig[ORG_PULSE] = d;
+    for (o = 0; o < N_ORG; o++) {
+        float x = 0.0f;
+        for (j = 0; j < N_ORG; j++)
+            x += (float)infl[o][j] * infl_sig[j];
+        infl_in[o] += (x * 0.01f - infl_in[o]) * 0.05f;
+    }
+}
+
+float en_infl(org_id_t og) { return (og < N_ORG) ? infl_in[og] : 0.0f; }
+float en_infl_sig(org_id_t og) { return (og < N_ORG) ? infl_sig[og] : 0.0f; }
 
 static void control(uint32_t n)                 /* once a chunk: the slow things */
 {
     int i;
+    tend_step(n);
+    infl_publish();
     mods_step(n);
     heads_step(n);
     if (arc_left <= n) {
@@ -1736,7 +1962,7 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
         drift_left -= (float)n;
         if (!fifth_done && drift_left < 0.5f * drift_total) {
             fifth_done = 1;                      /* halfway: the bass may lean on the fifth */
-            if (frand() < (float)par[P_FIFTH] * 0.01f && chord_nt >= 3)
+            if (org_frand(ORG_BASS) < (float)par[P_FIFTH] * 0.01f * org_prob(ORG_BASS) && chord_nt >= 3)
                 bass_to(chord_pcs[2]);
         }
         if (drift_left <= 0.0f)
@@ -1753,6 +1979,7 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
 {
     const float gain = (float)gain_q12 * (1.0f / 4096.0f) * 2.0f;
     drain();
+    gen_render_sync();
     if (en_ext && ++ext_age > 100u)
         en_ext = 0;
     while (n) {

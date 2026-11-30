@@ -1,0 +1,24 @@
+# a project saved before the GARDEN organisms (format 4) loads with its settings; the organisms come in
+# at their defaults, and a save upgrades it to format 5
+wait 300
+turn PRESET 4
+expect piece 4
+storev4 33
+reboot
+wait 300
+expect piece 4
+expect par0 33
+# the organisms' defaults after the migration
+expect org 0
+expect orgact 100
+expect orgprob 100
+expect orgdens 100
+expect orgmot 100
+# a save writes format 5; the values still hold
+tap SAVE
+reboot
+wait 300
+expect par0 33
+expect orgact 100
+expect orgdens 100
+shot org_migrate.png

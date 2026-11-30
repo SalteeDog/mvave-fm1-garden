@@ -67,6 +67,25 @@ static void run(float secs)
     }
 }
 
+/* GARDEN Phase 2: a fresh instrument, a fixed shared seed drained, the organisms seeded, the garden
+ * regrown from those streams. ALT flips the bells seed, to diverge it. */
+static const uint32_t SEED[N_ORG] = {0x11111111u, 0x22222222u, 0x33333333u, 0x44444444u};
+static const uint8_t SID[N_ORG] = {ORG_PAD, ORG_BELLS, ORG_BASS, ORG_PULSE};
+static void replay(uint32_t alt)
+{
+    int o;
+    en_init();
+    en_play(0);                          /* stop first: no leftover tick fires during the setup renders */
+    en_reseed(0xDEADBEEFu);
+    for (o = 0; o < N_ORG; o++)
+        gen_org_seed_set((org_id_t)SID[o], SEED[o] ^ (o == ORG_BELLS ? alt : 0u));
+    run(0.01f);                          /* drain the stop and the reseed; the organisms pick up their seeds */
+    en_regrow();                         /* the garden, from the fixed streams */
+    run(0.01f);
+    en_play(1);                          /* the transport: grid phase 0, pulse armed (deterministic) */
+    run(0.01f);
+}
+
 int main(void)
 {
     int pcs[4], n, i;
@@ -296,6 +315,65 @@ int main(void)
         CHECK(zc[2] > 1.8f * zc[0], "Bell oct +2 not higher: %.0f vs %.0f", (double)zc[2], (double)zc[0]);
         en_init();
         en_play(1);
+    }
+
+    /* GARDEN Phase 2: a fixed seed replays the garden, a changed seed changes it */
+    {
+        const int NB = EN_NLOOP * EN_LOOP_MAX;
+        int8_t sig1[EN_NLOOP * EN_LOOP_MAX];
+        uint32_t d1, d2, b0;
+        int k, diff;
+
+        replay(0u);
+        b0 = en_bars;
+        run(30.0f);
+        d1 = en_bars - b0;
+        for (k = 0; k < NB; k++)
+            sig1[k] = ((const int8_t *)en_loop_note)[k];
+        replay(0u);                              /* the same again: exactly the same garden */
+        b0 = en_bars;
+        run(30.0f);
+        d2 = en_bars - b0;
+        CHECK(d1 == d2, "same seed: grid %u vs %u", d1, d2);
+        diff = 0;
+        for (k = 0; k < NB; k++) {
+            int8_t now = ((const int8_t *)en_loop_note)[k];
+            if (now != sig1[k]) {
+                if (diff < 3)
+                    printf("  loop[%d] %d vs %d\n", k, sig1[k], now);
+                diff++;
+            }
+        }
+        CHECK(!diff, "same seed: %d loop notes differ", diff);
+        replay(0x5A5A5A5Au);                     /* a different bells seed: a different bells garden */
+        run(30.0f);
+        diff = 0;
+        for (k = 0; k < NB; k++)
+            diff += ((const int8_t *)en_loop_note)[k] != sig1[k];
+        CHECK(diff > 0, "a changed bells seed changes the bells (%d)", diff);
+        en_init();                               /* and back to the ordinary garden */
+    }
+
+    /* GARDEN Phase 3 influence: a quiet pad broadcasts far less, and the bells (which imitate the pad)
+     * feel it */
+    {
+        org_param_t p;
+        float bi, ai;
+        replay(0u);
+        run(6.0f);
+        CHECK(en_infl_sig(ORG_PAD) > 0.1f, "the playing pad broadcasts (%f)", (double)en_infl_sig(ORG_PAD));
+        bi = en_infl(ORG_BELLS);
+        p = *gen_org_param(ORG_PAD);
+        p.activity = 0;
+        gen_org_set(ORG_PAD, &p);
+        run(8.0f);                               /* the pad fades (~5 s), the bus follows */
+        CHECK(en_infl_sig(ORG_PAD) < 0.30f, "the quiet pad broadcasts far less (%f)", (double)en_infl_sig(ORG_PAD));
+        ai = en_infl(ORG_BELLS);
+        CHECK(ai < bi, "the bells feel the quiet pad (%f -> %f)", (double)bi, (double)ai);
+        p = *gen_org_param(ORG_PAD);
+        p.activity = 100;
+        gen_org_set(ORG_PAD, &p);
+        en_init();                               /* and back to the ordinary garden */
     }
 
     /* stop: the tails die away */

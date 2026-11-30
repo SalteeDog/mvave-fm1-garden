@@ -29,6 +29,9 @@
  * elsewhere. Float only, no libm: fastmath.h. */
 #pragma once
 #include <stdint.h>
+#include "gen/org.h"
+#include "gen/env.h"
+#include "gen/route.h"
 
 #define EN_SR 44100.0f
 #define EN_NLOOP 4                     /* bell tape loops */
@@ -72,6 +75,9 @@ void en_play(int on);                          /* the garden grows / rests (the 
 void en_next(void);                            /* the next chord: on the next bar (now while resting) */
 void en_freeze(int on);
 void en_seed(uint32_t s);                      /* stir some entropy into the generators */
+void en_reseed(uint32_t s);                    /* a fixed, reproducible state (a seed replays the garden) */
+float en_infl(org_id_t org);                   /* the influence an organism currently feels (smoothed) */
+float en_infl_sig(org_id_t org);               /* the activity it broadcasts (its recent sound) */
 void en_panic(void);                           /* everything quiet, now */
 void en_regrow(void);                          /* a new piece: fresh loops, the home chord */
 /* MIDI clock in (as FoMni): ticks drive the 1/16 grid (6 a step) while they keep coming */
