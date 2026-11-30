@@ -39,25 +39,28 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Root", "Tune", "MIDI out", "Lights"},
 };
 
-/* the screen's colours: the cover of Ambient 1: Music for Airports (1978), as the web app and the site.
- * The map's paper, its ink; the land's greens for the pad (the chord) and the scale, its rivers for the
- * bells; the bass and the pulse in darker inks. Each layer has a pale tint for the shapes at rest. */
-#define K_BG RGB(246, 238, 181)
-#define K_PANEL RGB(255, 251, 224)
-#define K_LINE RGB(208, 214, 150)
-#define K_DIM RGB(112, 106, 58)
-#define K_TEXT RGB(29, 27, 2)
-#define K_ACC RGB(64, 128, 124)          /* the accent: the page, the knob being turned, a message's word */
-#define K_BELL RGB(84, 153, 149)
-#define K_BELL_T RGB(176, 214, 206)
-#define K_PAD RGB(112, 142, 62)
-#define K_PAD_T RGB(208, 220, 146)
-#define K_PULSE RGB(70, 66, 28)
-#define K_PULSE_T RGB(214, 214, 160)
-#define K_BASS RGB(138, 128, 52)
-#define K_BASS_T RGB(222, 218, 160)
-#define K_FROST RGB(60, 132, 160)
-#define K_FROST_T RGB(170, 210, 216)
+/* the screen's colours: Dawn Chorus — a flock over blush paper, after the birds-in-flight reference. The
+ * pale rose sky, its plum ink; a dusty clay sun behind the chord; muted plum and clay birds for the
+ * layers, the scale and the bells; the bass and the pulse in deeper inks. Each layer has a pale tint for
+ * the shapes at rest. */
+#define K_BG RGB(246, 234, 226)          /* pale blush, the paper */
+#define K_PANEL RGB(253, 246, 240)
+#define K_LINE RGB(220, 204, 196)
+#define K_DIM RGB(112, 96, 96)
+#define K_TEXT RGB(44, 36, 38)           /* plum-charcoal, the birds' ink */
+#define K_ACC RGB(112, 58, 66)           /* the accent: the page, the knob being turned, a message's word */
+#define K_BELL RGB(118, 84, 88)
+#define K_BELL_T RGB(208, 184, 182)
+#define K_PAD RGB(96, 70, 70)
+#define K_PAD_T RGB(222, 198, 192)
+#define K_PULSE RGB(54, 42, 46)
+#define K_PULSE_T RGB(220, 204, 200)
+#define K_BASS RGB(150, 104, 82)
+#define K_BASS_T RGB(230, 204, 188)
+#define K_FROST RGB(72, 54, 72)
+#define K_FROST_T RGB(202, 188, 202)
+#define K_SAGE RGB(208, 170, 152)         /* the sun the flock crosses */
+#define K_SAGE_D RGB(184, 146, 130)       /* its quieter marks */
 
 static struct {
     uint8_t view;
@@ -542,6 +545,37 @@ static void disc(float cx, float cy, float r, uint16_t c)
         }
 }
 
+/* a filled circle of any radius, as rows (the sun the flock crosses); cheap enough for the garden's
+ * 20 frames a second when the whole screen is redrawn */
+static void circle_fill(int32_t cx, int32_t cy, int32_t r, uint16_t c)
+{
+    int32_t dy;
+    for (dy = -r; dy < r; dy++) {
+        int32_t dx = (int32_t)(fm_sqrtf((float)(r * r - dy * dy)) + 0.5f);
+        cv_rect(cx - dx, cy + dy, 2 * dx, 1, c);
+    }
+}
+
+/* a bird in flight: a shallow V of wings, a short body and a beak. s 0..2 (a mark to a lead bird),
+ * flap 0 wings up or 1 wings down, dir 1 flies right and -1 left. Small enough to read on the FM-1's
+ * 240 x 240 panel, and cheap: two lines and a few pixels. */
+static void bird(int32_t x, int32_t y, int s, int flap, int dir, uint16_t c)
+{
+    int32_t w = 2 + s, lift = flap ? 1 : -1;
+    cv_line(x, y, x - w, y + lift, c);
+    cv_line(x, y, x + w, y + lift, c);
+    if (s >= 1) {
+        cv_rect(x - 1, y + 1, 3, 1, c);
+        cv_rect(x + dir * 2, y + 1, 1, 1, c);
+    } else {
+        cv_rect(x, y + 1, 1, 1, c);
+    }
+    if (s >= 2) {
+        cv_line(x, y + 1, x - w + 1, y + lift + 1, c);
+        cv_line(x, y + 1, x + w - 1, y + lift + 1, c);
+    }
+}
+
 /* atan2 in turns, 0..1 from +x going clockwise on screen (y down) */
 static float turns(float y, float x)
 {
@@ -729,19 +763,27 @@ static void draw_header(void)
     cv_blit(0, 0);
 }
 
-/* the garden: the scale as a ring of twelve, the chord lit in it; the four bell loops around it, each
- * a ring of its steps with its notes on it and its playhead going round; the three pulses on the
- * right, the four layers' levels on the left */
+/* the garden: a flock around the chord. Twelve scale positions as birds (C at the top, the root largest,
+ * the chord lit); the four bell loops as four loose orbits of small bird marks, each with its playhead;
+ * the three pulses on the right, the four layers' levels on the left. The sun behind them is the green
+ * disc of the reference. */
 #define CX 120
-#define CY 84
-static const int32_t LOOP_R[EN_NLOOP] = {36, 43, 50, 57};
+#define CY 78
+#define SUN_R 61
+static const int32_t LOOP_R[EN_NLOOP] = {34, 41, 48, 55};
+static const int8_t LOOP_DX[EN_NLOOP] = {-1, 2, -2, 1};
+static const int8_t LOOP_DY[EN_NLOOP] = {2, -2, 1, -1};
 
-static void polar(int32_t cx, int32_t cy, float r, int i, int n, int32_t *x, int32_t *y)
+static void polar_a(int32_t cx, int32_t cy, float r, float a, int32_t *x, int32_t *y)
 {
-    float a = (float)i * (FM_TWO_PI / (float)n);  /* step i of n, clockwise from the top */
     float sx = fm_sinf(a) * r, sy = fm_cosf(a) * r;
     *x = cx + (int32_t)(sx + (sx < 0.0f ? -0.5f : 0.5f));
     *y = cy - (int32_t)(sy + (sy < 0.0f ? -0.5f : 0.5f));
+}
+
+static void polar(int32_t cx, int32_t cy, float r, int i, int n, int32_t *x, int32_t *y)
+{
+    polar_a(cx, cy, r, (float)i * (FM_TWO_PI / (float)n), x, y);   /* step i of n, clockwise from the top */
 }
 
 static const char *chord_now(char *nm)          /* the chord's name, as the garden shows it ("Em7") */
@@ -753,40 +795,59 @@ static const char *chord_now(char *nm)          /* the chord's name, as the gard
     return en_chord_name(pcs, EN_NPAD + 1, nm);
 }
 
-static void draw_ring(void)
+static void draw_flock(float t, int regroup)
 {
     uint32_t abs_pool = pool_abs(), chord = 0;
+    float mot = (float)proj.par[P_MOTION] * 0.01f;
+    float ev = (float)proj.par[P_EVOLVE] * 0.01f;
+    float dr = (float)proj.par[P_DRIFT] * 0.01f;
     int i, l;
     for (i = 0; i < EN_NPAD; i++)
         chord |= 1u << (en_chord[i] % 12u);
-    for (l = 0; l < EN_NLOOP; l++) {
+    circle_fill(CX, CY, SUN_R, K_SAGE);
+    for (l = 0; l < EN_NLOOP; l++) {            /* the bell loops: four orbits of small birds */
         int len = EN_LOOP_LEN[l], s, pos = en_loop_pos[l], g = q16(en_loop_glow[l]);
+        float br = 1.0f + mot * 0.8f;
+        int32_t ox = CX + LOOP_DX[l] + (int32_t)(fm_sinf(t * 0.35f + (float)l) * br + 0.5f);
+        int32_t oy = CY + LOOP_DY[l] + (int32_t)(fm_cosf(t * 0.31f + (float)l) * br + 0.5f);
         for (s = 0; s < len; s++) {
             int32_t x, y;
-            polar(CX, CY, (float)LOOP_R[l], s, len, &x, &y);
-            if (en_loop_note[l][s] >= 0)
-                cv_disc(x, y, 2, (s == pos && en_playing) ? mix(K_BELL, K_FROST, g / 2) : mix(K_BELL_T, K_BELL, 12));
-            else
-                cv_rect(x, y, 2, 2, K_LINE);
+            float a = (float)s * (FM_TWO_PI / (float)len) + fm_sinf(t * 0.17f + (float)s) * (0.008f + mot * 0.02f);
+            float r = (float)LOOP_R[l] + fm_sinf(t * 0.23f + (float)s * 1.7f) * (1.2f + mot * 2.2f + ev * 1.8f);
+            polar_a(ox, oy, r, a, &x, &y);
+            if (en_loop_note[l][s] >= 0) {
+                uint16_t c = mix(K_PAD, K_TEXT, s == pos && en_playing ? 10 : 4);
+                if (s == pos && en_playing)
+                    c = mix(K_BELL, K_FROST, g / 2);
+                bird(x, y - 1, 0, (int)(t * 0.7f + (float)s) & 1, 1, c);
+            } else {
+                cv_rect(x, y, 1, 1, K_SAGE_D);
+            }
         }
-        if (en_playing) {                        /* the playhead */
+        if (en_playing) {                        /* the playhead: a bird at the front of the loop */
             int32_t x, y;
-            polar(CX, CY, (float)LOOP_R[l], pos, len, &x, &y);
-            cv_disc(x, y, 1 + g / 6, mix(K_DIM, K_BELL, g));
+            float a = (float)pos * (FM_TWO_PI / (float)len) + fm_sinf(t * 0.17f + (float)pos) * (0.008f + mot * 0.02f);
+            float r = (float)LOOP_R[l] + fm_sinf(t * 0.23f + (float)pos * 1.7f) * (1.2f + mot * 2.2f + ev * 1.8f);
+            polar_a(ox, oy, r, a, &x, &y);
+            bird(x, y - 1, 1, (int)(t * 1.3f + (float)l) & 1, 1, mix(K_TEXT, K_FROST, g / 3));
         }
     }
     for (i = 0; i < 12; i++) {                  /* the scale: C at the top */
         int32_t x, y;
         int in = (int)(abs_pool >> i & 1u), ch = (int)(chord >> i & 1u);
-        polar(CX, CY, 24.0f, i, 12, &x, &y);
+        float a = ((float)i + fm_sinf(t * 0.21f + (float)i * 0.7f) * (0.015f + ev * 0.02f)) * (FM_TWO_PI / 12.0f);
+        float r = 27.0f + (float)regroup * 0.125f + fm_sinf(t * 0.29f + (float)i) * (1.0f + mot * 2.0f) +
+                  fm_cosf(t * 0.11f + (float)i * 1.9f) * dr * 2.0f;
+        polar_a(CX, CY, r, a, &x, &y);
         if (i == proj.par[P_ROOT])
-            cv_disc(x, y, 5, K_TEXT);           /* the root: ringed in ink */
-        if (ch)
-            cv_disc(x, y, 4, mix(K_PAD_T, K_PAD, 6 + q16(en_pad_level) * 10 / 16));
+            bird(x, y - 2, 2, (int)(t * 0.9f + (float)i) & 1, 1, K_TEXT);   /* the root: the lead bird */
+        else if (ch)
+            bird(x, y - 1, 2, (int)(t * 1.1f + (float)i) & 1, 1,
+                 mix(K_PAD, K_TEXT, 6 + q16(en_pad_level) * 6 / 16));
         else if (in)
-            cv_disc(x, y, 3, mix(K_PAD_T, K_PAD, 7));
+            bird(x, y - 1, 1, (int)(t * 0.8f + (float)i) & 1, (i & 1) ? 1 : -1, mix(K_PAD, K_TEXT, 5));
         else
-            cv_disc(x, y, 1, K_LINE);
+            cv_rect(x, y, 1, 1, K_SAGE_D);
     }
     {   /* the chord's name, in the middle */
         char nm[16];
@@ -798,7 +859,7 @@ static void draw_ring(void)
     }
 }
 
-static void draw_meters(void)                    /* left: the four layers */
+static void draw_meters(void)                    /* left: the four layers as reeds with a bird at the level */
 {
     static const uint16_t C[4] = {K_PAD, K_BELL, K_BASS, K_PULSE}, T[4] = {K_PAD_T, K_BELL_T, K_BASS_T, K_PULSE_T};
     float lv[4], bm = 0.0f, dm = 0.0f;
@@ -813,13 +874,15 @@ static void draw_meters(void)                    /* left: the four layers */
     lv[3] = dm * (float)proj.par[P_PULSE] * 0.01f;
     for (i = 0; i < 4; i++) {
         int32_t x = 10 + i * 11, h = (int32_t)(fm_clampf(lv[i], 0.0f, 1.0f) * 80.0f + 0.5f);
-        cv_round(x, 46, 7, 86, 3, T[i]);
+        int32_t top = 46 + 86 - h;
+        cv_rect(x, 46, 5, 86, T[i]);
         if (h > 0)
-            cv_round(x, 46 + 86 - h - 2, 7, h + 2, 3, C[i]);
+            cv_rect(x, top, 5, h, C[i]);
+        bird(x + 2, top - 3, 0, 0, 1, C[i]);
     }
 }
 
-static void draw_pulse(void)                     /* right: the three Euclidean rings */
+static void draw_pulse(float t)                  /* right: the three Euclidean rings */
 {
     int d;
     for (d = 0; d < EN_NDRUM; d++) {
@@ -831,13 +894,14 @@ static void draw_pulse(void)                     /* right: the three Euclidean r
             int cur = en_playing && s == en_drum_pos[d];
             polar(cx, cy, 13.0f, s, n, &x, &y);
             if ((p >> s & 1u) && en_pulse_rest)   /* sitting a few bars out: faded */
-                cv_disc(x, y, 2, K_LINE);
+                bird(x, y - 1, 0, 0, 1, K_LINE);
             else if (p >> s & 1u)
-                cv_disc(x, y, cur ? 3 : 2, cur ? K_PULSE : mix(K_PULSE_T, K_PULSE, 10));
+                bird(x, y - 1, cur ? 1 : 0, (int)(t * 0.9f + (float)s) & 1, 1,
+                     cur ? K_PULSE : mix(K_PULSE_T, K_PULSE, 10));
             else if (cur)
-                cv_disc(x, y, 1, K_DIM);
+                cv_rect(x, y, 1, 1, K_DIM);
             else
-                cv_rect(x, y, 2, 2, K_LINE);
+                cv_rect(x, y, 1, 1, K_LINE);
         }
         if (g)
             cv_disc(cx, cy, 1 + g / 4, mix(K_BG, K_PULSE, g));
@@ -884,10 +948,32 @@ static void draw_help(void)
         text_c(120, 56 + k * 20, &FONT_S, l[k] + (l[k][0] == ' '), K_TEXT);
 }
 
+static uint32_t flock_chord, flock_chord_t, anim_ms;
+static float anim_t;
+static uint32_t chord_hash(void)
+{
+    uint32_t h = hash(2166136261u, en_chord_root | (uint32_t)en_chord_n << 8);
+    int i;
+    for (i = 0; i < EN_NPAD; i++)
+        h = hash(h, en_chord[i]);
+    return h;
+}
+
 static void draw_main(void)
 {
     uint32_t h = hash(2166136261u, pool_abs() | (uint32_t)proj.par[P_ROOT] << 12 | (uint32_t)en_frozen << 16 | proj.piece << 24 |
                                         (uint32_t)en_playing << 17 | (uint32_t)proj.par[P_MODE] << 20), i;
+    uint32_t now = plat_ms(), cs = chord_hash(), dt = now - anim_ms;
+    int regroup = 0;
+    anim_ms = now;
+    if (en_playing)                              /* the flock keeps still while the garden rests */
+        anim_t += (float)dt * 0.001f * ((float)proj.par[P_TEMPO] / 72.0f);
+    if (cs != flock_chord) {                     /* a new chord: the flock briefly opens out */
+        flock_chord = cs;
+        flock_chord_t = now;
+    }
+    if (now - flock_chord_t < 700u)
+        regroup = (int)(((700u - (now - flock_chord_t)) * 16u) / 700u);
     if (ui.frame % 3u)                           /* the garden moves slowly: 20 frames a second is plenty */
         return;
     if (ui.help) {
@@ -913,21 +999,26 @@ static void draw_main(void)
     h = hash(h, (uint32_t)(en_drift * 40.0f) | (uint32_t)q16(en_pad_level) << 8 | (uint32_t)q16(en_bass_level) << 13);
     for (i = 0; i < 4; i++)
         h = hash(h, (uint32_t)proj.par[i]);
+    h = hash(h, (uint32_t)proj.par[P_MOTION] | (uint32_t)proj.par[P_EVOLVE] << 8 | (uint32_t)proj.par[P_DRIFT] << 16 |
+                   (uint32_t)proj.par[P_TEMPO] << 24);
+    h = hash(h, (uint32_t)(anim_t * 16.0f));     /* the flock's slow drift */
+    h = hash(h, (uint32_t)regroup);
     if (h == ui.sig[1])
         return;
     ui.sig[1] = h;
     cv_begin(240, MAIN_H, K_BG);
     if (en_frozen) {                             /* the way to the next chord, top right (held: frozen) */
         cv_text(232 - text_w(&FONT_XS, "held"), 4, &FONT_XS, "held", K_FROST);
-    } else {
-        int32_t w = 30, f = (int32_t)(en_drift * (float)w + 0.5f);
-        cv_round(232 - w, 8, w, 6, 3, K_LINE);
-        if (f > 0)
-            cv_round(232 - w, 8, f < 6 ? 6 : f, 6, 3, K_PAD);
+    } else {                                     /* a dotted flight path, the flock's mark on it */
+        int32_t k, f = (int32_t)(en_drift * 29.0f + 0.5f);
+        cv_rect(202, 10, 30, 1, K_LINE);
+        for (k = 0; k < 6; k++)
+            cv_rect(204 + k * 5, 8, 1, 1, K_LINE);
+        bird(202 + f, 8, 0, 0, 1, K_PAD);
     }
-    draw_ring();
+    draw_flock(anim_t, regroup);
     draw_meters();
-    draw_pulse();
+    draw_pulse(anim_t);
     cv_blit(0, MAIN_Y);
 }
 
