@@ -14,6 +14,7 @@
  *                  held 1.5 s: the piece back to its recipe */
 #include "fastmath.h"
 #include "sky_bg.h"
+#include "splash_logo.h"
 
 /* the pages, one a layer (a button each); SELECT steps through them in this order. Live (the GARDEN
  * organisms) has no button of its own: SELECT reaches it after Setup, and SELECT-held or PRESETS picks the
@@ -1655,6 +1656,19 @@ static void speak_dump(void)
         sp_print("WHERE", batt_words(x));
 }
 #endif
+
+/* the first screen at boot (APP_SPLASH): the IMBASIAN mark on white, made from Logo_name.png by
+ * tools/gen_splash_logo.py. Nothing of the project is loaded yet, so it is only the image. */
+void app_splash(void)
+{
+    uint32_t i, n = (uint32_t)(SPLASH_LOGO_W * SPLASH_LOGO_H);
+    lcd_fill(0, 0, 240, 240, RGB(255, 255, 255));
+    cv_begin(SPLASH_LOGO_W, SPLASH_LOGO_H, RGB(255, 255, 255));
+    for (i = 0; i < n; i++)
+        cv_px[i] = SPLASH_LOGO_PAL[SPLASH_LOGO_IDX[i]];
+    cv_blit((240 - SPLASH_LOGO_W) / 2, (240 - SPLASH_LOGO_H) / 2);
+    lcd_sync();
+}
 
 void ui_init(void)
 {

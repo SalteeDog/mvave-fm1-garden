@@ -8,6 +8,7 @@
 #include "amb.h"
 
 #define APP_NAME "AMB-1"
+#define APP_SPLASH                       /* the boot screen: the IMBASIAN mark (app/ui.c, app/splash_logo.h) */
 #define APP_BLOCK 256u                   /* frames per audio block: 5.8 ms at 44.1 kHz */
 #ifdef APP_VERSION                       /* a release build passes its own (tools/build.py --release) */
 #define EN_VERSION APP_VERSION
@@ -59,6 +60,7 @@ int ui_dirty(void);
 void ui_say(const char *a, const char *b);
 
 /* the contract: the platform calls these */
+void app_splash(void);                   /* the first screen at boot: the mark on white */
 void app_init(void);                     /* boot: the engine, then the saved project (or the defaults) */
 void app_render(int32_t *lr, uint32_t n, uint32_t gain_q12);   /* audio interrupt: n stereo frames, 24-bit */
 void app_panic(void);                    /* silence now (before an update rewrites the flash) */
