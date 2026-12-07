@@ -13,6 +13,7 @@
  *   SAVE           saves (it also saves by itself a few seconds after a change, while resting);
  *                  held 1.5 s: the piece back to its recipe */
 #include "fastmath.h"
+#include "sky_bg.h"
 
 /* the pages, one a layer (a button each); SELECT steps through them in this order. Live (the GARDEN
  * organisms) has no button of its own: SELECT reaches it after Setup, and SELECT-held or PRESETS picks the
@@ -43,28 +44,27 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Activity", "Probability", "Density", "Motion"},
 };
 
-/* the screen's colours: Dawn Chorus — a flock over blush paper, after the birds-in-flight reference. The
- * pale rose sky, its plum ink; a dusty clay sun behind the chord; muted plum and clay birds for the
- * layers, the scale and the bells; the bass and the pulse in deeper inks. Each layer has a pale tint for
- * the shapes at rest. */
-#define K_BG RGB(246, 234, 226)          /* pale blush, the paper */
-#define K_PANEL RGB(253, 246, 240)
-#define K_LINE RGB(220, 204, 196)
-#define K_DIM RGB(112, 96, 96)
-#define K_TEXT RGB(44, 36, 38)           /* plum-charcoal, the birds' ink */
-#define K_ACC RGB(112, 58, 66)           /* the accent: the page, the knob being turned, a message's word */
-#define K_BELL RGB(118, 84, 88)
-#define K_BELL_T RGB(208, 184, 182)
-#define K_PAD RGB(96, 70, 70)
-#define K_PAD_T RGB(222, 198, 192)
-#define K_PULSE RGB(54, 42, 46)
-#define K_PULSE_T RGB(220, 204, 200)
-#define K_BASS RGB(150, 104, 82)
-#define K_BASS_T RGB(230, 204, 188)
-#define K_FROST RGB(72, 54, 72)
-#define K_FROST_T RGB(202, 188, 202)
-#define K_SAGE RGB(208, 170, 152)         /* the sun the flock crosses */
-#define K_SAGE_D RGB(184, 146, 130)       /* its quieter marks */
+/* the screen's colours: Skyview — the dusk sky of SkyView.jpg (app/sky_bg.h) behind a flock in warm,
+ * pale ink. The background is the photograph, composed and darkened for the screen; text and the
+ * layer marks are cream and the sky's own slate blues and sunset ambers, bright enough to read over
+ * it. Each layer has a dark tint for the shapes at rest. */
+#define K_BG RGB(18, 24, 38)             /* deep indigo: the sky at the top, and a solid under the image */
+#define K_PANEL RGB(26, 34, 52)
+#define K_LINE RGB(78, 92, 118)
+#define K_DIM RGB(154, 168, 190)
+#define K_TEXT RGB(245, 236, 220)         /* warm cream, the flock's ink */
+#define K_ACC RGB(245, 170, 110)          /* the accent: the horizon's peach */
+#define K_BELL RGB(238, 180, 120)
+#define K_BELL_T RGB(72, 55, 40)
+#define K_PAD RGB(170, 196, 230)
+#define K_PAD_T RGB(45, 58, 82)
+#define K_PULSE RGB(214, 202, 180)
+#define K_PULSE_T RGB(58, 54, 48)
+#define K_BASS RGB(230, 140, 100)
+#define K_BASS_T RGB(76, 48, 36)
+#define K_FROST RGB(176, 212, 236)
+#define K_FROST_T RGB(40, 58, 78)
+#define K_SAGE_D RGB(122, 142, 172)       /* the quieter marks: the scale's notes at rest */
 
 static struct {
     uint8_t view;
@@ -567,6 +567,17 @@ static void input(void)
 #define KNB_Y 172
 #define KNB_H 68
 
+/* the photograph's rows for a band (app/sky_bg.h), in the panel's byte order; the flat fill is still
+ * there under it so a short canvas is never left with stale pixels */
+static void bg_begin(int32_t y, int32_t h)
+{
+    uint32_t i, n = (uint32_t)(h * SKY_BG_W);
+    const uint8_t *p = SKY_BG_IDX + (uint32_t)y * SKY_BG_W;
+    cv_begin(240, (uint32_t)h, K_BG);
+    for (i = 0; i < n; i++)
+        cv_px[i] = SKY_BG_PAL[p[i]];
+}
+
 static uint32_t hash(uint32_t h, uint32_t v) { return (h ^ v) * 16777619u; }
 
 /* a rectangle with rounded corners (radius r, up to 6) */
@@ -637,17 +648,6 @@ static void disc(float cx, float cy, float r, uint16_t c)
             float dx = (float)x + 0.5f - cx, dy = (float)y + 0.5f - cy, d = fm_sqrtf(dx * dx + dy * dy);
             px_blend(x, y, c, (uint32_t)(fm_clampf(r - d + 0.5f, 0.0f, 1.0f) * 16.0f + 0.5f));
         }
-}
-
-/* a filled circle of any radius, as rows (the sun the flock crosses); cheap enough for the garden's
- * 20 frames a second when the whole screen is redrawn */
-static void circle_fill(int32_t cx, int32_t cy, int32_t r, uint16_t c)
-{
-    int32_t dy;
-    for (dy = -r; dy < r; dy++) {
-        int32_t dx = (int32_t)(fm_sqrtf((float)(r * r - dy * dy)) + 0.5f);
-        cv_rect(cx - dx, cy + dy, 2 * dx, 1, c);
-    }
 }
 
 /* a bird in flight: a shallow V of wings, a short body and a beak. s 0..2 (a mark to a lead bird),
@@ -805,7 +805,7 @@ static void draw_header(void)
     if (h == ui.sig[0])
         return;
     ui.sig[0] = h;
-    cv_begin(240, HDR_H, K_BG);
+    bg_begin(0, HDR_H);
     if (msg) {
         int32_t x = cv_text(10, 6, &FONT_B, ui.msg[0], K_TEXT);
         cv_text(x + 8, 6, &FONT_B, ui.msg[1], K_ACC);
@@ -870,13 +870,11 @@ static void draw_header(void)
     cv_blit(0, 0);
 }
 
-/* the garden: a flock around the chord. Twelve scale positions as birds (C at the top, the root largest,
- * the chord lit); the four bell loops as four loose orbits of small bird marks, each with its playhead;
- * the three pulses on the right, the four layers' levels on the left. The sun behind them is the green
- * disc of the reference. */
+/* the garden: a flock around the chord, over the photograph's dusk sky. Twelve scale positions as birds
+ * (C at the top, the root largest, the chord lit); the four bell loops as four loose orbits of small bird
+ * marks, each with its playhead; the three pulses on the right, the four layers' levels on the left. */
 #define CX 120
 #define CY 78
-#define SUN_R 61
 static const int32_t LOOP_R[EN_NLOOP] = {34, 41, 48, 55};
 static const int8_t LOOP_DX[EN_NLOOP] = {-1, 2, -2, 1};
 static const int8_t LOOP_DY[EN_NLOOP] = {2, -2, 1, -1};
@@ -911,7 +909,6 @@ static void draw_flock(float t, int regroup)
     int i, l;
     for (i = 0; i < EN_NPAD; i++)
         chord |= 1u << (en_chord[i] % 12u);
-    circle_fill(CX, CY, SUN_R, K_SAGE);
     for (l = 0; l < EN_NLOOP; l++) {            /* the bell loops: four orbits of small birds */
         int len = EN_LOOP_LEN[l], s, pos = en_loop_pos[l], g = q16(en_loop_glow[l]);
         float br = 1.0f + mot * 0.8f;
@@ -1087,7 +1084,7 @@ static void draw_main(void)
         h = hash(0x48454C50u, ui.help);
         if (h != ui.sig[1]) {
             ui.sig[1] = h;
-            cv_begin(240, MAIN_H, K_BG);
+            bg_begin(MAIN_Y, MAIN_H);
             draw_help();
             cv_blit(0, MAIN_Y);
         }
@@ -1113,7 +1110,7 @@ static void draw_main(void)
     if (h == ui.sig[1])
         return;
     ui.sig[1] = h;
-    cv_begin(240, MAIN_H, K_BG);
+    bg_begin(MAIN_Y, MAIN_H);
     if (en_frozen) {                             /* the way to the next chord, top right (held: frozen) */
         cv_text(232 - text_w(&FONT_XS, "held"), 4, &FONT_XS, "held", K_FROST);
     } else {                                     /* a dotted flight path, the flock's mark on it */
@@ -1143,7 +1140,7 @@ static void draw_knobs(void)
     if (h == ui.sig[2])
         return;
     ui.sig[2] = h;
-    cv_begin(240, KNB_H, K_BG);
+    bg_begin(KNB_Y, KNB_H);
     {   /* the rule; at its right end, where you are: the page, then the dots */
         char t[12];
         int k;
