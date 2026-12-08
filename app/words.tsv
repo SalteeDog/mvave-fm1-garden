@@ -25,3 +25,41 @@ INTERNAL	internal
 USB	U S B
 OFF	off
 ROUTE	route
+Live 2	live 2
+Matrix	matrix
+Clock	clock
+Evolution	evolution
+Event	event
+Seed	seed
+Seed off	seed off
+Field	field
+Pair	pair
+Mode	mode
+Strength	strength
+Timing	timing
+Division	division
+Transport	transport
+Channel	channel
+Imitate	imitate
+Compl.	complement
+Avoid	avoid
+Reinf.	reinforce
+Compete	compete
+Sync	synchronize
+Respond	respond
+Global	global
+Always	always
+Playing	playing
+1x	one times
+1/2	half
+1/4	quarter
+1/8	eighth
+L+E	legacy and event
+L+U	legacy and U S B
+E+U	event and U S B
+L+E+U	legacy, event and U S B
+LIVE 2	live 2
+MATRIX	matrix
+CLOCK	clock
+CHANNEL	channel
+SEED OFF	seed off

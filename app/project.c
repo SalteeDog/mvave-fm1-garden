@@ -11,10 +11,14 @@ const char *piece_name(int i) { return en_piece_name(i); }
 
 static int global_par(int p) { return p == P_TUNE || p == P_MIDI; }
 
+/* the parameter count before the event-engine level (format 6 and earlier) */
+#define V45_NPARAMS 28
+
 static void recipe(int i, slot_t *s)                           /* a piece's recipe: settings + its garden */
 {
     en_piece(i, s->par, &s->pool);
     gen_org_defaults_out(s->org, s->org_seed);
+    gen_ix_defaults_out(s->ix);
 }
 
 static void take(const slot_t *s)                /* a piece's settings into play, the globals kept */
@@ -25,6 +29,7 @@ static void take(const slot_t *s)                /* a piece's settings into play
             proj.par[p] = s->par[p];
     proj.pool = s->pool;
     gen_org_load(s->org, s->org_seed);           /* its garden, too */
+    gen_ix_load(s->ix);
 }
 
 static void keep(void)                           /* the piece playing, into its slot */
@@ -34,6 +39,7 @@ static void keep(void)                           /* the piece playing, into its 
         proj.slot[proj.piece].par[p] = proj.par[p];
     proj.slot[proj.piece].pool = proj.pool;
     gen_org_store(proj.slot[proj.piece].org, proj.slot[proj.piece].org_seed);
+    gen_ix_store(proj.slot[proj.piece].ix);
 }
 
 void project_defaults(void)
@@ -74,7 +80,22 @@ static int org_ok(const org_param_t *o)          /* in range and a known routing
     if (o->activity > 100 || o->probability > 100 || o->density > 100 ||
         o->evolution > 100 || o->motion > 100)
         return 0;
-    return !(o->dest & (dest_mask_t)~(DEST_INTERNAL | DEST_USB));
+    if (o->dest & (dest_mask_t)~DEST_ALL)
+        return 0;
+    if (o->usb_ch > 15 || o->clock_div >= N_CLK || o->transport >= N_TRANSPORT)
+        return 0;
+    return 1;
+}
+
+static int ix_ok(const gen_pair_t *ix)
+{
+    int i, j;
+    for (i = 0; i < N_ORG; i++)
+        for (j = 0; j < N_ORG; j++)
+            if (ix[i * N_ORG + j].mode >= N_IX || ix[i * N_ORG + j].strength > 100 ||
+                ix[i * N_ORG + j].timing >= N_CLK)
+                return 0;
+    return 1;
 }
 
 static int project_valid(void)                  /* an older format: the recipes again */
@@ -91,6 +112,8 @@ static int project_valid(void)                  /* an older format: the recipes 
         for (j = 0; j < N_ORG; j++)              /* each piece is a whole garden: its organisms valid */
             if (!org_ok(&proj.slot[i].org[j]))
                 return 0;
+        if (!ix_ok(&proj.slot[i].ix[0][0]))
+            return 0;
     }
     return 1;
 }
@@ -126,6 +149,7 @@ static void from_v3(const project_v3_t *o)
             proj.slot[i].par[p] = p < V3_NPARAMS ? o->slot[i].par[p] : r.par[p];
         proj.slot[i].pool = o->slot[i].pool;
         gen_org_defaults_out(proj.slot[i].org, proj.slot[i].org_seed);
+        gen_ix_defaults_out(proj.slot[i].ix);
     }
     recipe(proj.piece, &r);
     for (p = 0; p < P_NPARAMS; p++)
@@ -135,27 +159,48 @@ static void from_v3(const project_v3_t *o)
 /* formats 4/5 (before the pieces were whole gardens): the same layout, its slots without the organisms;
  * 5 adds one garden for the piece playing */
 typedef struct {
-    int16_t par[P_NPARAMS];
+    int16_t par[V45_NPARAMS];
     uint16_t pool;
 } slot_v45_t;
 typedef struct {
     uint32_t magic, format;
-    int16_t par[P_NPARAMS];
+    int16_t par[V45_NPARAMS];
     uint16_t pool;
     uint8_t leds, piece, rsv0[2];
     slot_v45_t slot[NPIECES];
     uint8_t rsv[16];
 } project_v4_t;
+
+typedef struct {
+    uint8_t activity, probability, density, evolution, motion, dest;
+} org_param_v6_t;
+typedef struct {
+    int16_t par[V45_NPARAMS];
+    uint16_t pool;
+    org_param_v6_t org[N_ORG];
+    uint32_t org_seed[N_ORG];
+} slot_v45_org_t;
+
 typedef struct {
     uint32_t magic, format;
-    int16_t par[P_NPARAMS];
+    int16_t par[V45_NPARAMS];
     uint16_t pool;
     uint8_t leds, piece, rsv0[2];
     slot_v45_t slot[NPIECES];
     uint8_t rsv[16];
-    org_param_t org[N_ORG];
+    org_param_v6_t org[N_ORG];
     uint32_t org_seed[N_ORG];
 } project_v5_t;
+
+/* format 6: the pieces already whole gardens, before the event engine/interactions */
+typedef struct {
+    uint32_t magic, format;
+    int16_t par[V45_NPARAMS];
+    uint16_t pool;
+    uint8_t leds, piece, rsv0[2];
+    slot_v45_org_t slot[NPIECES];
+    uint8_t rsv[16];
+} project_v6_t;
 
 static void slots_from_v45(const slot_v45_t *o)  /* the pieces as they were; each garden from its recipe */
 {
@@ -163,9 +208,10 @@ static void slots_from_v45(const slot_v45_t *o)  /* the pieces as they were; eac
     for (i = 0; i < NPIECES; i++) {
         slot_t *s = &proj.slot[i];
         for (p = 0; p < P_NPARAMS; p++)
-            s->par[p] = o[i].par[p];
+            s->par[p] = p < V45_NPARAMS ? o[i].par[p] : en_param_info(p)->def;
         s->pool = o[i].pool;
         gen_org_defaults_out(s->org, s->org_seed);
+        gen_ix_defaults_out(s->ix);
     }
 }
 
@@ -178,11 +224,70 @@ static void from_v4(const project_v4_t *o)
     proj.leds = o->leds;
     proj.piece = o->piece < NPIECES ? o->piece : 0;
     for (p = 0; p < P_NPARAMS; p++)
-        proj.par[p] = o->par[p];
+        proj.par[p] = p < V45_NPARAMS ? o->par[p] : en_param_info(p)->def;
     slots_from_v45(o->slot);
 }
 
+static void garden_v6(org_param_t *d, const org_param_v6_t *s, int org)
+{
+    org_param_t def[N_ORG];
+    gen_org_defaults_out(def, 0);
+    d->activity = s->activity;
+    d->probability = s->probability;
+    d->density = s->density;
+    d->evolution = s->evolution;
+    d->motion = s->motion;
+    d->dest = 0;
+    if (s->dest & 1u)                  /* v6 DEST_INTERNAL */
+        d->dest |= DEST_LEGACY;
+    if (s->dest & 2u)                  /* v6 DEST_USB */
+        d->dest |= DEST_USB;
+    if ((s->dest & 1u) && (org == ORG_PAD || org == ORG_BELLS))
+        d->dest |= DEST_EVENT;         /* the new default routing for the melodic organisms */
+    d->usb_ch = def[org].usb_ch;
+    d->clock_div = def[org].clock_div;
+    d->transport = def[org].transport;
+}
+
+static void slots_from_v6_orgs(const slot_v45_org_t *o)
+{
+    int i, p, j;
+    for (i = 0; i < NPIECES; i++) {
+        slot_t *s = &proj.slot[i];
+        for (p = 0; p < P_NPARAMS; p++)
+            s->par[p] = p < V45_NPARAMS ? o[i].par[p] : en_param_info(p)->def;
+        s->pool = o[i].pool;
+        for (j = 0; j < N_ORG; j++) {
+            garden_v6(&s->org[j], &o[i].org[j], j);
+            s->org_seed[j] = o[i].org_seed[j];
+        }
+        gen_ix_defaults_out(s->ix);
+    }
+}
+
 static void from_v5(const project_v5_t *o)
+{
+    int p, j;
+    org_param_t live[N_ORG];
+    uint32_t live_seed[N_ORG];
+    proj.magic = PROJ_MAGIC;
+    proj.format = PROJ_FORMAT;
+    proj.pool = o->pool;
+    proj.leds = o->leds;
+    proj.piece = o->piece < NPIECES ? o->piece : 0;
+    for (p = 0; p < P_NPARAMS; p++)
+        proj.par[p] = p < V45_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    slots_from_v45(o->slot);
+    for (j = 0; j < N_ORG; j++) {                /* the garden it was playing */
+        garden_v6(&live[j], &o->org[j], j);
+        live_seed[j] = o->org_seed[j];
+    }
+    gen_org_load(live, live_seed);
+    gen_org_store(proj.slot[proj.piece].org, proj.slot[proj.piece].org_seed);
+    gen_ix_defaults_out(proj.slot[proj.piece].ix);
+}
+
+static void from_v6(const project_v6_t *o)
 {
     int p;
     proj.magic = PROJ_MAGIC;
@@ -191,10 +296,9 @@ static void from_v5(const project_v5_t *o)
     proj.leds = o->leds;
     proj.piece = o->piece < NPIECES ? o->piece : 0;
     for (p = 0; p < P_NPARAMS; p++)
-        proj.par[p] = o->par[p];
-    slots_from_v45(o->slot);
-    gen_org_load(o->org, o->org_seed);           /* the garden it was playing: into its piece below */
-    gen_org_store(proj.slot[proj.piece].org, proj.slot[proj.piece].org_seed);
+        proj.par[p] = p < V45_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    slots_from_v6_orgs(o->slot);
+    take(&proj.slot[proj.piece]);
 }
 
 int project_load(void)
@@ -204,6 +308,7 @@ int project_load(void)
         project_v3_t v3;
         project_v4_t v4;
         project_v5_t v5;
+        project_v6_t v6;
     } buf;
     int n;
     memset(&buf, 0, sizeof buf);
@@ -214,6 +319,8 @@ int project_load(void)
         from_v4(&buf.v4);
     else if (n >= 8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 5u)
         from_v5(&buf.v5);
+    else if (n >= 8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 6u)
+        from_v6(&buf.v6);
     else
         proj = buf.now;
     if (n >= 8 && project_valid())
@@ -249,4 +356,5 @@ void project_apply(void)
         en_set(i, proj.par[i]);
     en_pool(proj.pool);
     gen_org_load(proj.slot[proj.piece].org, proj.slot[proj.piece].org_seed);
+    gen_ix_load(proj.slot[proj.piece].ix);
 }

@@ -5,6 +5,7 @@
  * its own -O2 unit). */
 #include "project.c"
 #include "gen/org.c"
+#include "gen/event.c"
 #include "gen/route.c"
 #include "ui.c"
 

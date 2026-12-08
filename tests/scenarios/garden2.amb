@@ -1,0 +1,74 @@
+# GARDEN release 2: Live 2 (Evolution, Event level, Route, Seed), the Matrix page (all eight
+# interaction modes, strength and timing) and the Clock page (per-organism division and transport).
+wait 300
+expect view 0
+tap GLO
+expect view 6
+turn SELECT 1
+expect view 7
+expect org 0
+# Live 2: four new controls
+turn SELECT 1
+expect view 8
+expect par28 50
+turn K2 -20 60
+expect par28 30
+turn K1 -40 60
+expect orgevo 60
+# Route: the destination mask (default pad = legacy + event + USB)
+expect orgroute 7
+turn K3 -1 60
+expect orgroute 6
+turn K3 1 60
+expect orgroute 7
+# Seed: unseeded at first, a turn randomizes it, SELECT-held clears it, a tap randomizes again
+expect orgseed 0
+turn K4 1 60
+expect orgseed >0
+press SEL
+wait 1600
+release SEL
+wait 200
+expect orgseed 0
+tap SEL
+wait 100
+expect orgseed >0
+# ALGORITHM on Live 2 edits the selected organism's USB channel
+turn ALGO 2 60
+expect orgch 2
+# Matrix: the selected organism is the listener row; the four knobs are the source columns
+turn SELECT 1
+expect view 9
+expect ixmode1 0
+turn K2 1 60
+expect ixmode1 1
+tap SEL
+turn K2 20 60
+expect ixstr1 20
+tap SEL
+turn K2 2 60
+expect ixtime1 2
+# Clock: a knob per organism; SELECT toggles division / transport
+turn SELECT 1
+expect view 10
+expect orgclock 0
+turn K1 2 60
+expect orgclock 2
+tap SEL
+turn K1 1 60
+expect orgtrans 1
+# all of it is part of the piece
+tap SAVE
+reboot
+wait 300
+expect format 7
+expect par28 30
+expect orgroute 7
+expect orgch 2
+expect orgclock 2
+expect orgtrans 1
+expect ixmode1 1
+expect ixstr1 20
+expect ixtime1 2
+expect orgseed >0
+shot garden2.png

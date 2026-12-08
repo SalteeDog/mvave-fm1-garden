@@ -30,7 +30,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Tune", -50, 50, 0},     {"MIDI out", 0, 1, 1},    {"Tempo", 30, 120, 72},   {"Root", 0, 11, 2},
     {"Mode", 0, EN_NMODES - 1, 1}, {"Bell oct", -2, 2, 0}, {"Pad tone", 0, 1, 0},
     {"Bass oct", -1, 1, 0},   {"Glide", 0, 100, 20},    {"Fifth", 0, 100, 35},
-    {"Swing", 0, 100, 0},     {"Hats", 0, 100, 50},
+    {"Swing", 0, 100, 0},     {"Hats", 0, 100, 50},     {"Event", 0, 100, 50},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -42,14 +42,14 @@ static const struct {
     const char *name;
     int8_t v[P_NPARAMS];
 } PIECES[EN_NPIECES] = {
-    {"Garden",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 50}},
-    {"Departures",   {35, 75, 0, 0, 35, 30, 40, 0, 30, 3, 70, 85, 20, 55, 5, 40, 0, 1, 60, 1, 0, -1, 0, 0, 30, 25, 0, 40}},
-    {"Voices",       {85, 0, 25, 0, 30, 30, 50, 0, 20, 5, 80, 90, 67, 70, 30, 55, 0, 1, 56, 5, 5, 0, 1, -1, 45, 30, 0, 40}},
-    {"Afternoon",    {50, 65, 35, 25, 55, 45, 20, 30, 50, 2, 60, 75, 60, 50, 60, 55, 0, 1, 84, 7, 3, 0, 0, 0, 15, 40, 15, 65}},
-    {"Night Bus",    {45, 55, 55, 60, 45, 50, 15, 55, 55, 1, 55, 70, 35, 40, 75, 70, 0, 1, 96, 9, 5, 0, 0, 0, 10, 45, 30, 70}},
-    {"Shoreline",    {40, 60, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 0, 0, 40, 20, 0, 30}},
-    {"Glass",        {35, 80, 30, 20, 60, 55, 25, 25, 45, 2, 65, 80, 55, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 1, 10, 30, 10, 85}},
-    {"Tides",        {55, 60, 40, 35, 45, 75, 10, 40, 50, 3, 65, 85, 60, 60, 55, 95, 0, 1, 70, 10, 4, 0, 1, 0, 25, 55, 10, 50}},
+    {"Garden",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 50, 50}},
+    {"Departures",   {35, 75, 0, 0, 35, 30, 40, 0, 30, 3, 70, 85, 20, 55, 5, 40, 0, 1, 60, 1, 0, -1, 0, 0, 30, 25, 0, 40, 50}},
+    {"Voices",       {85, 0, 25, 0, 30, 30, 50, 0, 20, 5, 80, 90, 67, 70, 30, 55, 0, 1, 56, 5, 5, 0, 1, -1, 45, 30, 0, 40, 50}},
+    {"Afternoon",    {50, 65, 35, 25, 55, 45, 20, 30, 50, 2, 60, 75, 60, 50, 60, 55, 0, 1, 84, 7, 3, 0, 0, 0, 15, 40, 15, 65, 50}},
+    {"Night Bus",    {45, 55, 55, 60, 45, 50, 15, 55, 55, 1, 55, 70, 35, 40, 75, 70, 0, 1, 96, 9, 5, 0, 0, 0, 10, 45, 30, 70, 50}},
+    {"Shoreline",    {40, 60, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 0, 0, 40, 20, 0, 30, 50}},
+    {"Glass",        {35, 80, 30, 20, 60, 55, 25, 25, 45, 2, 65, 80, 55, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 1, 10, 30, 10, 85, 50}},
+    {"Tides",        {55, 60, 40, 35, 45, 75, 10, 40, 50, 3, 65, 85, 60, 60, 55, 95, 0, 1, 70, 10, 4, 0, 1, 0, 25, 55, 10, 50, 50}},
 };
 
 const char *en_piece_name(int i) { return PIECES[(unsigned)i < EN_NPIECES ? i : 0].name; }
@@ -335,6 +335,7 @@ static float frand(void) { return (float)(rnd() >> 8) * (1.0f / 16777216.0f); }
 /* GARDEN Phase 2: each organism may draw from its own reproducible stream. A seed of 0 is "unseeded": the
  * organism draws from the shared rng (exactly as AMB-1 always did), so the default garden is unchanged. */
 static uint32_t org_rng[N_ORG], org_seen[N_ORG];
+static void org_seed_reset(org_id_t og);         /* forward: defined with the memory/tendency state */
 
 static void org_streams(void)                   /* pick up a changed seed (called from gen_render_sync) */
 {
@@ -344,6 +345,7 @@ static void org_streams(void)                   /* pick up a changed seed (calle
         if (org_seen[o] != s) {
             org_seen[o] = s;
             org_rng[o] = s;                     /* 0: unseeded (falls back to rnd) */
+            org_seed_reset((org_id_t)o);        /* a new seed: fresh memory and disposition */
         }
     }
 }
@@ -404,18 +406,23 @@ static float tend[N_ORG], tend_tgt[N_ORG];
 static uint32_t tend_left[N_ORG];
 static float tend_effect(org_id_t og) { return 0.6f + 0.8f * tend[og < N_ORG ? og : 0]; }  /* 0.5 -> 1.0 */
 
-/* GARDEN Phase 3 influence: one organism's recent activity reaches its peers. infl[o][j] (int8, +50 to
- * -50, 0 = none) is how strongly o listens to j: positive supports/imitate, negative avoids/competes.
- * A quiet (dormant) organism broadcasts at once; a loud one at its level. Fixed state, deterministic.
+/* GARDEN Phase 3 interactions: one organism's recent activity reaches its peers through the saved 4 x 4
+ * mode/strength/timing matrix (org.c). infl_in[o] is the smoothed pull its peers have on it: positive
+ * supports/imitation, negative avoidance/competition. Fixed state, deterministic.
  * (infl_publish, en_infl and en_infl_sig are defined below, after the engines, once their levels exist.) */
-static int8_t infl[N_ORG][N_ORG] = {
-    {0, 0, 25, 0},    /* pad: supported by the bass */
-    {20, 0, 0, 0},    /* bells: imitate the pad */
-    {0, -15, 0, 0},   /* bass: avoid the bells */
-    {-20, 0, 0, 0},   /* pulse: compete with the pad */
-};
 static float infl_sig[N_ORG];
 static float infl_in[N_ORG];
+
+static void org_seed_reset(org_id_t og)
+{
+    if (og >= N_ORG)
+        return;
+    mem_clear(og);
+    tend[og] = tend_tgt[og] = 0.5f;
+    tend_left[og] = 1;
+    if (og == ORG_PULSE)
+        pulse_last_dir = 0;
+}
 
 static void tend_step(uint32_t n)               /* once a chunk (control): the tendencies' slow lean */
 {
@@ -444,6 +451,10 @@ static uint32_t arc_left;                      /* forward: samples until the arc
 /* The environment, refreshed each block; organisms read it, the router and UI read it. */
 gen_env_t gen_env;
 
+/* The legacy layer's gate: 1 while DEST_LEGACY is routed, slewed to 0 when it is not, so a reroute mutes
+ * the layer without a click and without stopping its generation (the event engine and USB still receive). */
+static float legacy_gain[N_ORG];
+
 /* an organism's five controls as 0..1 factors (100 = the full, unchanged behaviour, the default). */
 static float getf(uint8_t v) { return v > 0 ? (float)v * 0.01f : 0.0f; }
 static int org_on(org_id_t o) { org_param_t *p = gen_org_param(o); return p ? p->activity != 0 : 1; }
@@ -456,22 +467,30 @@ static float org_motion(org_id_t o)    { org_param_t *p = gen_org_param(o); retu
 static void gen_usb_deliver_hook(uint8_t org, uint8_t ch, uint8_t pitch, uint8_t vel)
 {
     org_param_t *p = gen_org_param((org_id_t)(org < N_ORG ? org : 0));
-    if (p && p->activity == 0)
-        return;                        /* a dormant organism sends nothing */
+    if (p && p->activity == 0 && vel)
+        return;                        /* a dormant organism sends nothing new; its offs still close */
     if (!par[P_MIDI])
         return;
     en_midi_out(vel ? 0x90u | ch : 0x80u | ch, pitch, vel);
 }
 
-/* internal delivery: AMB-1's engines are continuous (the pad breathes, the bass drones) or triggered directly
- * (bells, drums) by the generators themselves, so a routed note event has nothing to add here; the internal
- * sound is DEST_INTERNAL and it is always what the FM-1 plays. The hook is bound so a future event-driven
- * engine can take over, and so routing to DEST_INTERNAL is honoured symmetrically. */
+/* internal delivery: the legacy engines are continuous (the pad breathes, the bass drones) or triggered
+ * directly (bells, drums) by the generators themselves; the event engine is the additive destination, a
+ * small polyphonic voice bank fed by the same routed events. DEST_EVENT is the event engine; DEST_LEGACY is
+ * the layer's own sound, gated in the renders below. */
+static void ev_note(uint8_t org, uint8_t pitch, uint8_t vel);
+static void ev_all_off(uint8_t org);
+
 static void gen_internal_note_hook(uint8_t org, uint8_t pitch, uint8_t vel)
 {
-    (void)org;
+    ev_note(org, pitch, vel);
+}
+
+static void gen_internal_off_hook(uint8_t org, uint8_t pitch, uint8_t vel)
+{
     (void)pitch;
     (void)vel;
+    ev_all_off(org);
 }
 
 static void gen_render_sync(void)
@@ -503,6 +522,95 @@ static inline float sine(float ph)              /* ph in turns, any value >= 0 *
     float f = x - (float)i;
     return sint[i] + (sint[i + 1] - sint[i]) * f;
 }
+
+/* ------------------------------------------------------ the event engine --- */
+/* An additive destination: a small polyphonic sine bank, its voices fed by the routed events. The legacy
+ * layers are untouched; this is the new sound an organism reaches when DEST_EVENT is set. Fixed state, no
+ * allocation. A note-off only closes a voice that has sounded for a moment, so a drum's immediate on/off
+ * still speaks; the others ring out on their envelopes. */
+#define EV_NVOICE 12
+typedef struct {
+    float ph, inc, amp, dec, att;
+    uint32_t life;                    /* samples since it started */
+    uint8_t on, org, note;
+} ev_voice_t;
+static ev_voice_t evv[EV_NVOICE];
+static float event_vol = 0.5f;
+static uint8_t ev_div[N_ORG];
+
+static float ev_t60(int org)
+{
+    switch (org) {
+    case ORG_PAD: return 3.0f;
+    case ORG_BELLS: return 2.0f;
+    case ORG_BASS: return 2.5f;
+    default: return 0.45f;
+    }
+}
+
+static void ev_off(uint8_t org, uint8_t pitch)
+{
+    int i;
+    for (i = 0; i < EV_NVOICE; i++)
+        if (evv[i].on && evv[i].org == org && evv[i].note == pitch && evv[i].life > 2205u)
+            evv[i].on = 0;             /* a delayed off: let a struck drum's immediate off through */
+}
+
+static void ev_note(uint8_t org, uint8_t pitch, uint8_t vel)
+{
+    org_param_t *p;
+    ev_voice_t *v = 0;
+    int i, best = 0;
+    float lo = 2.0f;
+    if (org >= N_ORG)
+        return;
+    p = gen_org_param((org_id_t)org);
+    if (!p)
+        return;
+    if (!vel) {
+        ev_off(org, pitch);            /* an off closes a voice even as the routing changes */
+        return;
+    }
+    if (!(p->dest & DEST_EVENT) || !p->activity)
+        return;
+    if (!en_playing && p->transport != TR_ALWAYS)
+        return;                        /* follow the global transport, or always run */
+    if (p->clock_div) {                /* the per-organism clock division: 1/2, 1/4, 1/8 */
+        uint8_t d = (uint8_t)(1u << p->clock_div);
+        if (ev_div[org]++ % d)
+            return;
+    }
+    for (i = 0; i < EV_NVOICE; i++) {  /* a free voice, or the quietest */
+        if (!evv[i].on) {
+            best = i;
+            lo = -1.0f;
+            break;
+        }
+        if (evv[i].amp < lo) {
+            lo = evv[i].amp;
+            best = i;
+        }
+    }
+    v = &evv[best];
+    v->on = 1;
+    v->org = org;
+    v->note = pitch;
+    v->ph = 0.0f;
+    v->inc = mtof((float)pitch) * (1.0f / EN_SR);
+    v->amp = (float)vel * (1.0f / 127.0f) * 0.5f;
+    v->att = 0.0f;
+    v->life = 0;
+    v->dec = fm_expf(-6.9f / (ev_t60(org) * EN_SR));
+}
+
+static void ev_all_off(uint8_t org)
+{
+    int i;
+    for (i = 0; i < EV_NVOICE; i++)
+        if (evv[i].on && (org == 0xffu || evv[i].org == org))
+            evv[i].on = 0;
+}
+
 
 /* ------------------------------------------------- slow random motion --- */
 #define NMOD 9                                  /* 0..5 the pads', 6..8 the echo's */
@@ -1367,6 +1475,7 @@ static void apply(int p, int v)
     case P_BTONE: btone = (float)v * 0.01f; break;
     case P_PADTONE: pad_handoff(); break;        /* the voices cross over as they did for a new key */
     case P_MOTION: motion = (float)v * 0.01f; break;
+    case P_EVENT: event_vol = (float)v * 0.008f; break;
     case P_BOCT:                                 /* let it be heard now: a bell from the first loop */
         if (en_playing && nsteps) {
             int l, k;
@@ -1441,6 +1550,7 @@ static void notes_off(void)
         en_midi_out(0xB0 | (uint32_t)i, 123, 0);
     en_midi_out(0xB9, 123, 0);
     gen_usb_all_off();                    /* the router's owed note-offs, consistently */
+    ev_all_off(0xffu);                    /* and the event engine's voices */
 }
 
 static void quiet(void)
@@ -1453,6 +1563,7 @@ static void quiet(void)
     for (i = 0; i < EN_NPAD; i++)
         pad[i].amp = 0.0f;
     bass.amp = 0.0f;
+    ev_all_off(0xffu);                   /* the event engine, too */
     notes_off();
 }
 
@@ -1461,9 +1572,15 @@ void en_init(void)
     int i, o;
     gen_usb_deliver = gen_usb_deliver_hook;
     gen_internal_note = gen_internal_note_hook;
-    gen_internal_note_off = gen_internal_note_hook;
+    gen_internal_note_off = gen_internal_off_hook;
     gen_route_init();
     gen_org_defaults();
+    for (i = 0; i < EV_NVOICE; i++)
+        evv[i].on = 0;
+    for (i = 0; i < N_ORG; i++) {
+        ev_div[i] = 0;
+        legacy_gain[i] = 1.0f;
+    }
     for (o = 0; o < N_ORG; o++) {
         org_seen[o] = 0xFFFFFFFFu;
         org_rng[o] = 0;
@@ -1631,6 +1748,37 @@ static void drain(void)
 #define BLK 256
 static float mixl[BLK], mixr[BLK], rsend[BLK], esend[BLK];
 
+static void render_events(uint32_t n)
+{
+    int i;
+    const float g = event_vol * 0.5f;
+    for (i = 0; i < EV_NVOICE; i++) {
+        ev_voice_t *v = &evv[i];
+        uint32_t j;
+        float ph = v->ph, amp = v->amp, att = v->att;
+        if (!v->on)
+            continue;
+        for (j = 0; j < n; j++) {
+            float x = sine(ph) * amp * att * g;
+            mixl[j] += x;
+            mixr[j] += x;
+            rsend[j] += x * 0.45f;
+            esend[j] += x * 0.1f;
+            ph += v->inc;
+            if (ph >= 1.0f)
+                ph -= 1.0f;
+            amp *= v->dec;
+            att += (1.0f - att) * 0.0025f;      /* ~10 ms strike */
+        }
+        v->ph = ph;
+        v->amp = amp;
+        v->att = att;
+        v->life += n;
+        if (amp < 0.0005f)
+            v->on = 0;
+    }
+}
+
 /* the pad's bus: a 12 dB low-pass, darker than it sounds on paper (Brian Eno darkened everything: the
  * Synthi's filter below half, then tape). No chorus: a modulated delay against pure tones beats (on
  * the FM-1's speaker above all), and that read as pulsing. The width comes from the voices' places,
@@ -1667,7 +1815,7 @@ static void render_pad(uint32_t n)
     uint32_t j0;
     for (j0 = 0; j0 < n; j0++)
         padl[j0] = padr[j0] = 0.0f;
-    const float g = pad_vol * 0.5f;
+    const float g = pad_vol * 0.5f * legacy_gain[ORG_PAD];
     const float pgate = pad_gate && org_on(ORG_PAD) ? pad_gate : 0.0f;   /* dormant: the pad fades out */
     pad_gain += (pgate - pad_gain) * fm_minf((float)n / ((pgate > 0.0f ? 2.0f : 5.0f) * EN_SR), 1.0f);
     for (i = 0; i < EN_NPAD; i++) {
@@ -1745,7 +1893,7 @@ static void render_pad(uint32_t n)
 static void render_bass(uint32_t n)
 {
     uint32_t j;
-    const float g = bass_vol * 0.42f, tgt = en_playing && !bass.rest && org_on(ORG_BASS) ? 1.0f : 0.0f,
+    const float g = bass_vol * 0.42f * legacy_gain[ORG_BASS], tgt = en_playing && !bass.rest && org_on(ORG_BASS) ? 1.0f : 0.0f,
                 rate = tgt > 0.0f ? 1.0f / (2.5f * EN_SR) : 1.0f / (4.0f * EN_SR);
     float ph = bass.ph, amp = bass.amp, inc;
     if (amp < 1e-5f && !en_playing) {
@@ -1774,7 +1922,7 @@ static void render_bass(uint32_t n)
 static void render_bells(uint32_t n)
 {
     int i;
-    const float g = bell_vol * 0.62f, arate = 0.0004f + 0.0056f * fm_minf(btone * 2.0f, 1.0f);
+    const float g = bell_vol * 0.62f * legacy_gain[ORG_BELLS], arate = 0.0004f + 0.0056f * fm_minf(btone * 2.0f, 1.0f);
     for (i = 0; i < NBELL; i++) {
         bell_t *v = &bell[i];
         float cph = v->cph, mph = v->mph, amp = v->amp, idx = v->idx, att = v->att;
@@ -1859,7 +2007,7 @@ static void render_hat(drum_t *v, uint32_t n, float g, float pl, float pr)
 static void render_drums(uint32_t n)
 {
     uint32_t j;
-    const float g = pulse_vol * 1.1f;
+    const float g = pulse_vol * 1.1f * legacy_gain[ORG_PULSE];
     drum_t *v;
     v = &drum[0];                                /* thump: a sine falling to its note */
     if (v->on) {
@@ -1896,6 +2044,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     render_bass(n);
     render_bells(n);
     render_drums(n);
+    render_events(n);
     for (j = 0; j < n; j++) {
         float wl, wr, l, r, el, er, xl, xr;
         echoes(esend[j] * eg, &el, &er, &xl, &xr);
@@ -1914,7 +2063,7 @@ static float org_act_frac(org_id_t og) { org_param_t *p = gen_org_param(og); ret
 
 static void infl_publish(void)                   /* once a chunk: measure, and each peer's smooth input */
 {
-    float b = 0.0f, d = 0.0f;
+    float b = 0.0f, d = 0.0f, evlev[N_ORG] = {0.0f, 0.0f, 0.0f, 0.0f};
     int o, j;
     for (o = 0; o < NBELL; o++)
         if (bell[o].amp > b)
@@ -1922,26 +2071,45 @@ static void infl_publish(void)                   /* once a chunk: measure, and e
     for (o = 0; o < EN_NDRUM; o++)
         if (drum[o].amp > d)
             d = drum[o].amp;
-    infl_sig[ORG_PAD] = 0.5f * org_act_frac(ORG_PAD) + 0.5f * en_pad_level;
-    infl_sig[ORG_BELLS] = b;
-    infl_sig[ORG_BASS] = bass.amp;
-    infl_sig[ORG_PULSE] = d;
+    for (o = 0; o < EV_NVOICE; o++) {             /* an event-engine voice broadcasts too, for event-only routes */
+        ev_voice_t *v = &evv[o];
+        if (v->on && v->org < N_ORG) {
+            float a = v->amp * v->att;
+            if (a > evlev[v->org])
+                evlev[v->org] = a;
+        }
+    }
+    infl_sig[ORG_PAD] = fm_maxf(0.5f * org_act_frac(ORG_PAD) + 0.5f * en_pad_level, evlev[ORG_PAD] * 2.0f);
+    infl_sig[ORG_BELLS] = fm_maxf(b, evlev[ORG_BELLS] * 2.0f);
+    infl_sig[ORG_BASS] = fm_maxf(bass.amp, evlev[ORG_BASS] * 2.0f);
+    infl_sig[ORG_PULSE] = fm_maxf(d, evlev[ORG_PULSE] * 2.0f);
     for (o = 0; o < N_ORG; o++) {
         float x = 0.0f;
         for (j = 0; j < N_ORG; j++)
-            x += (float)infl[o][j] * infl_sig[j];
-        infl_in[o] += (x * 0.01f - infl_in[o]) * 0.05f;
+            x += gen_ix_weight((org_id_t)o, (org_id_t)j, infl_sig[j]);
+        infl_in[o] += (x - infl_in[o]) * 0.05f;
     }
 }
 
 float en_infl(org_id_t og) { return (og < N_ORG) ? infl_in[og] : 0.0f; }
 float en_infl_sig(org_id_t og) { return (og < N_ORG) ? infl_sig[og] : 0.0f; }
+int en_ev_voices(void)
+{
+    int i, n = 0;
+    for (i = 0; i < EV_NVOICE; i++)
+        n += evv[i].on != 0;
+    return n;
+}
 
 static void control(uint32_t n)                 /* once a chunk: the slow things */
 {
     int i;
     tend_step(n);
     infl_publish();
+    for (i = 0; i < N_ORG; i++) {               /* the legacy gate: a quick, click-free fade */
+        float tgt = gen_legacy_on((org_id_t)i) ? 1.0f : 0.0f;
+        legacy_gain[i] += (tgt - legacy_gain[i]) * fm_minf((float)n * (1.0f / (0.02f * EN_SR)), 1.0f);
+    }
     mods_step(n);
     heads_step(n);
     if (arc_left <= n) {
@@ -1975,6 +2143,96 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
         en_drum_glow[i] *= 0.95f;
 }
 
+/* ------------------------------------------------- event-level interactions --- */
+/* Synchronize and respond: two listeners that asked for an event-level relationship reply to a source's
+ * event, on a short grid set by the pair's timing. Fixed queue, audio thread only. Replies are GEN_EV_REPLY
+ * and are never answered again, so a pair cannot ping-pong. */
+#define EV_REPLY_N 8
+typedef struct {
+    uint32_t left;
+    uint8_t on, org, pitch, vel;
+} ev_reply_t;
+static ev_reply_t reply[EV_REPLY_N];
+
+static uint32_t ev_delay(int timing)
+{
+    uint32_t m = timing == CLK_1_8 ? 8u : timing == CLK_1_4 ? 4u : timing == CLK_1_2 ? 2u : 1u;
+    return (uint32_t)(step_len * (float)m);
+}
+
+static uint8_t ev_reply_pitch(uint8_t listener, uint8_t source, uint8_t sync)
+{
+    int n = gen_env.chord_n ? gen_env.chord_n : 1;
+    int pc, base;
+    if (sync)
+        return source;                 /* synchronize: land on the source's own note */
+    pc = gen_env.chord[org_irand((org_id_t)listener, n) % n] % 12;
+    base = listener == ORG_PAD ? 48 : listener == ORG_BELLS ? 60 : listener == ORG_BASS ? 36 : 48;
+    return (uint8_t)(base + pc);
+}
+
+static void ev_reply_push(uint8_t org, uint8_t pitch, uint8_t vel, uint32_t left)
+{
+    int i, best = -1;
+    for (i = 0; i < EV_REPLY_N; i++)
+        if (!reply[i].on) {
+            best = i;
+            break;
+        }
+        else if (best < 0 || reply[i].left < reply[best].left)
+            best = i;
+    reply[best].on = 1;
+    reply[best].org = org;
+    reply[best].pitch = pitch;
+    reply[best].vel = vel;
+    reply[best].left = left ? left : 1u;
+}
+
+static void ix_on_event(const gen_event_t *e)
+{
+    int l;
+    if (e->kind != GEN_EV_NOTE || !e->vel)
+        return;
+    for (l = 0; l < N_ORG; l++) {
+        const gen_pair_t *p;
+        float chance;
+        if (l == e->org)
+            continue;
+        p = gen_ix_at((org_id_t)l, (org_id_t)e->org);
+        if (!p || !p->strength)
+            continue;
+        chance = (float)p->strength * 0.01f;
+        if (p->mode == IX_RESPOND) {
+            if (org_frand((org_id_t)l) < chance)
+                ev_reply_push((uint8_t)l, ev_reply_pitch((uint8_t)l, e->pitch, 0),
+                              (uint8_t)(70 + 40 * org_frand((org_id_t)l)), ev_delay(p->timing));
+        } else if (p->mode == IX_SYNC) {
+            if (org_frand((org_id_t)l) < chance * 0.6f)
+                ev_reply_push((uint8_t)l, ev_reply_pitch((uint8_t)l, e->pitch, 1),
+                              (uint8_t)(40 + 35 * org_frand((org_id_t)l)), ev_delay(p->timing));
+        }
+    }
+}
+
+static void event_bus(void)
+{
+    gen_event_t e;
+    while (gen_event_pop(&e))
+        ix_on_event(&e);
+}
+
+static void reply_step(uint32_t n)
+{
+    int i;
+    for (i = 0; i < EV_REPLY_N; i++)
+        if (reply[i].on && (reply[i].left <= n || (reply[i].left -= n) == 0)) {
+            uint8_t org = reply[i].org;
+            reply[i].on = 0;
+            ev_note(org, reply[i].pitch, reply[i].vel);
+            gen_event_post(GEN_EV_REPLY, org, reply[i].pitch, reply[i].vel, 0, DEST_EVENT);
+        }
+}
+
 void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
 {
     const float gain = (float)gain_q12 * (1.0f / 4096.0f) * 2.0f;
@@ -2003,6 +2261,8 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
         if (timed)
             pulse_left -= (float)k;
         control(k);
+        event_bus();
+        reply_step(k);
         render_chunk(out, k, gain);
         drums_wait_step((int32_t)k);
         out += 2 * k;

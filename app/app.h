@@ -21,8 +21,9 @@
 enum { OBJ_PROJ, OBJ_PANEL, OBJ_NOBJ };
 #define APP_STORE_MAP {0xFC000u, 0xDC000u}
 #define PROJ_MAGIC 0x314F4E45u           /* "ENO1" */
-#define PROJ_FORMAT 6u                   /* 6: each piece is a whole garden (5 carried over; the GARDEN
-                                          * organisms of 4; older formats give the recipes) */
+#define PROJ_FORMAT 7u                   /* 7: per-organism event routing, clock and interactions (6:
+                                          * each piece a whole garden; 5 carried over; 4 the GARDEN
+                                          * organisms; older formats give the recipes) */
 #define NPIECES EN_NPIECES
 
 typedef struct {
@@ -30,6 +31,7 @@ typedef struct {
     uint16_t pool;
     org_param_t org[N_ORG];              /* GARDEN: the piece's organisms (behaviour, routing, seeds) */
     uint32_t org_seed[N_ORG];
+    gen_pair_t ix[N_ORG][N_ORG];         /* [listener][source] relationships */
 } slot_t;
 
 typedef struct {

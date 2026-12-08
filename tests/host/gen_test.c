@@ -74,7 +74,9 @@ int main(void)
     for (i = 0; i < N_ORG; i++) {
         org_param_t *q = gen_org_param((org_id_t)i);
         CHECK(q && q->activity == 100, "org %d activity default", i);
-        CHECK(q && q->dest == (DEST_INTERNAL | DEST_USB), "org %d dest default", i);
+        CHECK(q && q->dest == ((i == ORG_PAD || i == ORG_BELLS) ? (DEST_LEGACY | DEST_EVENT | DEST_USB)
+                                                                  : (DEST_LEGACY | DEST_USB)),
+              "org %d dest default (%d)", i, q ? q->dest : -1);
     }
 
     /* names */
@@ -91,14 +93,21 @@ int main(void)
     p.evolution = 255;
     p.motion = 255;
     p.dest = DEST_USB;
+    p.usb_ch = 200;
+    p.clock_div = 99;
+    p.transport = 99;
     gen_org_set(ORG_PAD, &p);
     CHECK(gen_org_param(ORG_PAD)->activity == 100, "activity clamped high");
     CHECK(gen_org_param(ORG_PAD)->probability == 100, "probability clamped high");
     CHECK(gen_org_param(ORG_PAD)->dest == DEST_USB, "dest set to USB-only");
+    CHECK(gen_org_param(ORG_PAD)->usb_ch == 15, "usb channel clamped (%d)", gen_org_param(ORG_PAD)->usb_ch);
+    CHECK(gen_org_param(ORG_PAD)->clock_div == N_CLK - 1, "clock clamped (%d)", gen_org_param(ORG_PAD)->clock_div);
+    CHECK(gen_org_param(ORG_PAD)->transport == N_TRANSPORT - 1, "transport clamped (%d)",
+          gen_org_param(ORG_PAD)->transport);
 
     /* routing to both: one note on reaches internal and USB on the organism's channel */
     reset();
-    gen_org_set(ORG_PAD, &(org_param_t){100, 50, 50, 50, 50, DEST_INTERNAL | DEST_USB});
+    gen_org_set(ORG_PAD, &(org_param_t){100, 50, 50, 50, 50, DEST_INTERNAL | DEST_USB, 0, CLK_1X, TR_FOLLOW});
     gen_route_note(ORG_PAD, 60, 100);
     CHECK(internal_on == 1 && usb_on == 1, "note-on to both destinations (i=%d u=%d)", internal_on, usb_on);
     CHECK(last_ch == 0, "pad channel 0 (MIDI 1)");
@@ -158,6 +167,73 @@ int main(void)
     gen_route_note(ORG_BELLS, 72, 100);
     gen_usb_all_off();
     CHECK(usb_off == 2, "all-off closes both (%d)", usb_off);
+
+    /* the event bus: bounded, FIFO, and each organism's last eight sounded events */
+    reset();
+    gen_event_init();
+    for (i = 0; i < GEN_EVQ; i++)
+        CHECK(gen_event_post(GEN_EV_NOTE, ORG_PAD, (uint8_t)i, 100, 0, DEST_EVENT) == 1, "post %d", i);
+    CHECK(gen_event_count() == GEN_EVQ, "the bus holds 64 (%d)", gen_event_count());
+    CHECK(gen_event_post(GEN_EV_NOTE, ORG_PAD, 0, 100, 0, DEST_EVENT) == 0, "the bus refuses the 65th");
+    {
+        gen_event_t e;
+        for (i = 0; i < GEN_EVQ; i++) {
+            CHECK(gen_event_pop(&e) == 1, "pop %d", i);
+            CHECK(e.pitch == (uint8_t)i, "FIFO order at %d", i);
+        }
+        CHECK(gen_event_pop(&e) == 0, "empty after the drain");
+    }
+    gen_event_init();
+    for (i = 0; i < 10; i++)
+        gen_event_post(GEN_EV_NOTE, ORG_PAD, (uint8_t)(60 + i), 90, 0, DEST_EVENT);
+    CHECK(gen_hist_last(ORG_PAD, 0) && gen_hist_last(ORG_PAD, 0)->pitch == 69, "newest history");
+    CHECK(gen_hist_last(ORG_PAD, 7) && gen_hist_last(ORG_PAD, 7)->pitch == 62, "oldest of the eight");
+    CHECK(!gen_hist_last(ORG_PAD, 8), "history is only eight deep");
+
+    /* the interaction matrix: defaults keep AMB-1's four relationships, and all eight modes are reachable */
+    gen_org_defaults();
+    CHECK(gen_ix_weight(ORG_PAD, ORG_BASS, 1.0f) > 0.24f && gen_ix_weight(ORG_PAD, ORG_BASS, 1.0f) < 0.26f,
+          "pad reinforced by bass");
+    CHECK(gen_ix_weight(ORG_BELLS, ORG_PAD, 1.0f) > 0.19f && gen_ix_weight(ORG_BELLS, ORG_PAD, 1.0f) < 0.21f,
+          "bells imitate the pad");
+    CHECK(gen_ix_weight(ORG_BASS, ORG_BELLS, 1.0f) < -0.14f, "bass avoids the bells");
+    CHECK(gen_ix_weight(ORG_PULSE, ORG_PAD, 1.0f) < -0.19f, "pulse competes with the pad");
+    CHECK(gen_ix_weight(ORG_PAD, ORG_PULSE, 1.0f) == 0.0f, "an unused pair is none");
+    gen_ix_at(ORG_PAD, ORG_BELLS)->mode = IX_IMITATE;
+    gen_ix_at(ORG_PAD, ORG_BELLS)->strength = 100;
+    CHECK(gen_ix_weight(ORG_PAD, ORG_BELLS, 0.5f) > 0.49f, "imitate at full strength");
+    gen_ix_at(ORG_PAD, ORG_BELLS)->mode = IX_COMPLEMENT;
+    CHECK(gen_ix_weight(ORG_PAD, ORG_BELLS, 1.0f) > 0.0f, "complement supports a little");
+    gen_ix_at(ORG_PAD, ORG_BELLS)->mode = IX_SYNC;
+    CHECK(gen_ix_weight(ORG_PAD, ORG_BELLS, 1.0f) == 0.0f, "sync is event-level, not a weight");
+    CHECK(!strcmp(gen_ix_name(IX_RESPOND), "Respond"), "mode name");
+    CHECK(!strcmp(gen_clock_name(CLK_1_8), "1/8"), "clock name");
+    CHECK(!strcmp(gen_transport_name(TR_PLAYING), "Playing"), "transport name");
+
+    /* routing: DEST_EVENT reaches the event engine, DEST_LEGACY alone does not; the channel is mutable */
+    reset();
+    gen_set_dest(ORG_PAD, DEST_EVENT);
+    gen_route_note(ORG_PAD, 60, 100);
+    CHECK(internal_on == 1 && usb_on == 0, "event-only: internal yes, USB no (i=%d u=%d)", internal_on, usb_on);
+    {
+        gen_event_t e;
+        CHECK(gen_event_pop(&e) == 1 && e.kind == GEN_EV_NOTE && e.pitch == 60 && e.dest == DEST_EVENT,
+              "the router published the event");
+    }
+    reset();
+    gen_set_dest(ORG_PAD, DEST_LEGACY);
+    gen_route_note(ORG_PAD, 60, 100);
+    CHECK(internal_on == 0 && usb_on == 0, "legacy-only: no routed note (the layer plays itself)");
+    gen_set_usb_ch(ORG_PAD, 5);
+    CHECK(gen_usb_channel[ORG_PAD] == 5, "the USB channel changed");
+    gen_set_dest(ORG_PAD, DEST_USB);
+    gen_route_note(ORG_PAD, 64, 100);
+    CHECK(last_ch == 5, "the note went on the new channel (%d)", last_ch);
+    gen_org_defaults();
+    gen_org_seed_set(ORG_PAD, 0);
+    CHECK(gen_org_seed(ORG_PAD) == 0, "a seed can be cleared");
+    gen_org_seed_set(ORG_PAD, 0xDEADBEEFu);
+    CHECK(gen_org_seed(ORG_PAD) == 0xDEADBEEFu, "and set again");
 
     /* the project round-trip: store, change, load back */
     {

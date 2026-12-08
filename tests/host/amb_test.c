@@ -376,6 +376,144 @@ int main(void)
         en_init();                               /* and back to the ordinary garden */
     }
 
+    /* routing gates the legacy layer's sound without stopping its generation (USB keeps receiving) */
+    {
+        uint32_t m0;
+        en_init();
+        en_set(P_PAD, 100);
+        en_set(P_BELLS, 0);
+        en_set(P_BASS, 0);
+        en_set(P_PULSE, 0);
+        en_set(P_ECHO, 0);
+        en_set(P_REVERB, 0);
+        en_set(P_EVENT, 0);
+        gen_set_dest(ORG_PAD, DEST_USB);          /* the pad's legacy sound is not routed */
+        en_play(1);
+        run(4.0f);
+        peak = 0.0f;
+        run(3.0f);
+        CHECK(peak < 0.01f, "legacy layer muted while still generating (%f)", (double)peak);
+        m0 = midi_count;
+        run(3.0f);
+        CHECK(midi_count > m0, "USB still receives while the legacy layer is muted");
+        gen_set_dest(ORG_PAD, DEST_LEGACY);       /* bring the layer back */
+        peak = 0.0f;
+        run(6.0f);
+        CHECK(peak > 0.01f, "the legacy layer returns after a reroute (%f)", (double)peak);
+        en_init();
+        en_play(1);
+    }
+
+    /* the additive event engine: its own polyphony, its transport gate and its lifecycle */
+    {
+        org_param_t p;
+        en_init();
+        en_set(P_PAD, 0);
+        en_set(P_BELLS, 0);
+        en_set(P_BASS, 0);
+        en_set(P_PULSE, 0);
+        en_set(P_ECHO, 0);
+        en_set(P_REVERB, 0);
+        en_set(P_EVENT, 80);
+        for (i = 0; i < N_ORG; i++)
+            gen_set_dest((org_id_t)i, 0);
+        en_play(0);
+        run(0.2f);
+        p = *gen_org_param(ORG_PAD);
+        p.transport = TR_PLAYING;
+        gen_org_set(ORG_PAD, &p);
+        gen_set_dest(ORG_PAD, DEST_EVENT);
+        gen_route_note(ORG_PAD, 60, 100);
+        run(0.05f);
+        CHECK(en_ev_voices() == 0, "transport playing: silent while resting (%d voices)", en_ev_voices());
+        p.transport = TR_ALWAYS;
+        gen_org_set(ORG_PAD, &p);
+        gen_set_dest(ORG_PAD, DEST_EVENT);
+        gen_route_note(ORG_PAD, 60, 100);
+        run(0.05f);
+        CHECK(en_ev_voices() > 0, "transport always: the voice speaks (%d)", en_ev_voices());
+        gen_set_dest(ORG_PAD, 0);
+        run(0.01f);
+        CHECK(en_ev_voices() == 0, "rerouting away closes the event voices (%d)", en_ev_voices());
+        /* the per-organism clock division: 1/8 lets one note in eight through */
+        gen_set_dest(ORG_PAD, DEST_EVENT);
+        p = *gen_org_param(ORG_PAD);
+        p.clock_div = CLK_1_8;
+        gen_org_set(ORG_PAD, &p);
+        gen_set_dest(ORG_PAD, DEST_EVENT);
+        for (i = 0; i < 8; i++)
+            gen_route_note(ORG_PAD, (uint8_t)(48 + i), 100);
+        run(0.02f);
+        CHECK(en_ev_voices() == 1, "clock 1/8: one of eight notes speaks (%d)", en_ev_voices());
+        gen_route_all_off();
+        run(0.01f);
+        CHECK(en_ev_voices() == 0, "all-off silences every event voice (%d)", en_ev_voices());
+        p = *gen_org_param(ORG_PAD);
+        p.clock_div = CLK_1X;
+        gen_org_set(ORG_PAD, &p);
+        gen_set_dest(ORG_PAD, DEST_EVENT);
+        for (i = 0; i < 20; i++)
+            gen_route_note(ORG_PAD, (uint8_t)(40 + i), 100);
+        run(0.02f);
+        CHECK(en_ev_voices() > 0 && en_ev_voices() <= 12, "the voice bank is bounded (%d)", en_ev_voices());
+        gen_route_all_off();
+        run(0.01f);
+        gen_set_dest(ORG_PAD, DEST_EVENT);
+        gen_set_dest(ORG_BELLS, DEST_EVENT);
+        en_play(1);
+        peak = sum2 = 0.0f;
+        run(20.0f);
+        CHECK(!bad, "NaN from the event engine");
+        CHECK(peak > 0.005f && peak < 0.99f, "the event engine sounds alone (peak %f)", (double)peak);
+        gen_set_dest(ORG_PAD, 0);
+        gen_set_dest(ORG_BELLS, 0);
+        run(1.0f);
+        peak = 0.0f;
+        run(1.0f);
+        CHECK(peak < 0.01f, "no stuck event voices after a reroute (%f)", (double)peak);
+        en_init();
+        en_play(1);
+    }
+
+    /* event-level respond: a source event schedules a listener reply on the pair's grid */
+    {
+        org_param_t p;
+        gen_pair_t *ix;
+        int before;
+        en_init();
+        en_set(P_PAD, 0);
+        en_set(P_BELLS, 0);
+        en_set(P_BASS, 0);
+        en_set(P_PULSE, 0);
+        en_set(P_ECHO, 0);
+        en_set(P_REVERB, 0);
+        en_set(P_EVENT, 80);
+        for (i = 0; i < N_ORG; i++)
+            gen_set_dest((org_id_t)i, 0);
+        en_play(0);
+        run(0.2f);
+        p = *gen_org_param(ORG_PAD);
+        p.transport = TR_ALWAYS;
+        gen_org_set(ORG_PAD, &p);
+        gen_set_dest(ORG_PAD, DEST_EVENT);
+        p = *gen_org_param(ORG_BELLS);
+        p.transport = TR_ALWAYS;
+        gen_org_set(ORG_BELLS, &p);
+        gen_set_dest(ORG_BELLS, DEST_EVENT);
+        ix = gen_ix_at(ORG_PAD, ORG_BELLS);
+        ix->mode = IX_RESPOND;
+        ix->strength = 100;
+        ix->timing = CLK_1X;
+        gen_org_seed_set(ORG_PAD, 0x12345678u);   /* a fixed roll: a reply is certain at strength 100 */
+        gen_route_note(ORG_BELLS, 72, 100);
+        run(0.02f);
+        before = en_ev_voices();
+        run(1.0f);                                /* past the reply's one-sixteenth delay */
+        CHECK(before >= 1 && en_ev_voices() > before, "respond scheduled a reply (%d -> %d)", before, en_ev_voices());
+        en_init();
+        en_play(1);
+    }
+
     /* stop: the tails die away */
     for (i = 0; i < P_NPARAMS; i++)
         en_set(i, en_param_info(i)->def);

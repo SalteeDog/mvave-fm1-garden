@@ -31,7 +31,7 @@ press HOME
 turn SELECT -3 60
 release HOME
 expect org 3
-# on Live, the ALGORITHM encoder cycles the organism's routing: both, internal, USB, off
+# on Live, the ALGORITHM encoder cycles the organism's routing: everything, legacy, USB, off
 expect orgroute 3
 turn ALGO 1 60
 expect orgroute 1
@@ -40,7 +40,7 @@ expect orgroute 2
 turn ALGO 1 60
 expect orgroute 0
 turn ALGO 1 60
-expect orgroute 3
+expect orgroute 7
 # back to the Pad (Bass -> Pad: one forward detent), and quiet it: Activity 0 = dormant
 turn PRESET 1 60
 expect org 0

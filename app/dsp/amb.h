@@ -58,6 +58,7 @@ enum {
     P_PADTONE,                                        /* the pad's colour, set by the piece: Rhodes, Voices */
     P_BASSOCT, P_GLIDE, P_FIFTH,                      /* bass: its octave, its glide, how often it leans on the fifth */
     P_SWING, P_HATS,                                  /* pulse: swing, the hats' colour */
+    P_EVENT,                                          /* the additive event engine's level (GARDEN) */
     P_NPARAMS
 };
 typedef struct {
@@ -78,6 +79,7 @@ void en_seed(uint32_t s);                      /* stir some entropy into the gen
 void en_reseed(uint32_t s);                    /* a fixed, reproducible state (a seed replays the garden) */
 float en_infl(org_id_t org);                   /* the influence an organism currently feels (smoothed) */
 float en_infl_sig(org_id_t org);               /* the activity it broadcasts (its recent sound) */
+int en_ev_voices(void);                        /* voices sounding in the event engine (for tests) */
 void en_panic(void);                           /* everything quiet, now */
 void en_regrow(void);                          /* a new piece: fresh loops, the home chord */
 /* MIDI clock in (as FoMni): ticks drive the 1/16 grid (6 a step) while they keep coming */

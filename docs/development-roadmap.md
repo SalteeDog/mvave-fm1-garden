@@ -92,3 +92,29 @@ Acceptance criteria will be written and approved before work begins.
 6. Build and test.
 7. Review changes and report.
 8. Propose one next step; do not proceed automatically.
+
+## Implementation status (2026-12)
+
+Release 1 and release 2 of the controls/routing/clock plan are implemented on `generative-instrument`:
+
+- **Project format 7** saves each piece's five organism controls, destination mask, USB channel, clock
+  division, transport mode, 32-bit seed and the 4 x 4 interaction matrix. Formats 3-6 migrate; the old
+  parameters and pools are kept.
+- **Routing** is a destination mask: the legacy AMB-1 layer (`DEST_LEGACY`), the additive event engine
+  (`DEST_EVENT`) and USB (`DEST_USB`). `DEST_INTERNAL` remains an alias for legacy + event. USB channels
+  are 1-16 and saved per organism.
+- **Event engine**: a 12-voice additive sine bank fed by the routed events, with its own level
+  (`P_EVENT`, default 50). The legacy pad/bells/bass/pulse render paths are unchanged and fade out when
+  their `DEST_LEGACY` bit is cleared; generation continues so the event engine and USB still receive.
+- **UI**: Live A keeps Activity/Probability/Density/Motion; Live B adds Evolution, Event level, Route and
+  Seed; the Matrix page edits the selected listener's four source relationships (mode/strength/timing);
+  the Clock page sets each organism's event-engine division and transport.
+- **Interactions**: all seven modes are present. Imitate/complement/avoid/reinforce/compete act at control
+  rate through the interaction weights; synchronize/respond schedule listener replies on the event bus.
+- **Seeds**: a per-organism seed is saved with the piece; changing it resets that organism's RNG, note
+  memory and tendency. Zero means the shared stream.
+
+**Compatibility note:** the new defaults add the event engine to the pad and bells and change the
+out-of-box sound. Projects from formats 3-6 keep their parameters and pools, but gain the new routing,
+clock, seed and interaction defaults, so they may sound different after migration. Per-organism clock
+division and transport apply only to the event engine; the legacy layers keep the global transport.

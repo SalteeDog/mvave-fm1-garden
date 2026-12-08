@@ -2,14 +2,14 @@
  * Copyright (C) 2026 Charles Vestal */
 /* GARDEN routing: destinations and independent USB note lifecycle. See route.h.
  *
- * route.c is pure and platform-free: it decides *where* an event goes and tracks which USB notes it owes,
- * but delivery is a hook the engine binds (gen_usb_deliver / gen_internal_note). That keeps the generator
- * unit-testable without the DSP or the platform, exactly the decoupling the feature spec asks for.
- * Real-time safe: fixed-size state, no allocation. */
+ * route.c is pure and platform-free: it decides *where* an event goes, publishes it to the event bus and
+ * tracks which USB notes it owes, but delivery is a hook the engine binds (gen_usb_deliver /
+ * gen_internal_note). That keeps the generator unit-testable without the DSP or the platform, exactly the
+ * decoupling the feature spec asks for. Real-time safe: fixed-size state, no allocation. */
 #include <stdint.h>
 #include "route.h"
 
-const uint8_t gen_usb_channel[N_ORG] = {0, 1, 2, 9};   /* pad 1, bells 2, bass 3, pulse 10 (0-based 9) */
+uint8_t gen_usb_channel[N_ORG] = {0, 1, 2, 9};   /* pad 1, bells 2, bass 3, pulse 10 (0-based 9) */
 
 volatile uint8_t gen_midi_enabled = 1;
 
@@ -25,14 +25,32 @@ dest_mask_t gen_dest_mask(org_id_t org)
     return p ? p->dest : 0;
 }
 
+int gen_legacy_on(org_id_t org)
+{
+    return (gen_dest_mask(org) & DEST_LEGACY) != 0;
+}
+
 void gen_set_dest(org_id_t org, dest_mask_t dest)
 {
     org_param_t *p = gen_org_param(org);
     if (!p)
         return;
-    p->dest = dest;
-    if (!(dest & DEST_USB))
+    p->dest = dest & DEST_ALL;
+    if (!(p->dest & DEST_USB))
         gen_usb_notes_off(org);      /* a routed-away organism closes what it owed on USB */
+    if (!(p->dest & DEST_EVENT) && gen_internal_note_off)
+        gen_internal_note_off((uint8_t)org, 0, 0);   /* and the event engine's voices it held */
+}
+
+void gen_set_usb_ch(org_id_t org, uint8_t ch)
+{
+    if (org >= N_ORG)
+        return;
+    ch &= 15u;
+    if (ch == gen_usb_channel[org])
+        return;
+    gen_usb_notes_off(org);          /* close on the old channel first */
+    gen_usb_channel[org] = ch;
 }
 
 /* the USB notes turned on per organism: a small bounded set (the four pad voices, a handful of bells, one
@@ -49,6 +67,7 @@ void gen_route_init(void)
         for (i = 0; i < GEN_MAX_HELD; i++)
             held[o][i] = 0xff;
     held_init = 1;
+    gen_event_init();
 }
 
 static int gen_has_note(org_id_t org, uint8_t pitch)
@@ -126,15 +145,9 @@ void gen_usb_all_off(void)
 void gen_route_note(org_id_t org, uint8_t pitch, uint8_t vel)
 {
     dest_mask_t d = gen_dest_mask(org);
-    if (d & DEST_INTERNAL) {
-        if (vel) {
-            if (gen_internal_note)
-                gen_internal_note((uint8_t)org, pitch, vel);
-        } else {
-            if (gen_internal_note)
-                gen_internal_note((uint8_t)org, pitch, 0);
-        }
-    }
+    gen_event_post(GEN_EV_NOTE, (uint8_t)org, pitch, vel, 0, d);
+    if (d & DEST_EVENT && gen_internal_note)
+        gen_internal_note((uint8_t)org, pitch, vel);
     if (d & DEST_USB)
         gen_usb_note(org, pitch, vel);
 }
@@ -143,5 +156,5 @@ void gen_route_all_off(void)
 {
     gen_usb_all_off();   /* closes every organism's USB notes */
     if (gen_internal_note_off)
-        gen_internal_note_off(0, 0, 0);
+        gen_internal_note_off(0xFF, 0, 0);
 }

@@ -19,6 +19,8 @@ int app_expect(const char *what, int *got)
         g = ui.view;
     else if (!strcmp(what, "piece"))
         g = proj.piece;
+    else if (!strcmp(what, "format"))
+        g = (int)proj.format;
     else if (!strcmp(what, "pool"))               /* the scale, relative to the root (hex ok) */
         g = proj.pool;
     else if (!strcmp(what, "battery"))
@@ -63,7 +65,22 @@ int app_expect(const char *what, int *got)
             g = -1;
     } else if (!strcmp(what, "orgroute"))        /* the selected organism's destinations (DEST_* bits) */
         g = (int)gen_dest_mask((org_id_t)ui.sel_org);
-    else
+    else if (!strcmp(what, "orgevo"))             /* the selected organism's Evolution */
+        g = gen_org_param((org_id_t)ui.sel_org) ? gen_org_param((org_id_t)ui.sel_org)->evolution : -1;
+    else if (!strcmp(what, "orgch"))              /* its USB channel (0-based) */
+        g = gen_usb_channel[ui.sel_org < N_ORG ? ui.sel_org : 0];
+    else if (!strcmp(what, "orgclock"))           /* its clock division (clock_div_t) */
+        g = gen_org_param((org_id_t)ui.sel_org) ? gen_org_param((org_id_t)ui.sel_org)->clock_div : -1;
+    else if (!strcmp(what, "orgtrans"))           /* its transport mode */
+        g = gen_org_param((org_id_t)ui.sel_org) ? gen_org_param((org_id_t)ui.sel_org)->transport : -1;
+    else if (!strcmp(what, "orgseed"))            /* its seed (as an int; 0 unseeded) */
+        g = (int)gen_org_seed((org_id_t)ui.sel_org);
+    else if (!strncmp(what, "ixmode", 6) || !strncmp(what, "ixstr", 5) || !strncmp(what, "ixtime", 6)) {
+        int at = atoi(what + (!strncmp(what, "ixmode", 6) ? 6 : !strncmp(what, "ixstr", 5) ? 5 : 6));
+        int r = at / N_ORG, c = at % N_ORG;
+        gen_pair_t *p = gen_ix_at((org_id_t)r, (org_id_t)c);
+        g = p ? (!strncmp(what, "ixmode", 6) ? p->mode : !strncmp(what, "ixstr", 5) ? p->strength : p->timing) : -1;
+    } else
         return 0;
     *got = g;
     return 1;
@@ -103,14 +120,14 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         memset(&o, 0, sizeof o);
         o.magic = PROJ_MAGIC;
         o.format = 4u;
-        for (k = 0; k < P_NPARAMS; k++)
+        for (k = 0; k < V45_NPARAMS; k++)
             o.par[k] = proj.par[k];
         o.par[P_PAD] = (int16_t)atoi(a);
         o.pool = proj.pool;
         o.leds = proj.leds;
         o.piece = proj.piece;
         for (i = 0; i < NPIECES; i++) {
-            for (k = 0; k < P_NPARAMS; k++)
+            for (k = 0; k < V45_NPARAMS; k++)
                 o.slot[i].par[k] = proj.slot[i].par[k];
             o.slot[i].pool = proj.slot[i].pool;
         }
@@ -124,19 +141,62 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         memset(&o, 0, sizeof o);
         o.magic = PROJ_MAGIC;
         o.format = 5u;
-        for (k = 0; k < P_NPARAMS; k++)
+        for (k = 0; k < V45_NPARAMS; k++)
             o.par[k] = proj.par[k];
         o.par[P_PAD] = (int16_t)atoi(a);
         o.pool = proj.pool;
         o.leds = proj.leds;
         o.piece = proj.piece;
         for (i = 0; i < NPIECES; i++) {
-            for (k = 0; k < P_NPARAMS; k++)
+            for (k = 0; k < V45_NPARAMS; k++)
                 o.slot[i].par[k] = proj.slot[i].par[k];
             o.slot[i].pool = proj.slot[i].pool;
         }
         o.slot[proj.piece].par[P_PAD] = o.par[P_PAD];
-        gen_org_store(o.org, o.org_seed);        /* the garden it was playing */
+        for (i = 0; i < N_ORG; i++) {            /* the garden it was playing, in the old shape */
+            org_param_t *g = gen_org_param((org_id_t)i);
+            o.org[i].activity = g->activity;
+            o.org[i].probability = g->probability;
+            o.org[i].density = g->density;
+            o.org[i].evolution = g->evolution;
+            o.org[i].motion = g->motion;
+            o.org[i].dest = (uint8_t)(((g->dest & (DEST_LEGACY | DEST_EVENT)) ? 1u : 0u) |
+                                      ((g->dest & DEST_USB) ? 2u : 0u));
+            o.org_seed[i] = gen_org_seed((org_id_t)i);
+        }
+        plat_store_save(OBJ_PROJ, &o, sizeof o);
+        return 1;
+    }
+    if (!strcmp(cmd, "storev6")) {               /* the project before the event engine, format 6 */
+        static project_v6_t o;
+        int i, k;
+        memset(&o, 0, sizeof o);
+        o.magic = PROJ_MAGIC;
+        o.format = 6u;
+        for (k = 0; k < V45_NPARAMS; k++)
+            o.par[k] = proj.par[k];
+        o.par[P_PAD] = (int16_t)atoi(a);
+        o.pool = proj.pool;
+        o.leds = proj.leds;
+        o.piece = proj.piece;
+        for (i = 0; i < NPIECES; i++) {
+            int j;
+            for (k = 0; k < V45_NPARAMS; k++)
+                o.slot[i].par[k] = proj.slot[i].par[k];
+            o.slot[i].pool = proj.slot[i].pool;
+            for (j = 0; j < N_ORG; j++) {
+                org_param_t *g = &proj.slot[i].org[j];
+                o.slot[i].org[j].activity = g->activity;
+                o.slot[i].org[j].probability = g->probability;
+                o.slot[i].org[j].density = g->density;
+                o.slot[i].org[j].evolution = g->evolution;
+                o.slot[i].org[j].motion = g->motion;
+                o.slot[i].org[j].dest = (uint8_t)(((g->dest & (DEST_LEGACY | DEST_EVENT)) ? 1u : 0u) |
+                                                  ((g->dest & DEST_USB) ? 2u : 0u));
+                o.slot[i].org_seed[j] = proj.slot[i].org_seed[j];
+            }
+        }
+        o.slot[proj.piece].par[P_PAD] = o.par[P_PAD];
         plat_store_save(OBJ_PROJ, &o, sizeof o);
         return 1;
     }
