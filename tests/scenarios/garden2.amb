@@ -18,7 +18,7 @@ expect orgevo 60
 # Route: the destination mask (default pad = legacy + event + USB)
 expect orgroute 7
 turn K3 -1 60
-expect orgroute 6
+expect orgroute 5
 turn K3 1 60
 expect orgroute 7
 # Seed: unseeded at first, a turn randomizes it, SELECT-held clears it, a tap randomizes again

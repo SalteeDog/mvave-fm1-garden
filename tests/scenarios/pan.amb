@@ -1,23 +1,30 @@
-# the Pan page: each organism's stereo Spread and Drift, SELECT toggles them, saved with the piece
+# the Pan page: each organism's stereo Spread and Wander, SELECT toggles them, saved with the piece;
+# SEL opens the Live pages from the sound pages, and SELECT wraps at the ends
 wait 3300
-turn SELECT -1 100
-expect view 11
+tap SEL
+expect view 7
 expect org 0
+turn SELECT 4 100
+expect view 11
+expect piece 0
+turn PRESET 1 60
+expect piece 1
+turn PRESET -1 60
+expect piece 0
 expect orgspan 100
 turn K1 -10 60
 expect orgspan 90
 tap SEL
-expect org 0
 turn K1 -5 60
 expect orgwander 35
-# the selected organism steps with PRESETS, and its own four knobs follow
-turn PRESET 1 60
-expect org 1
-expect orgspan 85
-tap SEL
+# wrapping: Pan -> Garden -> Pan
+turn SELECT 1 100
+expect view 0
+turn SELECT -1 100
+expect view 11
+# PAN's knobs are the four organisms; K2 is Bells
 turn K2 -20 60
-expect orgspan 65
-# and the whole page persists
+# the whole page persists
 tap SAVE
 reboot
 wait 3300

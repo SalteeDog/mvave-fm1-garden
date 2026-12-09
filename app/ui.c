@@ -180,8 +180,7 @@ static const char *mode_name(void)
 
 /* ------------------------------------------------------------ values --- */
 static int org_sel(void) { return ui.sel_org < N_ORG ? ui.sel_org : ORG_PAD; }
-static int org_page(void) { return ui.view == V_LIVE || ui.view == V_LIVE2 || ui.view == V_MATRIX ||
-                                   ui.view == V_CLOCK || ui.view == V_PAN; }
+static int org_page(void) { return ui.view == V_LIVE || ui.view == V_LIVE2 || ui.view == V_MATRIX; }
 
 static int ix_field(void) { return ui.ix_field % 3; }
 static const char *ix_field_name(void)
@@ -197,6 +196,17 @@ static void hex4(uint32_t v, char *b)
     b[2] = H[v >> 4 & 15u];
     b[3] = H[v & 15u];
     b[4] = 0;
+}
+/* the Route knob's order: a musical path through the eight masks, so a turn from "everything" never lands
+ * on "off" by accident. L -> L+E -> all -> L+U -> E -> E+U -> U -> off -> L. */
+static const dest_mask_t ROUTE_ORDER[8] = {
+    DEST_LEGACY, DEST_LEGACY | DEST_EVENT, DEST_ALL, DEST_LEGACY | DEST_USB,
+    DEST_EVENT, DEST_EVENT | DEST_USB, DEST_USB, 0
+};
+static uint32_t seed_slot(int org, int v)
+{
+    uint32_t s = (uint32_t)v * 2654435761u ^ ((uint32_t)org + 1u) * 0x9E3779B9u;
+    return s ? s : 1u;
 }
 static const char *route_text(void)
 {
@@ -248,8 +258,17 @@ static int knob_get(int k)
     if (k == K_ORGDENS) return o->density;
     if (k == K_ORGMOT) return o->motion;
     if (k == K_ORGEVO) return o->evolution;
-    if (k == K_ORGROUTE) return o->dest;
-    if (k == K_ORGSED) return gen_org_seed((org_id_t)org_sel()) ? 1 : 0;
+    if (k == K_ORGROUTE) {
+        int i;
+        for (i = 0; i < 8; i++)
+            if (ROUTE_ORDER[i] == o->dest)
+                return i;
+        return 0;
+    }
+    if (k == K_ORGSED) {
+        uint32_t sd = gen_org_seed((org_id_t)org_sel());
+        return sd ? 1 + (int)(sd % 100u) : 0;
+    }
     return 0;
 }
 static void knob_range(int k, int *lo, int *hi)
@@ -268,7 +287,7 @@ static void knob_range(int k, int *lo, int *hi)
         *hi = 100;
     } else {
         *lo = 0;
-        *hi = k == K_LEDS ? 2 : k == K_ORGROUTE ? DEST_ALL : k == K_ORGSED ? 1 : 100;
+        *hi = k == K_LEDS ? 2 : k == K_ORGROUTE ? DEST_ALL : 100;
     }
 }
 static const char *knob_name(int k)
@@ -369,11 +388,11 @@ static void knob_set(int k, int v)
     org_param_t *o;
     if (k == K_CPU || k == K_NONE)
         return;
-    if (k == K_ORGSED) {                 /* a switch: seeded or clear; turn or SELECT to randomize */
-        if (!v && gen_org_seed((org_id_t)org_sel()))
+    if (k == K_ORGSED) {                 /* 0 clear; 1..100 a deterministic variation */
+        if (!v)
             gen_org_seed_set((org_id_t)org_sel(), 0);
-        else if (v && !gen_org_seed((org_id_t)org_sel()))
-            org_seed_random();
+        else
+            gen_org_seed_set((org_id_t)org_sel(), seed_slot(org_sel(), v));
         mark_dirty();
         return;
     }
@@ -411,7 +430,7 @@ static void knob_set(int k, int v)
                 p->timing = (uint8_t)v;
         }
     } else if (k == K_ORGROUTE) {
-        gen_set_dest((org_id_t)org_sel(), (dest_mask_t)v);
+        gen_set_dest((org_id_t)org_sel(), ROUTE_ORDER[v & 7]);
     } else {
         o = gen_org_param((org_id_t)org_sel());
         if (o) {
@@ -607,6 +626,9 @@ static void button(int b)
             ui.touched = -1;
             mark_dirty();
             say("PAN", ui.pan_field ? "WANDER" : "SPREAD");
+        } else if (ui.view != V_LIVE) {            /* SEL on the sound pages: the garden's Live pages */
+            set_view(V_LIVE);
+            say("LIVE", gen_org_name((org_id_t)org_sel()));
         }
         break;
     case B_SAVE:
@@ -724,7 +746,7 @@ static void input(void)
             itoa_u((uint32_t)ch + 1u, t);
             say("CHANNEL", t);
             mark_dirty();
-        } else if (!org_page()) {
+        } else {
             set_mode(proj.par[P_MODE] + (e > 0 ? 1 : -1));
         }
         ui.turn_t = plat_ms();
@@ -1243,7 +1265,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     int n = 0;
 #define L(t) (l[n++] = (t))
     switch (b) {
-    case B_HOME: L("THE GARDEN"); L("TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
+    case B_HOME: L("THE GARDEN"); L("TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO; SEL: LIVE"); break;
     case B_ENV: L("THE PAD"); L("LEVEL, SWELL, BRIGHT,"); L("COLOUR"); break;
     case B_ARP: L("THE BELLS"); L("LEVEL, DENSITY, TONE,"); L("OCTAVE"); break;
     case B_LFO: L("THE BASS"); L("LEVEL, OCTAVE, GLIDE, FIFTH"); break;
@@ -1255,7 +1277,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     case B_OCTDN: L("THE BELLS AN OCTAVE DOWN"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
     case B_OCTUP: L("THE BELLS AN OCTAVE UP"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
     case B_SAVE: L("SAVES ALL EIGHT PIECES"); L("KEEP HOLDING: THE PIECE"); L(" BACK TO ITS RECIPE"); break;
-    case B_SEL: L("SELECT: THE SEED, A PAIR'S"); L("FIELD, THE CLOCK, OR THE PAN"); L("PAGE'S SPREAD / WANDER"); break;
+    case B_SEL: L("SEL: THE LIVE PAGES. THERE:"); L("THE SEED, A PAIR'S FIELD, THE"); L("CLOCK, OR PAN'S SPREAD / WANDER"); break;
     default: break;
     }
 #undef L
@@ -1303,11 +1325,21 @@ static void draw_matrix(void)
         cv_text(10, y, &FONT_XS, t, r == sel ? K_TEXT : K_DIM);
         for (c = 0; c < N_ORG; c++) {
             const gen_pair_t *p = gen_ix_at((org_id_t)r, (org_id_t)c);
-            char cell[4];
-            cell[0] = ix_abbr(p ? p->mode : 0)[0];
-            cell[1] = p ? (char)('0' + (p->strength / 10) % 10) : '0';
-            cell[2] = p ? (char)('0' + p->strength % 10) : '0';
-            cell[3] = 0;
+            char cell[4] = {0, 0, 0, 0};
+            if (ix_field() == 0) {
+                cell[0] = ix_abbr(p ? p->mode : 0)[0];
+            } else if (ix_field() == 1) {
+                cell[0] = p ? (char)('0' + (p->strength / 10) % 10) : '0';
+                cell[1] = p ? (char)('0' + p->strength % 10) : '0';
+            } else {
+                const char *n = gen_clock_name(p ? p->timing : 0);
+                int k = 0;
+                while (n[k] && k < 3) {
+                    cell[k] = n[k];
+                    k++;
+                }
+                cell[k] = 0;
+            }
             cv_text(70 + c * 40, y, &FONT_XS, cell, p && p->mode ? (r == sel ? K_ACC : K_TEXT) : K_LINE);
         }
     }
@@ -1316,7 +1348,7 @@ static void draw_matrix(void)
 
 static void draw_clock(void)
 {
-    int o;
+    int o, sel = ui.touched >= 0 && ui.touched < 4 ? ui.touched : 0;
     char t[12];
     bg_begin(MAIN_Y, MAIN_H);
     cv_text(10, 6, &FONT_XS, "EVENT CLOCK", K_DIM);
@@ -1324,10 +1356,10 @@ static void draw_clock(void)
     for (o = 0; o < N_ORG; o++) {
         org_param_t *p = gen_org_param((org_id_t)o);
         int32_t y = 48 + o * 24;
-        if (o == org_sel())
+        if (o == sel)
             cv_round(6, y - 5, 228, 22, 5, K_PANEL);
         caps(t, gen_org_name((org_id_t)o), sizeof t);
-        cv_text(10, y, &FONT_XS, t, o == org_sel() ? K_TEXT : K_DIM);
+        cv_text(10, y, &FONT_XS, t, o == sel ? K_TEXT : K_DIM);
         cv_text(70, y, &FONT_XS, gen_clock_name(p->clock_div), ui.clock_field ? K_DIM : K_ACC);
         cv_text(130, y, &FONT_XS, gen_transport_name(p->transport), ui.clock_field ? K_ACC : K_DIM);
     }
@@ -1336,7 +1368,7 @@ static void draw_clock(void)
 
 static void draw_pan(void)
 {
-    int o;
+    int o, sel = ui.touched >= 0 && ui.touched < 4 ? ui.touched : 0;
     char t[12];
     bg_begin(MAIN_Y, MAIN_H);
     cv_text(10, 6, &FONT_XS, "STEREO", K_DIM);
@@ -1344,14 +1376,14 @@ static void draw_pan(void)
     for (o = 0; o < N_ORG; o++) {
         org_param_t *p = gen_org_param((org_id_t)o);
         int32_t y = 48 + o * 24;
-        if (o == org_sel())
+        if (o == sel)
             cv_round(6, y - 5, 228, 22, 5, K_PANEL);
         caps(t, gen_org_name((org_id_t)o), sizeof t);
-        cv_text(10, y, &FONT_XS, t, o == org_sel() ? K_TEXT : K_DIM);
+        cv_text(10, y, &FONT_XS, t, o == sel ? K_TEXT : K_DIM);
         itoa_u(ui.pan_field ? p->pan_wander : p->pan_spread, t);
-        cv_text(80, y, &FONT_XS, t, o == org_sel() ? K_ACC : K_TEXT);
+        cv_text(80, y, &FONT_XS, t, o == sel ? K_ACC : K_TEXT);
         cv_text(124, y, &FONT_XS, ui.pan_field ? "WANDER" : "SPREAD",
-                o == org_sel() ? K_DIM : K_LINE);
+                o == sel ? K_DIM : K_LINE);
     }
     cv_blit(0, MAIN_Y);
 }
