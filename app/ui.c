@@ -7,7 +7,9 @@
  *   PLAY           the garden grows / rests        ARP   the next chord, now
  *   REC            FREEZE: the chord holds, the reverb rings on    OCT- / OCT+   the bells' octave
  *   ENV            the pad's colour: Rhodes / Voices (lit: Voices), kept with the piece
- *   SELECT tempo   ALGORITHM mode (loads a pool)   PRESETS the piece (Root is on the Setup page)
+ *   SELECT pages (SEL + SELECT: a page menu)   ALGORITHM mode (route on Live)   PRESETS the piece
+ *                  (organism on Live, Live 2 and Matrix; Root is on the Setup page)
+ *   SEL            the Live pages from a sound page; Live 2's banks; Matrix/Clock fields
  *   HOME SEQ FX SEL GLO   the pages: LAYERS, MOTION, SPACE, TONE, SETUP (EDIT steps through them)
  *   KNOB 1-4       the page's four values
  *   SAVE           saves (it also saves by itself a few seconds after a change, while resting);
@@ -16,16 +18,16 @@
 #include "sky_bg.h"
 #include "splash_logo.h"
 
-/* the pages, one a layer (a button each); SELECT steps through them in this order. Live (the GARDEN
- * organisms) has no button of its own: SELECT reaches it after Setup, and SELECT-held or PRESETS picks the
- * organism it edits. */
-enum { V_GARDEN, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_LIVE, V_LIVE2, V_MATRIX, V_CLOCK, V_PAN, NVIEWS };
+/* the pages, one a layer (a button each); SELECT steps through them in this order. The garden's Live,
+ * Live 2, Matrix and Clock have no button: SEL opens Live from a sound page, and PRESETS or SELECT-held picks
+ * the organism Live, Live 2 and Matrix edit. */
+enum { V_GARDEN, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_LIVE, V_LIVE2, V_MATRIX, V_CLOCK, NVIEWS };
 static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Pad", "Bells", "Bass", "Pulse", "Space", "Setup",
-                                               "Live", "Live 2", "Matrix", "Clock", "Pan"};
-static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+                                               "Live", "Live 2", "Matrix", "Clock"};
+static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF, 0xFF, 0xFF, 0xFF};
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
 enum { K_LEDS = 100, K_CPU, K_NONE, K_ORGACT, K_ORGPROB, K_ORGDENS, K_ORGMOT,
-       K_ORGEVO, K_ORGROUTE, K_ORGSED, K_IX0, K_CLK0 = K_IX0 + 4, K_PAN0 = K_CLK0 + 4 };
+       K_IX0, K_CLK0 = K_IX0 + 4, K_L2_0 = K_CLK0 + 4 };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_TEMPO, P_EVOLVE, P_MOTION, P_DRIFT},
     {P_PAD, P_SWELL, P_BRIGHT, P_PADTONE},
@@ -35,10 +37,9 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_ECHO, P_ETIME, P_REVERB, P_SIZE},
     {P_ROOT, P_TUNE, P_MIDI, K_LEDS},
     {K_ORGACT, K_ORGPROB, K_ORGDENS, K_ORGMOT},
-    {K_ORGEVO, P_EVENT, K_ORGROUTE, K_ORGSED},
+    {K_L2_0, K_L2_0 + 1, K_L2_0 + 2, K_L2_0 + 3},
     {K_IX0, K_IX0 + 1, K_IX0 + 2, K_IX0 + 3},
     {K_CLK0, K_CLK0 + 1, K_CLK0 + 2, K_CLK0 + 3},
-    {K_PAN0, K_PAN0 + 1, K_PAN0 + 2, K_PAN0 + 3},
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Evolve", "Motion", "Drift"},
@@ -52,8 +53,14 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Evolution", "Event", "Route", "Seed"},
     {"Pad", "Bells", "Bass", "Pulse"},
     {"Pad", "Bells", "Bass", "Pulse"},
-    {"Pad", "Bells", "Bass", "Pulse"},
 };
+/* Live 2 has two banks: the organism's behaviour, and its place/channel/time */
+static const char *const L2_ORG[4] = {"Evolution", "Event", "Route", "Seed"};
+static const char *const L2_SPACE[4] = {"Spread", "Wander", "USB ch", "Division"};
+static const char *knob_label(int view, int i, int bank)
+{
+    return view == V_LIVE2 ? (bank ? L2_SPACE : L2_ORG)[i] : KNOB_LABEL[view][i];
+}
 
 /* the screen's colours: Skyview — the dusk sky of SkyView.jpg (app/sky_bg.h) behind a flock in warm,
  * pale ink. The background is the photograph, composed and darkened for the screen; text and the
@@ -82,8 +89,9 @@ static struct {
     uint8_t sel_org;                   /* the Live/Matrix page's organism (ORG_PAD..ORG_PULSE) */
     uint8_t ix_field;                  /* the Matrix page: mode / strength / timing */
     uint8_t clock_field;               /* the Clock page: division / transport */
-    uint8_t pan_field;                 /* the Pan page: spread / drift */
-    uint8_t sel_done;                  /* SELECT held: the seed was cleared this hold */
+    uint8_t l2_bank;                   /* Live 2: 0 organism, 1 space */
+    uint8_t menu_active;               /* SEL + SELECT: choosing a page */
+    uint8_t menu_view;
     uint32_t btn, keys, btn_used;
     uint32_t enc_t[NE];
     uint8_t enc_run[NE];               /* detents in the current quick run, per knob (accel) */
@@ -203,10 +211,22 @@ static const dest_mask_t ROUTE_ORDER[8] = {
     DEST_LEGACY, DEST_LEGACY | DEST_EVENT, DEST_ALL, DEST_LEGACY | DEST_USB,
     DEST_EVENT, DEST_EVENT | DEST_USB, DEST_USB, 0
 };
+static int route_index(dest_mask_t d)
+{
+    int i;
+    for (i = 0; i < 8; i++)
+        if (ROUTE_ORDER[i] == d)
+            return i;
+    return 0;
+}
 static uint32_t seed_slot(int org, int v)
 {
-    uint32_t s = (uint32_t)v * 2654435761u ^ ((uint32_t)org + 1u) * 0x9E3779B9u;
-    return s ? s : 1u;
+    uint32_t r = 0x9E3779B9u * ((uint32_t)org + 1u) + 2654435761u * (uint32_t)v;
+    uint32_t base = r - r % 100u, add = (uint32_t)(v - 1);
+    if (base > 0xFFFFFFFFu - add)
+        base -= 100u;
+    r = base + add;                              /* r % 100 == v - 1: the knob reads back its slot */
+    return r ? r : 100u;
 }
 static const char *route_text(void)
 {
@@ -246,9 +266,16 @@ static int knob_get(int k)
             return 0;
         return ix_field() == 0 ? p->mode : ix_field() == 1 ? p->strength : p->timing;
     }
-    if (k >= K_PAN0 && k < K_PAN0 + 4) {
-        o = gen_org_param((org_id_t)(k - K_PAN0));
-        return !o ? 0 : ui.pan_field ? o->pan_wander : o->pan_spread;
+    if (k >= K_L2_0 && k < K_L2_0 + 4) {
+        int i = k - K_L2_0;
+        uint32_t sd;
+        o = gen_org_param((org_id_t)org_sel());
+        if (!o)
+            return 0;
+        if (!ui.l2_bank)
+            return i == 0 ? o->evolution : i == 1 ? proj.par[P_EVENT] : i == 2 ? route_index(o->dest) :
+                   (sd = gen_org_seed((org_id_t)org_sel())) ? 1 + (int)(sd % 100u) : 0;
+        return i == 0 ? o->pan_spread : i == 1 ? o->pan_wander : i == 2 ? o->usb_ch : o->clock_div;
     }
     o = gen_org_param((org_id_t)org_sel());
     if (!o)
@@ -257,18 +284,6 @@ static int knob_get(int k)
     if (k == K_ORGPROB) return o->probability;
     if (k == K_ORGDENS) return o->density;
     if (k == K_ORGMOT) return o->motion;
-    if (k == K_ORGEVO) return o->evolution;
-    if (k == K_ORGROUTE) {
-        int i;
-        for (i = 0; i < 8; i++)
-            if (ROUTE_ORDER[i] == o->dest)
-                return i;
-        return 0;
-    }
-    if (k == K_ORGSED) {
-        uint32_t sd = gen_org_seed((org_id_t)org_sel());
-        return sd ? 1 + (int)(sd % 100u) : 0;
-    }
     return 0;
 }
 static void knob_range(int k, int *lo, int *hi)
@@ -282,12 +297,16 @@ static void knob_range(int k, int *lo, int *hi)
     } else if (k >= K_IX0 && k < K_CLK0) {
         *lo = 0;
         *hi = ix_field() == 0 ? N_IX - 1 : ix_field() == 1 ? 100 : N_CLK - 1;
-    } else if (k >= K_PAN0 && k < K_PAN0 + 4) {
+    } else if (k >= K_L2_0 && k < K_L2_0 + 4) {
+        int i = k - K_L2_0;
         *lo = 0;
-        *hi = 100;
+        if (!ui.l2_bank)
+            *hi = i == 1 ? en_param_info(P_EVENT)->hi : i == 2 ? DEST_ALL : 100;
+        else
+            *hi = i == 2 ? 15 : i == 3 ? N_CLK - 1 : 100;
     } else {
         *lo = 0;
-        *hi = k == K_LEDS ? 2 : k == K_ORGROUTE ? DEST_ALL : 100;
+        *hi = k == K_LEDS ? 2 : 100;
     }
 }
 static const char *knob_name(int k)
@@ -306,18 +325,12 @@ static const char *knob_name(int k)
         return "Density";
     if (k == K_ORGMOT)
         return "Motion";
-    if (k == K_ORGEVO)
-        return "Evolution";
-    if (k == K_ORGROUTE)
-        return "Route";
-    if (k == K_ORGSED)
-        return "Seed";
+    if (k >= K_L2_0 && k < K_L2_0 + 4)
+        return knob_label(V_LIVE2, k - K_L2_0, ui.l2_bank);
     if (k >= K_IX0 && k < K_CLK0)
         return gen_org_name((org_id_t)(k - K_IX0));
     if (k >= K_CLK0 && k < K_CLK0 + 4)
         return gen_org_name((org_id_t)(k - K_CLK0));
-    if (k >= K_PAN0 && k < K_PAN0 + 4)
-        return gen_org_name((org_id_t)(k - K_PAN0));
     return "";
 }
 static void knob_text(int k, char *b)
@@ -335,26 +348,41 @@ static void knob_text(int k, char *b)
             b++;
         *b++ = '%';
         *b = 0;
-    } else if (k == K_ORGROUTE) {
-        const char *n = route_text();
-        char *q = b;
-        while ((*q++ = *n++))
-            ;
-        q--;                              /* the NUL */
-        *q++ = ' ';
-        *q++ = 'C';
-        if (gen_usb_channel[org_sel()] + 1 >= 10)
-            *q++ = (char)('0' + (gen_usb_channel[org_sel()] + 1) / 10);
-        *q++ = (char)('0' + (gen_usb_channel[org_sel()] + 1) % 10);
-        *q = 0;
-    } else if (k == K_ORGSED) {
-        if (!v) {
-            b[0] = 'O';
-            b[1] = 'F';
-            b[2] = 'F';
-            b[3] = 0;
+    } else if (k >= K_L2_0 && k < K_L2_0 + 4) {
+        int i = k - K_L2_0;
+        if (!ui.l2_bank) {
+            if (i == 0) {
+                itoa_u((uint32_t)v, b);
+            } else if (i == 1) {
+                en_param_text(P_EVENT, v, b);
+            } else if (i == 2) {
+                const char *n = route_text();
+                char *q = b;
+                while ((*q++ = *n++))
+                    ;
+                q--;                      /* the NUL */
+                *q++ = ' ';
+                *q++ = 'C';
+                if (gen_usb_channel[org_sel()] + 1 >= 10)
+                    *q++ = (char)('0' + (gen_usb_channel[org_sel()] + 1) / 10);
+                *q++ = (char)('0' + (gen_usb_channel[org_sel()] + 1) % 10);
+                *q = 0;
+            } else if (!v) {
+                b[0] = 'O';
+                b[1] = 'F';
+                b[2] = 'F';
+                b[3] = 0;
+            } else {
+                hex4(gen_org_seed((org_id_t)org_sel()), b);
+            }
+        } else if (i == 2) {
+            itoa_u((uint32_t)gen_usb_channel[org_sel()] + 1u, b);
+        } else if (i == 3) {
+            const char *n = gen_clock_name(v);
+            while ((*b++ = *n++))
+                ;
         } else {
-            hex4(gen_org_seed((org_id_t)org_sel()), b);
+            itoa_u((uint32_t)v, b);
         }
     } else if (k >= K_IX0 && k < K_CLK0) {
         gen_pair_t *p = gen_ix_at((org_id_t)org_sel(), (org_id_t)(k - K_IX0));
@@ -381,21 +409,12 @@ static void knob_text(int k, char *b)
     }
 }
 
-static void org_seed_random(void);
 static void knob_set(int k, int v)
 {
     int lo, hi;
     org_param_t *o;
     if (k == K_CPU || k == K_NONE)
         return;
-    if (k == K_ORGSED) {                 /* 0 clear; 1..100 a deterministic variation */
-        if (!v)
-            gen_org_seed_set((org_id_t)org_sel(), 0);
-        else
-            gen_org_seed_set((org_id_t)org_sel(), seed_slot(org_sel(), v));
-        mark_dirty();
-        return;
-    }
     knob_range(k, &lo, &hi);
     v = v < lo ? lo : v > hi ? hi : v;
     if (v == knob_get(k))
@@ -403,13 +422,35 @@ static void knob_set(int k, int v)
     if (k < P_NPARAMS) {
         proj.par[k] = (int16_t)v;
         en_set(k, v);
-    } else if (k >= K_PAN0 && k < K_PAN0 + 4) {
-        org_param_t c = *gen_org_param((org_id_t)(k - K_PAN0));
-        if (ui.pan_field)
-            c.pan_wander = (uint8_t)v;
-        else
+    } else if (k >= K_L2_0 && k < K_L2_0 + 4) {
+        int i = k - K_L2_0;
+        org_param_t c = *gen_org_param((org_id_t)org_sel());
+        if (!ui.l2_bank) {
+            if (i == 0) {
+                c.evolution = (uint8_t)v;
+                gen_org_set((org_id_t)org_sel(), &c);
+            } else if (i == 1) {
+                proj.par[P_EVENT] = (int16_t)v;
+                en_set(P_EVENT, v);
+            } else if (i == 2) {
+                gen_set_dest((org_id_t)org_sel(), ROUTE_ORDER[v & 7]);
+            } else if (!v) {
+                gen_org_seed_set((org_id_t)org_sel(), 0);
+            } else {
+                gen_org_seed_set((org_id_t)org_sel(), seed_slot(org_sel(), v));
+            }
+        } else if (i == 0) {
             c.pan_spread = (uint8_t)v;
-        gen_org_set((org_id_t)(k - K_PAN0), &c);
+            gen_org_set((org_id_t)org_sel(), &c);
+        } else if (i == 1) {
+            c.pan_wander = (uint8_t)v;
+            gen_org_set((org_id_t)org_sel(), &c);
+        } else if (i == 2) {
+            gen_set_usb_ch((org_id_t)org_sel(), (uint8_t)v);
+        } else {
+            c.clock_div = (uint8_t)v;
+            gen_org_set((org_id_t)org_sel(), &c);
+        }
     } else if (k == K_LEDS) {
         proj.leds = (uint8_t)v;
     } else if (k >= K_CLK0 && k < K_CLK0 + 4) {
@@ -429,8 +470,6 @@ static void knob_set(int k, int v)
             else
                 p->timing = (uint8_t)v;
         }
-    } else if (k == K_ORGROUTE) {
-        gen_set_dest((org_id_t)org_sel(), ROUTE_ORDER[v & 7]);
     } else {
         o = gen_org_param((org_id_t)org_sel());
         if (o) {
@@ -443,8 +482,6 @@ static void knob_set(int k, int v)
                 c.density = (uint8_t)v;
             else if (k == K_ORGMOT)
                 c.motion = (uint8_t)v;
-            else if (k == K_ORGEVO)
-                c.evolution = (uint8_t)v;
             gen_org_set((org_id_t)org_sel(), &c);
         }
     }
@@ -555,22 +592,6 @@ static void org_route(int dir)
     say((char *)gen_org_name((org_id_t)org_sel()), route_text());
 }
 
-/* a new per-organism seed from the clock and the organism: the engine notices, resets its memory and
- * disposition, and the garden begins again from there. */
-static void org_seed_random(void)
-{
-    uint32_t s = (uint32_t)plat_ms() * 2654435761u ^ ((uint32_t)org_sel() << 24) ^ (ui.frame << 16);
-    if (!s)
-        s = 1u;
-    gen_org_seed_set((org_id_t)org_sel(), s);
-    mark_dirty();
-    {
-        char t[8];
-        hex4(s, t);
-        say((char *)gen_org_name((org_id_t)org_sel()), t);
-    }
-}
-
 static void button(int b)
 {
     int v;
@@ -610,22 +631,17 @@ static void button(int b)
         break;
     case B_SEL:
         if (ui.view == V_LIVE2) {
-            org_seed_random();
+            ui.l2_bank ^= 1u;
+            ui.touched = -1;
+            say("LIVE 2", ui.l2_bank ? "SPACE" : "ORGANISM");
         } else if (ui.view == V_MATRIX) {
             ui.ix_field = (uint8_t)((ui.ix_field + 1) % 3);
             ui.touched = -1;
-            mark_dirty();
             say("MATRIX", ix_field_name());
         } else if (ui.view == V_CLOCK) {
             ui.clock_field ^= 1u;
             ui.touched = -1;
-            mark_dirty();
             say("CLOCK", ui.clock_field ? "TRANSPORT" : "DIVISION");
-        } else if (ui.view == V_PAN) {
-            ui.pan_field ^= 1u;
-            ui.touched = -1;
-            mark_dirty();
-            say("PAN", ui.pan_field ? "WANDER" : "SPREAD");
         } else if (ui.view != V_LIVE) {            /* SEL on the sound pages: the garden's Live pages */
             set_view(V_LIVE);
             say("LIVE", gen_org_name((org_id_t)org_sel()));
@@ -697,13 +713,15 @@ static void input(void)
             ui.down_t[i] = plat_ms();
             if (i == B_SAVE)
                 ui.reset_done = 0;
-            if (i == B_SEL)
-                ui.sel_done = 0;
             if (i == B_PLAY)                   /* transport on the press */
                 button((int)i);
         } else if (!(ui.btn_used & m) && i != B_PLAY) {
             button((int)i);
         }
+    }
+    if (ui.menu_active && !(btn & (1u << B_SEL))) {   /* SEL + SELECT: open the chosen page */
+        ui.menu_active = 0;
+        set_view(ui.menu_view);
     }
     ch = keys ^ ui.keys;
     ui.keys = keys;
@@ -730,6 +748,15 @@ static void input(void)
                     say("TEMPO", t);
                 }
             }
+        } else if (btn & (1u << B_SEL)) {         /* SEL + SELECT: a page menu over every page */
+            if (!ui.menu_active) {
+                ui.menu_active = 1;
+                ui.menu_view = ui.view;
+                ui.btn_used |= 1u << B_SEL;
+                ui.help = 0;
+            }
+            ui.menu_view = (uint8_t)(((int)ui.menu_view + (e > 0 ? 1 : -1) + NVIEWS) % NVIEWS);
+            say("PAGE", VIEW_NAME[ui.menu_view]);
         } else {                                  /* the pages wrap: every page is one turn from either end */
             int v = ((int)ui.view + (e > 0 ? 1 : -1) + NVIEWS) % NVIEWS;
             set_view(v);
@@ -737,18 +764,10 @@ static void input(void)
         ui.turn_t = plat_ms();
     }
     if ((e = plat_enc(EN_ALGO)) != 0) {          /* ALGORITHM: the mode; on Live, the organism's routing */
-        if (ui.view == V_LIVE) {
+        if (ui.view == V_LIVE)
             org_route(e);
-        } else if (ui.view == V_LIVE2) {             /* the selected organism's USB channel */
-            int ch = (gen_usb_channel[org_sel()] + (e > 0 ? 1 : 15)) & 15;
-            char t[4];
-            gen_set_usb_ch((org_id_t)org_sel(), (uint8_t)ch);
-            itoa_u((uint32_t)ch + 1u, t);
-            say("CHANNEL", t);
-            mark_dirty();
-        } else {
+        else
             set_mode(proj.par[P_MODE] + (e > 0 ? 1 : -1));
-        }
         ui.turn_t = plat_ms();
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {        /* PRESETS: the piece; on Live, the organism */
@@ -766,15 +785,6 @@ static void input(void)
         project_apply();
         en_regrow();
         say("RESET", piece_name(proj.piece));
-        mark_dirty();
-    }
-    if ((btn >> B_SEL & 1u) && !ui.sel_done && ui.view == V_LIVE2 &&
-        plat_ms() - ui.down_t[B_SEL] > RESET_HOLD) {
-        ui.sel_done = 1;                       /* held: the organism's seed cleared (shared stream) */
-        ui.btn_used |= 1u << B_SEL;
-        ui.help = 0;
-        gen_org_seed_set((org_id_t)org_sel(), 0);
-        say((char *)gen_org_name((org_id_t)org_sel()), "SEED OFF");
         mark_dirty();
     }
     for (i = 0; i < 4; i++)
@@ -1277,7 +1287,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     case B_OCTDN: L("THE BELLS AN OCTAVE DOWN"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
     case B_OCTUP: L("THE BELLS AN OCTAVE UP"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
     case B_SAVE: L("SAVES ALL EIGHT PIECES"); L("KEEP HOLDING: THE PIECE"); L(" BACK TO ITS RECIPE"); break;
-    case B_SEL: L("SEL: THE LIVE PAGES. THERE:"); L("THE SEED, A PAIR'S FIELD, THE"); L("CLOCK, OR PAN'S SPREAD / WANDER"); break;
+    case B_SEL: L("SEL: LIVE, LIVE 2'S BANKS,"); L("A FIELD. SEL + SELECT: ANY PAGE."); L("ALGO: MODE/ROUTE. PRESETS: PIECE"); break;
     default: break;
     }
 #undef L
@@ -1366,32 +1376,10 @@ static void draw_clock(void)
     cv_blit(0, MAIN_Y);
 }
 
-static void draw_pan(void)
-{
-    int o, sel = ui.touched >= 0 && ui.touched < 4 ? ui.touched : 0;
-    char t[12];
-    bg_begin(MAIN_Y, MAIN_H);
-    cv_text(10, 6, &FONT_XS, "STEREO", K_DIM);
-    cv_text(10, 20, &FONT_XS, ui.pan_field ? "WANDER / 100" : "SPREAD / 100", K_DIM);
-    for (o = 0; o < N_ORG; o++) {
-        org_param_t *p = gen_org_param((org_id_t)o);
-        int32_t y = 48 + o * 24;
-        if (o == sel)
-            cv_round(6, y - 5, 228, 22, 5, K_PANEL);
-        caps(t, gen_org_name((org_id_t)o), sizeof t);
-        cv_text(10, y, &FONT_XS, t, o == sel ? K_TEXT : K_DIM);
-        itoa_u(ui.pan_field ? p->pan_wander : p->pan_spread, t);
-        cv_text(80, y, &FONT_XS, t, o == sel ? K_ACC : K_TEXT);
-        cv_text(124, y, &FONT_XS, ui.pan_field ? "WANDER" : "SPREAD",
-                o == sel ? K_DIM : K_LINE);
-    }
-    cv_blit(0, MAIN_Y);
-}
-
 static uint32_t matrix_sig(void)
 {
     uint32_t h = hash(2166136261u, ui.view | (uint32_t)org_sel() << 8 | (uint32_t)ui.ix_field << 12 |
-                                       (uint32_t)ui.clock_field << 14 | (uint32_t)ui.pan_field << 15);
+                                       (uint32_t)ui.clock_field << 14);
     int i, j;
     for (i = 0; i < N_ORG; i++)
         for (j = 0; j < N_ORG; j++) {
@@ -1400,8 +1388,7 @@ static uint32_t matrix_sig(void)
         }
     for (i = 0; i < N_ORG; i++) {
         org_param_t *p = gen_org_param((org_id_t)i);
-        h = hash(h, p->clock_div | (uint32_t)p->transport << 8 | (uint32_t)p->pan_spread << 16 |
-                    (uint32_t)p->pan_wander << 24);
+        h = hash(h, p->clock_div | (uint32_t)p->transport << 8);
     }
     return h;
 }
@@ -1433,17 +1420,15 @@ static void draw_main(void)
         }
         return;
     }
-    if (ui.view == V_MATRIX || ui.view == V_CLOCK || ui.view == V_PAN) {
+    if (ui.view == V_MATRIX || ui.view == V_CLOCK) {
         uint32_t mh = matrix_sig();
         if (mh == ui.sig[1])
             return;
         ui.sig[1] = mh;
         if (ui.view == V_MATRIX)
             draw_matrix();
-        else if (ui.view == V_CLOCK)
-            draw_clock();
         else
-            draw_pan();
+            draw_clock();
         return;
     }
     for (i = 0; i < EN_NPAD; i++)
@@ -1488,15 +1473,13 @@ static void draw_main(void)
  * square root and an arctangent per pixel). */
 static void draw_knobs(void)
 {
-    uint32_t h = hash(2166136261u, ui.view | (uint32_t)ui.touched << 8), i;
+    uint32_t h = hash(2166136261u, ui.view | (uint32_t)ui.touched << 8 | (uint32_t)ui.l2_bank << 16), i;
     int now_touch = plat_ms() < ui.touch_until;
     for (i = 0; i < 4; i++) {
         int k = VIEW_KNOB[ui.view][i];
         h = hash(h, (uint32_t)knob_get(k));
-        if (k == K_ORGSED)
+        if (ui.view == V_LIVE2 && !ui.l2_bank && i == 3)
             h = hash(h, gen_org_seed((org_id_t)org_sel()));
-        else if (k == K_ORGROUTE)
-            h = hash(h, gen_usb_channel[org_sel()]);
     }
     h = hash(h, (uint32_t)now_touch);
     if (h == ui.sig[2])
@@ -1527,7 +1510,7 @@ static void draw_knobs(void)
             cv_round(x + 3, 11, 54, 57, 6, K_PANEL);
         knob_range(k, &lo, &hi);
         v = knob_get(k);
-        caps(t, KNOB_LABEL[ui.view][i], sizeof t);
+        caps(t, knob_label(ui.view, i, ui.l2_bank), sizeof t);
         text_c(cx, 12, &FONT_XS, t, hot ? K_TEXT : K_DIM);
         if (k != K_CPU && hi - lo < 6) {         /* a switch: its positions as pips */
             int n = hi - lo + 1, j, pw = n > 4 ? 6 : 9, gap = 3, w0 = n * (pw + gap) - gap;
@@ -1646,7 +1629,7 @@ static void sp_value(int k)
 }
 static void sp_knob(int view, int i)           /* "Swell 60": the name the page gives it, then its value */
 {
-    sp_cat(KNOB_LABEL[view][i]);
+    sp_cat(knob_label(view, i, ui.l2_bank));
     sp_cat(" ");
     sp_value(VIEW_KNOB[view][i]);
 }
@@ -1686,14 +1669,17 @@ static void sp_page(int all)
     }
     if (ui.view == V_LIVE2) {
         uint32_t sd = gen_org_seed((org_id_t)org_sel());
-        sp_cat(". Seed ");
-        sp_cat(sd ? "on " : "off");
-        if (sd)
-            sp_int(sd);
-        sp_cat(", route ");
-        sp_cat(route_text());
-        sp_cat(", channel ");
-        sp_int((uint32_t)gen_usb_channel[org_sel()] + 1u);
+        sp_cat(ui.l2_bank ? ". Space bank" : ". Organism bank");
+        if (!ui.l2_bank) {
+            sp_cat(". Seed ");
+            sp_cat(sd ? "on " : "off");
+            if (sd)
+                sp_int(sd);
+            sp_cat(", route ");
+            sp_cat(route_text());
+            sp_cat(", channel ");
+            sp_int((uint32_t)gen_usb_channel[org_sel()] + 1u);
+        }
     } else if (ui.view == V_MATRIX) {
         sp_cat(". Pair ");
         sp_cat(gen_org_name((org_id_t)org_sel()));
@@ -1702,9 +1688,6 @@ static void sp_page(int all)
     } else if (ui.view == V_CLOCK) {
         sp_cat(". Field ");
         sp_cat(ui.clock_field ? "transport" : "division");
-    } else if (ui.view == V_PAN) {
-        sp_cat(". Field ");
-        sp_cat(ui.pan_field ? "wander" : "spread");
     }
     if (!all)
         return;

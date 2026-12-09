@@ -1,0 +1,22 @@
+# SEL + SELECT is the page menu; SEL on a sound page opens Live
+wait 3300
+expect view 0
+expect dirty 0
+press SEL
+turn SELECT 3 100
+release SEL
+wait 200
+expect view 3
+tap SEL
+expect view 7
+press SEL
+turn SELECT 3 100
+release SEL
+wait 200
+expect view 10
+press SEL
+turn SELECT 1 100
+release SEL
+wait 200
+expect view 0
+expect dirty 0

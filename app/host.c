@@ -77,6 +77,8 @@ int app_expect(const char *what, int *got)
         g = gen_org_param((org_id_t)ui.sel_org) ? gen_org_param((org_id_t)ui.sel_org)->transport : -1;
     else if (!strcmp(what, "orgseed"))            /* its seed (as an int; 0 unseeded) */
         g = (int)gen_org_seed((org_id_t)ui.sel_org);
+    else if (!strcmp(what, "orgseeded"))          /* 1 if the organism has a seed, 0 if unseeded */
+        g = gen_org_seed((org_id_t)ui.sel_org) ? 1 : 0;
     else if (!strcmp(what, "orgspan"))            /* its stereo spread */
         g = gen_org_param((org_id_t)ui.sel_org) ? gen_org_param((org_id_t)ui.sel_org)->pan_spread : -1;
     else if (!strcmp(what, "orgwander"))           /* its stereo drift */

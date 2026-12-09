@@ -1648,6 +1648,7 @@ void en_init(void)
     gen_internal_note_off = gen_internal_off_hook;
     gen_route_init();
     gen_org_defaults();
+    gen_usb_channels_load();
     for (i = 0; i < EV_NVOICE; i++)
         evv[i].on = 0;
     for (i = 0; i < N_ORG; i++) {

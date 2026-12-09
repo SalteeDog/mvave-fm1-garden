@@ -51,6 +51,21 @@ void gen_set_usb_ch(org_id_t org, uint8_t ch)
         return;
     gen_usb_notes_off(org);          /* close on the old channel first */
     gen_usb_channel[org] = ch;
+    {
+        org_param_t *p = gen_org_param(org);
+        if (p)
+            p->usb_ch = ch;              /* the saved garden and the live channel stay one */
+    }
+}
+
+void gen_usb_channels_load(void)
+{
+    int o;
+    for (o = 0; o < N_ORG; o++) {
+        org_param_t *p = gen_org_param((org_id_t)o);
+        if (p)
+            gen_usb_channel[o] = p->usb_ch;
+    }
 }
 
 /* the USB notes turned on per organism: a small bounded set (the four pad voices, a handful of bells, one

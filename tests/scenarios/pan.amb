@@ -1,30 +1,43 @@
-# the Pan page: each organism's stereo Spread and Wander, SELECT toggles them, saved with the piece;
-# SEL opens the Live pages from the sound pages, and SELECT wraps at the ends
+# Live 2's second bank: each organism's stereo Spread, Wander, USB channel and clock division,
+# saved with the piece. SEL toggles the bank; SEL + SELECT is the page menu.
 wait 3300
 tap SEL
 expect view 7
-expect org 0
-turn SELECT 4 100
-expect view 11
-expect piece 0
-turn PRESET 1 60
-expect piece 1
-turn PRESET -1 60
-expect piece 0
+turn SELECT 1 100
+expect view 8
+expect par28 50
+tap SEL
+expect dirty 0
 expect orgspan 100
 turn K1 -10 60
 expect orgspan 90
-tap SEL
-turn K1 -5 60
+turn K2 -5 60
 expect orgwander 35
-# wrapping: Pan -> Garden -> Pan
+turn K3 1 60
+turn K3 1 60
+expect orgch 2
+turn K4 2 60
+expect orgclock 2
+# back to the organism bank
+tap SEL
+turn K1 -40 60
+expect orgevo 60
+# the page menu: Live 2 -> Matrix -> Clock
+press SEL
+turn SELECT 1 100
+release SEL
+wait 200
+expect view 9
+press SEL
+turn SELECT 1 100
+release SEL
+wait 200
+expect view 10
+# SELECT wraps at the ends
 turn SELECT 1 100
 expect view 0
 turn SELECT -1 100
-expect view 11
-# PAN's knobs are the four organisms; K2 is Bells
-turn K2 -20 60
-# the whole page persists
+expect view 10
 tap SAVE
 reboot
 wait 3300
@@ -33,4 +46,6 @@ expect view 0
 expect org 0
 expect orgspan 90
 expect orgwander 35
+expect orgch 2
+expect orgclock 2
 shot pan.png

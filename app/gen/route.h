@@ -35,6 +35,7 @@ void gen_route_init(void);
 /* set an organism's destinations from the main loop (through the engine's command queue). */
 void gen_set_dest(org_id_t org, dest_mask_t dest);
 void gen_set_usb_ch(org_id_t org, uint8_t ch);   /* 0..15; closes the old channel's notes */
+void gen_usb_channels_load(void);                /* sync the live channels from the saved garden */
 
 /* route a note to an organism's destinations (legacy/event/USB). vel 0 = off. */
 void gen_route_note(org_id_t org, uint8_t pitch, uint8_t vel);

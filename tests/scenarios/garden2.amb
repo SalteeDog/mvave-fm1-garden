@@ -21,20 +21,18 @@ turn K3 -1 60
 expect orgroute 5
 turn K3 1 60
 expect orgroute 7
-# Seed: unseeded at first, a turn randomizes it, SELECT-held clears it, a tap randomizes again
+# Seed: 0 clears; 1..100 browse deterministic variations
 expect orgseed 0
 turn K4 1 60
-expect orgseed >0
-press SEL
-wait 1600
-release SEL
-wait 200
+expect orgseeded 1
+turn K4 -100 100
 expect orgseed 0
+turn K4 1 60
+expect orgseeded 1
+# Live 2's Space bank edits the selected organism's USB channel
 tap SEL
-wait 100
-expect orgseed >0
-# ALGORITHM on Live 2 edits the selected organism's USB channel
-turn ALGO 2 60
+turn K3 1 60
+turn K3 1 60
 expect orgch 2
 # Matrix: the selected organism is the listener row; the four knobs are the source columns
 turn SELECT 1
@@ -70,5 +68,5 @@ expect orgtrans 1
 expect ixmode1 1
 expect ixstr1 20
 expect ixtime1 2
-expect orgseed >0
+expect orgseeded 1
 shot garden2.png

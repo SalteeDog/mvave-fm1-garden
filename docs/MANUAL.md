@@ -99,10 +99,10 @@ The drawing at the top shows every control. Here they are in more detail.
 | HOME | Opens the Garden page, for the whole garden. |
 | ENV · ARP · LFO · SEQ | Open the layers' pages: Pad, Bells, Bass and Pulse. |
 | FX · GLO | Open the Space and Setup pages. The lit button shows which page you're on. |
-| SELECT | Turns to the previous or next page; the ends wrap. Hold HOME and turn SELECT for the tempo, or on Live, Live 2 and Matrix for the selected organism. |
-| ALGORITHM | Picks the mode: Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, or pentatonic major or minor. On Live it cycles the selected organism's routing; on Live 2 its USB channel. |
+| SELECT | Turns to the previous or next page; the ends wrap. Hold HOME and turn SELECT for the tempo, or on Live, Live 2 and Matrix for the selected organism. With SEL held, SELECT is a page menu: turn to any page and let go. |
+| ALGORITHM | Picks the mode: Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, or pentatonic major or minor. On Live it cycles the selected organism's routing. |
 | PRESETS | Picks the piece (see [The pieces](#s6)); on Live, Live 2 and Matrix it picks the selected organism instead. |
-| SEL | On a sound page, opens the Live pages. On Live 2 it randomizes the selected organism's seed (hold to clear); on Matrix, Clock and Pan it changes the page's field. |
+| SEL | On a sound page, opens the Live pages. On Live 2 it switches the knob bank; on Matrix and Clock it changes the page's field. |
 | KNOB 1–4 | Set the four values on the screen. A few clicks always move one step at a time, and a quick turn speeds up, so half a turn sweeps the whole range. |
 | OCT− / OCT+ | Move the bells down or up an octave, up to two either way, from any page. |
 | MASTER | Sets the volume. |
@@ -206,8 +206,9 @@ Tune, MIDI out and Lights are shared by all the pieces.
 
 Each layer has its own page and its own button, with four values on KNOB 1–4. On these seven sound
 pages KNOB 1 is always the layer's level. Turn SELECT to step through the pages in this order: Garden, Pad, Bells, Bass,
-Pulse, Space, Setup, then the garden's Live, Live 2, Matrix, Clock and Pan pages. The last five
-have no button of their own: press SEL from a sound page to jump to Live, or keep turning SELECT.
+Pulse, Space, Setup, then the garden's Live, Live 2, Matrix and Clock pages. The last four have no
+button of their own: press SEL from a sound page to jump to Live, or keep turning SELECT. SEL + SELECT
+opens a page menu for any page if you'd rather jump than step.
 
 ### HOME: Garden
 
@@ -298,16 +299,28 @@ Matrix); holding SELECT and turning does the same.
 - **Density** sets how busy or sparse it is.
 - **Motion** sets how far its pitch and time wander, and how much the pad's vowel and pan move.
 
-### Live 2: evolution, event level, route and seed
+### Live 2: the organism and its space
+
+Live 2 has two banks; SEL switches them. The header still shows the selected organism.
+
+**Organism** (the first bank):
 
 - **Evolution** sets how quickly the organism's habits change.
 - **Event** sets the level of the additive event engine. Each organism's Route decides whether it
   goes there.
 - **Route** cycles the organism's destinations: the AMB-1 layer, the event engine, USB, or any
-  combination. The knob shows the mask and the USB channel. ALGORITHM changes the channel.
-- **Seed** makes the organism reproducible. Turn it to browse deterministic variations (0 clears),
-  press SEL to draw a fresh random seed, and hold SEL to clear it; the header shows the seed's last
-  four hex digits (`S-` means the shared stream).
+  combination. The knob shows the mask and the USB channel.
+- **Seed** makes the organism reproducible. Turn it to browse deterministic variations (0 clears);
+  the header shows the seed's last four hex digits (`S-` means the shared stream).
+
+**Space** (SEL again):
+
+- **Spread** sets how wide the organism sits in the stereo field.
+- **Wander** sets how far it slowly crosses the field; Evolution sets how quickly its destination
+  changes.
+- **USB ch** sets its MIDI channel, 1–16.
+- **Division** sets its event-engine clock: 1x, 1/2, 1/4 or 1/8. The Clock page sets all four
+  organisms at once, with transport too.
 
 ### Matrix: how the organisms listen
 
@@ -322,13 +335,6 @@ KNOB 1–4 are the four organisms. SEL toggles Division (1x, 1/2, 1/4, 1/8) and 
 global transport, always run, or only while playing). These apply to the event engine; the AMB-1
 layers keep the global transport.
 
-### Pan: the stereo field
-
-KNOB 1–4 are the four organisms. SEL toggles Spread and Wander. Spread sets how wide the organism
-sits; Wander sets how far it slowly crosses the field, and Evolution sets how quickly its
-destination changes. The walk is seeded with the organism, so it is reproducible and never changes
-its notes.
-
 ---
 
 ## 8. MIDI
@@ -339,7 +345,7 @@ MIDI comes in over USB and the TRS jack, and goes out over USB.
 - When MIDI clock comes in, AMB-1 follows its beat, and start and stop start and stop the garden.
   The screen shows EXT for the tempo.
 - MIDI out is on by default. The pad plays on channel 1, the bells on 2, the bass on 3 and the
-  pulse on 10, and each organism's channel can be changed on Live 2. When AMB-1 runs on its own
+  pulse on 10, and each organism's channel can be changed on Live 2's Space bank. When AMB-1 runs on its own
   tempo, it also sends clock, start and stop. Turning MIDI out off sends all notes off.
 - Each organism's Route decides whether its events go to the AMB-1 layer, the additive event
   engine, USB, or a combination. The Clock page's division and transport apply only to the event
@@ -468,14 +474,16 @@ The defaults are Garden's; each piece has its own.
 | Live 2 | Evolution | 0–100 | 100 |
 | Live 2 | Event | 0–100 | 50 |
 | Live 2 | Route | Legacy, event, USB, or any union | Pad/Bells: all; Bass/Pulse: legacy + USB |
-| Live 2 | Seed | random, clear | clear |
+| Live 2 | Seed | 0 clears; 1–100 variations | clear |
+| Live 2 Space | Spread | 0–100 | Pad 100, Bells 85, Bass 30, Pulse 70 |
+| Live 2 Space | Wander | 0–100 | Pad 40, Bells 60, Bass 25, Pulse 50 |
+| Live 2 Space | USB ch | 1–16 | Pad 1, Bells 2, Bass 3, Pulse 10 |
+| Live 2 Space | Division | 1x, 1/2, 1/4, 1/8 | 1x |
 | Matrix | Mode | None, Imitate, Complement, Avoid, Reinforce, Compete, Synchronize, Respond | as the old fixed relationships |
 | Matrix | Strength | 0–100 | 25, 20, 15, 20 on those pairs |
 | Matrix | Timing | 1x, 1/2, 1/4, 1/8 | 1x |
 | Clock | Division | 1x, 1/2, 1/4, 1/8 | 1x |
 | Clock | Transport | Global, Always, Playing | Global |
-| Pan | Spread | 0–100 | Pad 100, Bells 85, Bass 30, Pulse 70 |
-| Pan | Wander | 0–100 | Pad 40, Bells 60, Bass 25, Pulse 50 |
 | ALGORITHM | Mode | 8 modes, or Custom | Dorian |
 
 ---

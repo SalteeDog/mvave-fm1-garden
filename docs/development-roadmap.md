@@ -116,13 +116,13 @@ Release 1 and release 2 of the controls/routing/clock plan are implemented on `g
 - **Stereo space**: every organism has a saved Spread and Wander. Spread sets how wide its base place is;
   Wander sets how far its own seeded, slow walk crosses the field, and Evolution sets how quickly the
   destination changes. The walk uses a separate RNG, so panning never changes a piece's notes. Pads, bells,
-  bass, pulse and the event-engine voices all move; the Pan page edits each organism (SELECT toggles
-  Spread/Wander).
+  bass, pulse and the event-engine voices all move; Live 2's Space bank edits the selected organism's
+  Spread, Wander, USB channel and event-clock division.
 - **Controls pass**: SELECT wraps at both ends, so every page is one turn away; SEL jumps to Live from the
-  sound pages; Clock and Pan keep PRESETS as the piece selector (their four knobs already are the four
-  organisms) and highlight the last knob turned; the Matrix grid shows the field being edited; the Route
-  knob steps a musical order so a turn away from "everything" never lands on "off"; and Pan's movement
-  field is called Wander so it does not collide with the Garden's chord Drift.
+  sound pages; SEL + SELECT opens a page menu for any page; SEL switches Live 2's Organism/Space banks
+  (Space carries Spread, Wander, USB channel and event-clock division); the Matrix grid shows the field
+  being edited; the Route knob steps a musical order so a turn away from "everything" never lands on
+  "off"; and the pan movement field is called Wander so it does not collide with the Garden's chord Drift.
 
 **Compatibility note:** the new defaults add the event engine to the pad and bells and stereo movement,
 and change the out-of-box sound. Projects from formats 3-6 keep their parameters and pools, but gain the new routing,

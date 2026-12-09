@@ -29,6 +29,7 @@ static void take(const slot_t *s)                /* a piece's settings into play
             proj.par[p] = s->par[p];
     proj.pool = s->pool;
     gen_org_load(s->org, s->org_seed);           /* its garden, too */
+    gen_usb_channels_load();
     gen_ix_load(s->ix);
 }
 
@@ -422,5 +423,6 @@ void project_apply(void)
         en_set(i, proj.par[i]);
     en_pool(proj.pool);
     gen_org_load(proj.slot[proj.piece].org, proj.slot[proj.piece].org_seed);
+    gen_usb_channels_load();
     gen_ix_load(proj.slot[proj.piece].ix);
 }
