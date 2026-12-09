@@ -1,0 +1,24 @@
+# a format-7 project (before stereo spread/drift) loads its settings, gardens and interactions; the new
+# pan fields get their defaults, and a save upgrades it to format 8.
+wait 3300
+turn PRESET 2
+expect piece 2
+storev7 44
+reboot
+wait 3300
+expect format 8
+expect piece 2
+expect par0 44
+expect org 0
+expect orgspan 100
+expect orgwander 40
+expect orgroute 7
+expect ixmode2 4
+expect ixstr2 25
+tap SAVE
+reboot
+wait 3300
+expect format 8
+expect par0 44
+expect orgspan 100
+shot org_v7.png

@@ -21,7 +21,8 @@
 enum { OBJ_PROJ, OBJ_PANEL, OBJ_NOBJ };
 #define APP_STORE_MAP {0xFC000u, 0xDC000u}
 #define PROJ_MAGIC 0x314F4E45u           /* "ENO1" */
-#define PROJ_FORMAT 7u                   /* 7: per-organism event routing, clock and interactions (6:
+#define PROJ_FORMAT 8u                   /* 8: per-organism stereo spread and drift (7: routing, clock,
+                                          * interactions; 6:
                                           * each piece a whole garden; 5 carried over; 4 the GARDEN
                                           * organisms; older formats give the recipes) */
 #define NPIECES EN_NPIECES
@@ -59,10 +60,11 @@ void ui_init(void);
 void ui_frame(void);
 void ui_input_only(void);
 int ui_dirty(void);
+int ui_splash_hold(void);                /* 1 while the boot screen is still held (for the host tests) */
 void ui_say(const char *a, const char *b);
 
 /* the contract: the platform calls these */
-void app_splash(void);                   /* the first screen at boot: the mark on white */
+void app_splash(void);                   /* the first screen at boot: the image, held three seconds */
 void app_init(void);                     /* boot: the engine, then the saved project (or the defaults) */
 void app_render(int32_t *lr, uint32_t n, uint32_t gain_q12);   /* audio interrupt: n stereo frames, 24-bit */
 void app_panic(void);                    /* silence now (before an update rewrites the flash) */

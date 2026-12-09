@@ -97,9 +97,9 @@ Acceptance criteria will be written and approved before work begins.
 
 Release 1 and release 2 of the controls/routing/clock plan are implemented on `generative-instrument`:
 
-- **Project format 7** saves each piece's five organism controls, destination mask, USB channel, clock
-  division, transport mode, 32-bit seed and the 4 x 4 interaction matrix. Formats 3-6 migrate; the old
-  parameters and pools are kept.
+- **Project format 8** saves each piece's five organism controls, destination mask, USB channel, clock
+  division, transport mode, 32-bit seed, stereo spread/wander and the 4 x 4 interaction matrix. Formats 3-7
+  migrate; the old parameters and pools are kept.
 - **Routing** is a destination mask: the legacy AMB-1 layer (`DEST_LEGACY`), the additive event engine
   (`DEST_EVENT`) and USB (`DEST_USB`). `DEST_INTERNAL` remains an alias for legacy + event. USB channels
   are 1-16 and saved per organism.
@@ -113,8 +113,16 @@ Release 1 and release 2 of the controls/routing/clock plan are implemented on `g
   rate through the interaction weights; synchronize/respond schedule listener replies on the event bus.
 - **Seeds**: a per-organism seed is saved with the piece; changing it resets that organism's RNG, note
   memory and tendency. Zero means the shared stream.
+- **Stereo space**: every organism has a saved Spread and Wander. Spread sets how wide its base place is;
+  Wander sets how far its own seeded, slow walk crosses the field, and Evolution sets how quickly the
+  destination changes. The walk uses a separate RNG, so panning never changes a piece's notes. Pads, bells,
+  bass, pulse and the event-engine voices all move; the Pan page edits each organism (SELECT toggles
+  Spread/Wander).
+- **Controls pass**: SELECT now wraps at both ends, so every page is one turn away; Clock joins Live,
+  Live 2, Matrix and Pan in sharing the selected organism (PRESETS/SELECT-held), and Pan's movement field
+  is called Wander so it does not collide with the Garden's chord Drift.
 
-**Compatibility note:** the new defaults add the event engine to the pad and bells and change the
-out-of-box sound. Projects from formats 3-6 keep their parameters and pools, but gain the new routing,
+**Compatibility note:** the new defaults add the event engine to the pad and bells and stereo movement,
+and change the out-of-box sound. Projects from formats 3-6 keep their parameters and pools, but gain the new routing,
 clock, seed and interaction defaults, so they may sound different after migration. Per-organism clock
 division and transport apply only to the event engine; the legacy layers keep the global transport.

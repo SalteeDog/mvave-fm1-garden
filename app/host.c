@@ -21,6 +21,8 @@ int app_expect(const char *what, int *got)
         g = proj.piece;
     else if (!strcmp(what, "format"))
         g = (int)proj.format;
+    else if (!strcmp(what, "splash_hold"))        /* 1 while the boot image is still held */
+        g = ui_splash_hold();
     else if (!strcmp(what, "pool"))               /* the scale, relative to the root (hex ok) */
         g = proj.pool;
     else if (!strcmp(what, "battery"))
@@ -75,6 +77,10 @@ int app_expect(const char *what, int *got)
         g = gen_org_param((org_id_t)ui.sel_org) ? gen_org_param((org_id_t)ui.sel_org)->transport : -1;
     else if (!strcmp(what, "orgseed"))            /* its seed (as an int; 0 unseeded) */
         g = (int)gen_org_seed((org_id_t)ui.sel_org);
+    else if (!strcmp(what, "orgspan"))            /* its stereo spread */
+        g = gen_org_param((org_id_t)ui.sel_org) ? gen_org_param((org_id_t)ui.sel_org)->pan_spread : -1;
+    else if (!strcmp(what, "orgwander"))           /* its stereo drift */
+        g = gen_org_param((org_id_t)ui.sel_org) ? gen_org_param((org_id_t)ui.sel_org)->pan_wander : -1;
     else if (!strncmp(what, "ixmode", 6) || !strncmp(what, "ixstr", 5) || !strncmp(what, "ixtime", 6)) {
         int at = atoi(what + (!strncmp(what, "ixmode", 6) ? 6 : !strncmp(what, "ixstr", 5) ? 5 : 6));
         int r = at / N_ORG, c = at % N_ORG;
@@ -195,6 +201,41 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                                                   ((g->dest & DEST_USB) ? 2u : 0u));
                 o.slot[i].org_seed[j] = proj.slot[i].org_seed[j];
             }
+        }
+        o.slot[proj.piece].par[P_PAD] = o.par[P_PAD];
+        plat_store_save(OBJ_PROJ, &o, sizeof o);
+        return 1;
+    }
+    if (!strcmp(cmd, "storev7")) {               /* the project before stereo spread/drift, format 7 */
+        static project_v7_t o;
+        int i, j, k;
+        memset(&o, 0, sizeof o);
+        o.magic = PROJ_MAGIC;
+        o.format = 7u;
+        for (k = 0; k < V7_NPARAMS; k++)
+            o.par[k] = proj.par[k];
+        o.par[P_PAD] = (int16_t)atoi(a);
+        o.pool = proj.pool;
+        o.leds = proj.leds;
+        o.piece = proj.piece;
+        for (i = 0; i < NPIECES; i++) {
+            for (k = 0; k < V7_NPARAMS; k++)
+                o.slot[i].par[k] = proj.slot[i].par[k];
+            o.slot[i].pool = proj.slot[i].pool;
+            for (j = 0; j < N_ORG; j++) {
+                org_param_t *g = &proj.slot[i].org[j];
+                o.slot[i].org[j].activity = g->activity;
+                o.slot[i].org[j].probability = g->probability;
+                o.slot[i].org[j].density = g->density;
+                o.slot[i].org[j].evolution = g->evolution;
+                o.slot[i].org[j].motion = g->motion;
+                o.slot[i].org[j].dest = g->dest;
+                o.slot[i].org[j].usb_ch = g->usb_ch;
+                o.slot[i].org[j].clock_div = g->clock_div;
+                o.slot[i].org[j].transport = g->transport;
+                o.slot[i].org_seed[j] = proj.slot[i].org_seed[j];
+            }
+            memcpy(o.slot[i].ix, proj.slot[i].ix, sizeof o.slot[i].ix);
         }
         o.slot[proj.piece].par[P_PAD] = o.par[P_PAD];
         plat_store_save(OBJ_PROJ, &o, sizeof o);

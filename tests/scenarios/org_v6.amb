@@ -1,12 +1,12 @@
 # a format-6 project (before the event engine and interactions) loads its settings, gardens and seeds;
-# the new fields get the new defaults, and a save upgrades it to format 7.
+# the new fields get the new defaults, and a save upgrades it to format 8.
 wait 300
 turn PRESET 3
 expect piece 3
 storev6 33
 reboot
 wait 300
-expect format 7
+expect format 8
 expect piece 3
 expect par0 33
 expect par28 50
@@ -17,6 +17,8 @@ expect orgdens 100
 expect orgmot 100
 expect orgroute 7
 expect orgch 0
+expect orgspan 100
+expect orgwander 40
 expect ixmode2 4
 expect ixstr2 25
 expect ixtime2 0
@@ -26,7 +28,7 @@ expect ixmode0 0
 tap SAVE
 reboot
 wait 300
-expect format 7
+expect format 8
 expect par0 33
 expect orgroute 7
 expect ixmode2 4

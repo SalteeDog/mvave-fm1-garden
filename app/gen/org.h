@@ -91,6 +91,8 @@ typedef struct {
     uint8_t usb_ch;      /* 0..15 (shown 1..16) */
     uint8_t clock_div;   /* clock_div_t, the event engine */
     uint8_t transport;   /* transport_mode_t, the event engine */
+    uint8_t pan_spread;  /* 0..100: how wide the organism sits in the stereo field */
+    uint8_t pan_wander;   /* 0..100: how far its place wanders (slowly) in the field */
 } org_param_t;
 
 typedef struct {

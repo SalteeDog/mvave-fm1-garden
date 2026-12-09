@@ -49,7 +49,7 @@ static int popcount(uint32_t m)
 }
 
 static int32_t buf[2 * 256];
-static float peak, sum2;
+static float peak, sum2, stereodiff;
 static int bad;
 static void run(float secs)
 {
@@ -63,6 +63,8 @@ static void run(float secs)
             if (fabsf(x) > peak)
                 peak = fabsf(x);
             sum2 += x * x;
+            if (!(j & 1))
+                stereodiff += fabsf((float)(buf[j + 1] - buf[j]) * (1.0f / 8388608.0f));
         }
     }
 }
@@ -510,6 +512,59 @@ int main(void)
         before = en_ev_voices();
         run(1.0f);                                /* past the reply's one-sixteenth delay */
         CHECK(before >= 1 && en_ev_voices() > before, "respond scheduled a reply (%d -> %d)", before, en_ev_voices());
+        en_init();
+        en_play(1);
+    }
+
+    /* the stereo walk: seeded, slow, and silent when Drift is zero */
+    {
+        org_param_t p;
+        int o, moved = 0;
+        en_init();
+        for (o = 0; o < N_ORG; o++) {
+            p = *gen_org_param((org_id_t)o);
+            p.pan_spread = 100;
+            p.pan_wander = 100;
+            gen_org_set((org_id_t)o, &p);
+        }
+        en_play(1);
+        stereodiff = 0.0f;
+        run(25.0f);
+        CHECK(stereodiff > 10.0f, "the stereo field is not mono (%f)", (double)stereodiff);
+        for (o = 0; o < N_ORG; o++)
+            if (fabsf(en_pan((org_id_t)o)) > 0.01f)
+                moved++;
+        CHECK(moved == N_ORG, "the organisms walk the stereo field (%d of %d)", moved, N_ORG);
+        for (o = 0; o < N_ORG; o++) {
+            p = *gen_org_param((org_id_t)o);
+            p.pan_wander = 0;
+            gen_org_set((org_id_t)o, &p);
+        }
+        run(5.0f);
+        moved = 0;
+        for (o = 0; o < N_ORG; o++)
+            if (fabsf(en_pan((org_id_t)o)) > 0.01f)
+                moved++;
+        CHECK(!moved, "drift 0 returns every organism to its base (%d still moving)", moved);
+        /* Spread 0 must also collapse the pad's Motion wobble: the field is mono */
+        en_init();
+        en_set(P_PAD, 100);
+        en_set(P_BELLS, 0);
+        en_set(P_BASS, 0);
+        en_set(P_PULSE, 0);
+        en_set(P_ECHO, 0);
+        en_set(P_REVERB, 0);
+        en_set(P_EVENT, 0);
+        en_set(P_MOTION, 100);
+        p = *gen_org_param(ORG_PAD);
+        p.pan_spread = 0;
+        p.pan_wander = 100;
+        gen_org_set(ORG_PAD, &p);
+        en_play(1);
+        run(6.0f);
+        stereodiff = 0.0f;
+        run(10.0f);
+        CHECK(stereodiff < 5.0f, "Spread 0 collapses the pad's motion to mono (%f)", (double)stereodiff);
         en_init();
         en_play(1);
     }

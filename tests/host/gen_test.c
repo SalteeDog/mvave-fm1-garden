@@ -96,6 +96,8 @@ int main(void)
     p.usb_ch = 200;
     p.clock_div = 99;
     p.transport = 99;
+    p.pan_spread = 200;
+    p.pan_wander = 200;
     gen_org_set(ORG_PAD, &p);
     CHECK(gen_org_param(ORG_PAD)->activity == 100, "activity clamped high");
     CHECK(gen_org_param(ORG_PAD)->probability == 100, "probability clamped high");
@@ -104,10 +106,12 @@ int main(void)
     CHECK(gen_org_param(ORG_PAD)->clock_div == N_CLK - 1, "clock clamped (%d)", gen_org_param(ORG_PAD)->clock_div);
     CHECK(gen_org_param(ORG_PAD)->transport == N_TRANSPORT - 1, "transport clamped (%d)",
           gen_org_param(ORG_PAD)->transport);
+    CHECK(gen_org_param(ORG_PAD)->pan_spread == 100 && gen_org_param(ORG_PAD)->pan_wander == 100,
+          "pan controls clamped (%d/%d)", gen_org_param(ORG_PAD)->pan_spread, gen_org_param(ORG_PAD)->pan_wander);
 
     /* routing to both: one note on reaches internal and USB on the organism's channel */
     reset();
-    gen_org_set(ORG_PAD, &(org_param_t){100, 50, 50, 50, 50, DEST_INTERNAL | DEST_USB, 0, CLK_1X, TR_FOLLOW});
+    gen_org_set(ORG_PAD, &(org_param_t){100, 50, 50, 50, 50, DEST_INTERNAL | DEST_USB, 0, CLK_1X, TR_FOLLOW, 60, 45});
     gen_route_note(ORG_PAD, 60, 100);
     CHECK(internal_on == 1 && usb_on == 1, "note-on to both destinations (i=%d u=%d)", internal_on, usb_on);
     CHECK(last_ch == 0, "pad channel 0 (MIDI 1)");

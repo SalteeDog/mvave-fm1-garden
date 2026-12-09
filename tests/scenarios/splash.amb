@@ -1,0 +1,9 @@
+# the boot image: the photo is on screen at power-on and held for three seconds before the garden appears
+wait 300
+expect splash_hold 1
+expect splash_lit.0.239 > 10000
+expect view 0
+wait 3000
+expect splash_hold 0
+expect view 0
+shot splash_done.png

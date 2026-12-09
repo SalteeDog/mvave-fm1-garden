@@ -19,13 +19,13 @@
 /* the pages, one a layer (a button each); SELECT steps through them in this order. Live (the GARDEN
  * organisms) has no button of its own: SELECT reaches it after Setup, and SELECT-held or PRESETS picks the
  * organism it edits. */
-enum { V_GARDEN, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_LIVE, V_LIVE2, V_MATRIX, V_CLOCK, NVIEWS };
+enum { V_GARDEN, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_LIVE, V_LIVE2, V_MATRIX, V_CLOCK, V_PAN, NVIEWS };
 static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Pad", "Bells", "Bass", "Pulse", "Space", "Setup",
-                                               "Live", "Live 2", "Matrix", "Clock"};
-static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF, 0xFF, 0xFF, 0xFF};
+                                               "Live", "Live 2", "Matrix", "Clock", "Pan"};
+static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
 enum { K_LEDS = 100, K_CPU, K_NONE, K_ORGACT, K_ORGPROB, K_ORGDENS, K_ORGMOT,
-       K_ORGEVO, K_ORGROUTE, K_ORGSED, K_IX0, K_CLK0 = K_IX0 + 4 };
+       K_ORGEVO, K_ORGROUTE, K_ORGSED, K_IX0, K_CLK0 = K_IX0 + 4, K_PAN0 = K_CLK0 + 4 };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_TEMPO, P_EVOLVE, P_MOTION, P_DRIFT},
     {P_PAD, P_SWELL, P_BRIGHT, P_PADTONE},
@@ -38,6 +38,7 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {K_ORGEVO, P_EVENT, K_ORGROUTE, K_ORGSED},
     {K_IX0, K_IX0 + 1, K_IX0 + 2, K_IX0 + 3},
     {K_CLK0, K_CLK0 + 1, K_CLK0 + 2, K_CLK0 + 3},
+    {K_PAN0, K_PAN0 + 1, K_PAN0 + 2, K_PAN0 + 3},
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Evolve", "Motion", "Drift"},
@@ -49,6 +50,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Root", "Tune", "MIDI out", "Lights"},
     {"Activity", "Probability", "Density", "Motion"},
     {"Evolution", "Event", "Route", "Seed"},
+    {"Pad", "Bells", "Bass", "Pulse"},
     {"Pad", "Bells", "Bass", "Pulse"},
     {"Pad", "Bells", "Bass", "Pulse"},
 };
@@ -80,6 +82,7 @@ static struct {
     uint8_t sel_org;                   /* the Live/Matrix page's organism (ORG_PAD..ORG_PULSE) */
     uint8_t ix_field;                  /* the Matrix page: mode / strength / timing */
     uint8_t clock_field;               /* the Clock page: division / transport */
+    uint8_t pan_field;                 /* the Pan page: spread / drift */
     uint8_t sel_done;                  /* SELECT held: the seed was cleared this hold */
     uint32_t btn, keys, btn_used;
     uint32_t enc_t[NE];
@@ -177,7 +180,8 @@ static const char *mode_name(void)
 
 /* ------------------------------------------------------------ values --- */
 static int org_sel(void) { return ui.sel_org < N_ORG ? ui.sel_org : ORG_PAD; }
-static int org_page(void) { return ui.view == V_LIVE || ui.view == V_LIVE2 || ui.view == V_MATRIX; }
+static int org_page(void) { return ui.view == V_LIVE || ui.view == V_LIVE2 || ui.view == V_MATRIX ||
+                                   ui.view == V_CLOCK || ui.view == V_PAN; }
 
 static int ix_field(void) { return ui.ix_field % 3; }
 static const char *ix_field_name(void)
@@ -232,6 +236,10 @@ static int knob_get(int k)
             return 0;
         return ix_field() == 0 ? p->mode : ix_field() == 1 ? p->strength : p->timing;
     }
+    if (k >= K_PAN0 && k < K_PAN0 + 4) {
+        o = gen_org_param((org_id_t)(k - K_PAN0));
+        return !o ? 0 : ui.pan_field ? o->pan_wander : o->pan_spread;
+    }
     o = gen_org_param((org_id_t)org_sel());
     if (!o)
         return 0;
@@ -255,6 +263,9 @@ static void knob_range(int k, int *lo, int *hi)
     } else if (k >= K_IX0 && k < K_CLK0) {
         *lo = 0;
         *hi = ix_field() == 0 ? N_IX - 1 : ix_field() == 1 ? 100 : N_CLK - 1;
+    } else if (k >= K_PAN0 && k < K_PAN0 + 4) {
+        *lo = 0;
+        *hi = 100;
     } else {
         *lo = 0;
         *hi = k == K_LEDS ? 2 : k == K_ORGROUTE ? DEST_ALL : k == K_ORGSED ? 1 : 100;
@@ -286,6 +297,8 @@ static const char *knob_name(int k)
         return gen_org_name((org_id_t)(k - K_IX0));
     if (k >= K_CLK0 && k < K_CLK0 + 4)
         return gen_org_name((org_id_t)(k - K_CLK0));
+    if (k >= K_PAN0 && k < K_PAN0 + 4)
+        return gen_org_name((org_id_t)(k - K_PAN0));
     return "";
 }
 static void knob_text(int k, char *b)
@@ -371,6 +384,13 @@ static void knob_set(int k, int v)
     if (k < P_NPARAMS) {
         proj.par[k] = (int16_t)v;
         en_set(k, v);
+    } else if (k >= K_PAN0 && k < K_PAN0 + 4) {
+        org_param_t c = *gen_org_param((org_id_t)(k - K_PAN0));
+        if (ui.pan_field)
+            c.pan_wander = (uint8_t)v;
+        else
+            c.pan_spread = (uint8_t)v;
+        gen_org_set((org_id_t)(k - K_PAN0), &c);
     } else if (k == K_LEDS) {
         proj.leds = (uint8_t)v;
     } else if (k >= K_CLK0 && k < K_CLK0 + 4) {
@@ -582,6 +602,11 @@ static void button(int b)
             ui.touched = -1;
             mark_dirty();
             say("CLOCK", ui.clock_field ? "TRANSPORT" : "DIVISION");
+        } else if (ui.view == V_PAN) {
+            ui.pan_field ^= 1u;
+            ui.touched = -1;
+            mark_dirty();
+            say("PAN", ui.pan_field ? "WANDER" : "SPREAD");
         }
         break;
     case B_SAVE:
@@ -683,10 +708,9 @@ static void input(void)
                     say("TEMPO", t);
                 }
             }
-        } else {
-            int v = (int)ui.view + (e > 0 ? 1 : -1);
-            if (v >= 0 && v < NVIEWS)
-                set_view(v);
+        } else {                                  /* the pages wrap: every page is one turn from either end */
+            int v = ((int)ui.view + (e > 0 ? 1 : -1) + NVIEWS) % NVIEWS;
+            set_view(v);
         }
         ui.turn_t = plat_ms();
     }
@@ -977,10 +1001,12 @@ static void draw_header(void)
     uint32_t h = hash(hash(hash(2166136261u, proj.piece | (uint32_t)proj.par[P_ROOT] << 8 | (uint32_t)proj.pool << 12),
                            en_playing | ui.dirty << 4 | (uint32_t)msg << 5 | (uint32_t)en_ext << 6 | (uint32_t)proj.par[P_MODE] << 8),
                       (uint32_t)proj.par[P_TEMPO] | (ui.view == V_SETUP ? plat_cpu_pct() << 8 : 0u) |
-                      (ui.view == V_LIVE || ui.view == V_LIVE2 || ui.view == V_MATRIX ?
-                       ((uint32_t)ui.sel_org << 9 | (uint32_t)gen_org_param((org_id_t)org_sel())->activity << 16 |
-                        (uint32_t)gen_dest_mask((org_id_t)org_sel()) << 21 | (uint32_t)gen_org_seed((org_id_t)org_sel()))
-                       : 0u) |
+                      ((uint32_t)ui.view |
+                       (org_page() ? ((uint32_t)ui.sel_org << 9 |
+                                      (uint32_t)gen_org_param((org_id_t)org_sel())->activity << 16 |
+                                      (uint32_t)gen_dest_mask((org_id_t)org_sel()) << 21 |
+                                      (uint32_t)gen_org_seed((org_id_t)org_sel()))
+                                   : 0u)) |
                       (uint32_t)(batt() + 1) << 24);
     if (msg)
         h = hash(hash(h, (uint32_t)ui.msg[0][0] << 8 | ui.msg[0][1]), ui.msg_until);
@@ -1229,7 +1255,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     case B_OCTDN: L("THE BELLS AN OCTAVE DOWN"); L("WITH OCT+, 5 S: UPDATE MODE"); break;
     case B_OCTUP: L("THE BELLS AN OCTAVE UP"); L("WITH OCT-, 5 S: UPDATE MODE"); break;
     case B_SAVE: L("SAVES ALL EIGHT PIECES"); L("KEEP HOLDING: THE PIECE"); L(" BACK TO ITS RECIPE"); break;
-    case B_SEL: L("SELECT: THE SEED, A PAIR'S"); L("FIELD, OR THE CLOCK'S"); L("DIVISION / TRANSPORT"); break;
+    case B_SEL: L("SELECT: THE SEED, A PAIR'S"); L("FIELD, THE CLOCK, OR THE PAN"); L("PAGE'S SPREAD / WANDER"); break;
     default: break;
     }
 #undef L
@@ -1308,10 +1334,32 @@ static void draw_clock(void)
     cv_blit(0, MAIN_Y);
 }
 
+static void draw_pan(void)
+{
+    int o;
+    char t[12];
+    bg_begin(MAIN_Y, MAIN_H);
+    cv_text(10, 6, &FONT_XS, "STEREO", K_DIM);
+    cv_text(10, 20, &FONT_XS, ui.pan_field ? "WANDER / 100" : "SPREAD / 100", K_DIM);
+    for (o = 0; o < N_ORG; o++) {
+        org_param_t *p = gen_org_param((org_id_t)o);
+        int32_t y = 48 + o * 24;
+        if (o == org_sel())
+            cv_round(6, y - 5, 228, 22, 5, K_PANEL);
+        caps(t, gen_org_name((org_id_t)o), sizeof t);
+        cv_text(10, y, &FONT_XS, t, o == org_sel() ? K_TEXT : K_DIM);
+        itoa_u(ui.pan_field ? p->pan_wander : p->pan_spread, t);
+        cv_text(80, y, &FONT_XS, t, o == org_sel() ? K_ACC : K_TEXT);
+        cv_text(124, y, &FONT_XS, ui.pan_field ? "WANDER" : "SPREAD",
+                o == org_sel() ? K_DIM : K_LINE);
+    }
+    cv_blit(0, MAIN_Y);
+}
+
 static uint32_t matrix_sig(void)
 {
     uint32_t h = hash(2166136261u, ui.view | (uint32_t)org_sel() << 8 | (uint32_t)ui.ix_field << 12 |
-                                       (uint32_t)ui.clock_field << 14);
+                                       (uint32_t)ui.clock_field << 14 | (uint32_t)ui.pan_field << 15);
     int i, j;
     for (i = 0; i < N_ORG; i++)
         for (j = 0; j < N_ORG; j++) {
@@ -1320,7 +1368,8 @@ static uint32_t matrix_sig(void)
         }
     for (i = 0; i < N_ORG; i++) {
         org_param_t *p = gen_org_param((org_id_t)i);
-        h = hash(h, p->clock_div | (uint32_t)p->transport << 8);
+        h = hash(h, p->clock_div | (uint32_t)p->transport << 8 | (uint32_t)p->pan_spread << 16 |
+                    (uint32_t)p->pan_wander << 24);
     }
     return h;
 }
@@ -1352,15 +1401,17 @@ static void draw_main(void)
         }
         return;
     }
-    if (ui.view == V_MATRIX || ui.view == V_CLOCK) {
+    if (ui.view == V_MATRIX || ui.view == V_CLOCK || ui.view == V_PAN) {
         uint32_t mh = matrix_sig();
         if (mh == ui.sig[1])
             return;
         ui.sig[1] = mh;
         if (ui.view == V_MATRIX)
             draw_matrix();
-        else
+        else if (ui.view == V_CLOCK)
             draw_clock();
+        else
+            draw_pan();
         return;
     }
     for (i = 0; i < EN_NPAD; i++)
@@ -1619,6 +1670,9 @@ static void sp_page(int all)
     } else if (ui.view == V_CLOCK) {
         sp_cat(". Field ");
         sp_cat(ui.clock_field ? "transport" : "division");
+    } else if (ui.view == V_PAN) {
+        sp_cat(". Field ");
+        sp_cat(ui.pan_field ? "wander" : "spread");
     }
     if (!all)
         return;
@@ -1834,7 +1888,8 @@ static void speak_dump(void)
                                          {"NEXT CHORD", "ON THE BAR"}, {"NEXT CHORD", 0}, {"RESTING", 0},
                                          {"GROWING", 0}, {"FREEZE", "ON"}, {"FREEZE", "OFF"}, {"SAVED", 0},
                                          {"MATRIX", "Mode"}, {"MATRIX", "Strength"}, {"MATRIX", "Timing"},
-                                         {"CLOCK", "Division"}, {"CLOCK", "Transport"}, {"SEED OFF", 0}};
+                                         {"CLOCK", "Division"}, {"CLOCK", "Transport"}, {"SEED OFF", 0},
+                                         {"PAN", "Spread"}, {"PAN", "Wander"}};
     static const char *const WARN[][2] = {{"THE ROOT STAYS", "(SETUP)"}, {"3 NOTES", "AT LEAST"},
                                           {"NOT SAVED", "FLASH ERROR"}};
     project_t keep = proj;
@@ -1962,32 +2017,70 @@ static void speak_dump(void)
 }
 #endif
 
-/* the first screen at boot (APP_SPLASH): the IMBASIAN mark on white, made from Logo_name.png by
- * tools/gen_splash_logo.py. Nothing of the project is loaded yet, so it is only the image. */
+/* the first screen at boot (APP_SPLASH): the IMBASIAN image made by tools/gen_splash_logo.py. Nothing of
+ * the project is loaded yet, so it is only the image. A full-screen photo is taller than the canvas: it is
+ * drawn in horizontal strips the canvas can hold. */
+#define SPLASH_STRIP_H 120u
+static uint32_t splash_shown_ms;                  /* when app_splash last drew the boot screen */
+static uint8_t splash_shown;                      /* the boot screen has been drawn this boot */
+static uint32_t splash_hold_until;                /* the boot screen stays this long, for the reader */
+
 void app_splash(void)
 {
-    uint32_t i, n = (uint32_t)(SPLASH_LOGO_W * SPLASH_LOGO_H);
+    uint32_t y0;
     lcd_fill(0, 0, 240, 240, RGB(255, 255, 255));
-    cv_begin(SPLASH_LOGO_W, SPLASH_LOGO_H, RGB(255, 255, 255));
-    for (i = 0; i < n; i++)
-        cv_px[i] = SPLASH_LOGO_PAL[SPLASH_LOGO_IDX[i]];
-    cv_blit((240 - SPLASH_LOGO_W) / 2, (240 - SPLASH_LOGO_H) / 2);
+    for (y0 = 0; y0 < SPLASH_LOGO_H; y0 += SPLASH_STRIP_H) {
+        uint32_t h = SPLASH_LOGO_H - y0 < SPLASH_STRIP_H ? SPLASH_LOGO_H - y0 : SPLASH_STRIP_H;
+        uint32_t i, n = (uint32_t)SPLASH_LOGO_W * h;
+        cv_begin(SPLASH_LOGO_W, h, RGB(255, 255, 255));
+        for (i = 0; i < n; i++)
+            cv_px[i] = SPLASH_LOGO_PAL[SPLASH_LOGO_IDX[y0 * SPLASH_LOGO_W + i]];
+        cv_blit((240 - SPLASH_LOGO_W) / 2, (240 - SPLASH_LOGO_H) / 2 + y0);
+    }
     lcd_sync();
+    splash_shown_ms = plat_ms();
+    splash_shown = 1;
 }
 
 void ui_init(void)
 {
+    uint32_t now = plat_ms();
     memset(&ui, 0, sizeof ui);
     ui.touched = -1;
-    lcd_fill(0, 0, 240, 240, K_BG);
+    /* The platform draws the splash, then calls app_init and app_ui_init. Leave the image up for three
+     * seconds after it first appeared, so it can be read; the layer below (host) clears the screen between
+     * the two, so redraw there. The device keeps the pixels it already has. */
+    splash_hold_until = 0;
+    if (splash_shown && now - splash_shown_ms < 3000u) {
+        if (now - splash_shown_ms < 50u)
+            app_splash();                        /* host boot's clear; on the device the image is still up */
+        splash_hold_until = now + 3000u;         /* three seconds after the app has loaded */
+    }
+    if (!splash_hold_until)
+        lcd_fill(0, 0, 240, 240, K_BG);
     if (!en_playing)
         en_play(1);                              /* it grows from the start */
     sp_tp.playing = 1;
-    sp_tp.play_t = plat_ms();
+    sp_tp.play_t = now;
 }
+
+int ui_splash_hold(void) { return splash_hold_until && (int32_t)(plat_ms() - splash_hold_until) < 0; }
 
 void ui_frame(void)
 {
+    if (splash_hold_until) {
+        if ((int32_t)(plat_ms() - splash_hold_until) < 0) {
+            input();                             /* the controls are live; the screen stays the image */
+            autosave();
+            speak();
+            ann_tick(plat_ms());
+            ui.frame++;
+            return;
+        }
+        splash_hold_until = 0;
+        lcd_fill(0, 0, 240, 240, K_BG);
+        ui.sig[0] = ui.sig[1] = ui.sig[2] = 0;   /* the first frame after the splash draws everything */
+    }
     input();
     autosave();
     draw_header();

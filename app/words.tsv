@@ -63,3 +63,13 @@ MATRIX	matrix
 CLOCK	clock
 CHANNEL	channel
 SEED OFF	seed off
+Pan	pan
+Spread	spread
+Drift	drift
+PAN	pan
+SPREAD	spread
+DRIFT	drift
+Stereo	stereo
+STEREO	stereo
+Wander	wander
+WANDER	wander

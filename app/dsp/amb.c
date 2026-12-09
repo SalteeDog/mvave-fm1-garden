@@ -413,11 +413,14 @@ static float tend_effect(org_id_t og) { return 0.6f + 0.8f * tend[og < N_ORG ? o
 static float infl_sig[N_ORG];
 static float infl_in[N_ORG];
 
+static void pan_seed_reset(org_id_t og);         /* forward: the stereo place's own slow stream */
+
 static void org_seed_reset(org_id_t og)
 {
     if (og >= N_ORG)
         return;
     mem_clear(og);
+    pan_seed_reset(og);
     tend[og] = tend_tgt[og] = 0.5f;
     tend_left[og] = 1;
     if (og == ORG_PULSE)
@@ -530,7 +533,7 @@ static inline float sine(float ph)              /* ph in turns, any value >= 0 *
  * still speaks; the others ring out on their envelopes. */
 #define EV_NVOICE 12
 typedef struct {
-    float ph, inc, amp, dec, att;
+    float ph, inc, amp, dec, att, pan;
     uint32_t life;                    /* samples since it started */
     uint8_t on, org, note;
 } ev_voice_t;
@@ -597,6 +600,7 @@ static void ev_note(uint8_t org, uint8_t pitch, uint8_t vel)
     v->note = pitch;
     v->ph = 0.0f;
     v->inc = mtof((float)pitch) * (1.0f / EN_SR);
+    v->pan = ((float)((pitch * 37u) % 101u) * 0.02f - 1.0f) * 0.6f;   /* a place per voice, not all centre */
     v->amp = (float)vel * (1.0f / 127.0f) * 0.5f;
     v->att = 0.0f;
     v->life = 0;
@@ -635,6 +639,78 @@ static void mods_step(uint32_t n)
         mod[i].v += (mod[i].tgt - mod[i].v) * fm_minf(mod[i].rate, 1.0f);
     }
 }
+/* -------------------------------------------------------- the stereo place --- */
+/* Each organism has its own slow, seeded walk across the stereo field, separate from its musical RNG so
+ * panning never perturbs a piece's notes. Spread sets how wide its base place is; Drift sets how far and
+ * how often it wanders, and Evolution how quickly the destination changes. Constant-power panning keeps
+ * the loudness steady as a voice crosses the middle. */
+static struct {
+    float v, tgt, rate;                         /* v -1..1: where, this chunk; the slow approach */
+    uint32_t left;
+} pans[N_ORG];
+static uint32_t pan_rng[N_ORG];
+
+static uint32_t pan_rand(org_id_t og)
+{
+    uint32_t x = pan_rng[og];
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    return pan_rng[og] = x;
+}
+
+static float pan_frand(org_id_t og) { return (float)(pan_rand(og) >> 8) * (1.0f / 16777216.0f); }
+
+static void pan_seed_reset(org_id_t og)
+{
+    uint32_t s = gen_org_seed(og);
+    pan_rng[og] = s ? s ^ 0x9E3779B9u : 0xA5A5F00Du ^ (uint32_t)og * 2654435761u;
+    if (!pan_rng[og])
+        pan_rng[og] = 1u;
+    pans[og].tgt = 0.0f;
+    pans[og].left = 0;                          /* a new seed: a new walk, from where it was (no click) */
+}
+
+static void pan_step(uint32_t n)
+{
+    int o;
+    for (o = 0; o < N_ORG; o++) {
+        org_param_t *p = gen_org_param((org_id_t)o);
+        if (!p || !p->pan_wander) {
+            pans[o].v += (0.0f - pans[o].v) * fm_minf((float)n / (0.5f * EN_SR), 1.0f);
+            continue;
+        }
+        if (pans[o].left <= n) {
+            float secs = 6.0f + 42.0f * (1.0f - 0.01f * (float)p->evolution) + 8.0f * pan_frand((org_id_t)o);
+            pans[o].tgt = pan_frand((org_id_t)o) * 2.0f - 1.0f;
+            pans[o].left = (uint32_t)(secs * EN_SR);
+            pans[o].rate = (float)n / (secs * EN_SR * 0.35f);
+        } else {
+            pans[o].left -= n;
+        }
+        pans[o].v += (pans[o].tgt - pans[o].v) * fm_minf(pans[o].rate, 1.0f);
+    }
+}
+
+static float pan_base(org_id_t og, float base)  /* the base place, scaled by Spread */
+{
+    org_param_t *p = gen_org_param(og);
+    return p ? base * 0.01f * (float)p->pan_spread : 0.0f;
+}
+
+static float pan_wander(org_id_t og)            /* Spread x Wander x the slow walk */
+{
+    org_param_t *p = gen_org_param(og);
+    return p ? pans[og].v * 0.0001f * (float)p->pan_spread * (float)p->pan_wander : 0.0f;
+}
+
+static void pan_gains(float pn, float *gl, float *gr)   /* constant power, centred at unity */
+{
+    float a = (fm_clampf(pn, -1.0f, 1.0f) + 1.0f) * (FM_PI / 4.0f);
+    *gl = fm_cosf(a) * 1.41421356f;
+    *gr = fm_sinf(a) * 1.41421356f;
+}
+
 static float motion;                            /* 0..1: Motion */
 
 /* ---------------------------------------------------------------- pad --- */
@@ -1008,7 +1084,7 @@ static const int8_t LOOP_RAT[EN_NLOOP] = {0, 0, 1, -1};
 static void bell_voice(int l, int n, float vel, int32_t wait)
 {
     int i, best = 0, ri;
-    float lo = 9.0f, t60, p;
+    float lo = 9.0f, t60;
     bell_t *v;
     for (i = 0; i < NBELL; i++) {               /* a free voice, or the quietest */
         float a = bell[i].on ? bell[i].amp : -1.0f;
@@ -1035,9 +1111,6 @@ static void bell_voice(int l, int n, float vel, int32_t wait)
     v->idx = (0.15f + 6.5f * btone * btone) * LOOP_IDX[l] * (0.6f + 0.4f * vel) * (1.0f / FM_TWO_PI);
     v->idec = fm_expf(-6.9f / ((0.35f + 2.6f * btone) * EN_SR));
     v->att = 0.0f;
-    p = (LOOP_PAN[l] + 1.0f) * (FM_PI / 4.0f);
-    v->gl = fm_cosf(p);
-    v->gr = fm_sinf(p);
     v->wait = wait;
     en_loop_glow[l] = 1.0f;
     gen_route_note(ORG_BELLS, (uint8_t)n, (uint8_t)(vel * 110.0f));
@@ -1755,13 +1828,14 @@ static void render_events(uint32_t n)
     for (i = 0; i < EV_NVOICE; i++) {
         ev_voice_t *v = &evv[i];
         uint32_t j;
-        float ph = v->ph, amp = v->amp, att = v->att;
+        float ph = v->ph, amp = v->amp, att = v->att, gl, gr;
         if (!v->on)
             continue;
+        pan_gains(pan_base((org_id_t)v->org, v->pan) + pan_wander((org_id_t)v->org), &gl, &gr);
         for (j = 0; j < n; j++) {
             float x = sine(ph) * amp * att * g;
-            mixl[j] += x;
-            mixr[j] += x;
+            mixl[j] += x * gl;
+            mixr[j] += x * gr;
             rsend[j] += x * 0.45f;
             esend[j] += x * 0.1f;
             ph += v->inc;
@@ -1816,6 +1890,7 @@ static void render_pad(uint32_t n)
     for (j0 = 0; j0 < n; j0++)
         padl[j0] = padr[j0] = 0.0f;
     const float g = pad_vol * 0.5f * legacy_gain[ORG_PAD];
+    const float sp = 0.01f * (float)gen_org_param(ORG_PAD)->pan_spread;
     const float pgate = pad_gate && org_on(ORG_PAD) ? pad_gate : 0.0f;   /* dormant: the pad fades out */
     pad_gain += (pgate - pad_gain) * fm_minf((float)n / ((pgate > 0.0f ? 2.0f : 5.0f) * EN_SR), 1.0f);
     for (i = 0; i < EN_NPAD; i++) {
@@ -1827,7 +1902,8 @@ static void render_pad(uint32_t n)
             v->amp = 0.0f;
             continue;
         }
-        pn = fm_clampf(v->pan + 0.35f * motion * mod[(i + 3) % NMOD_PAD].v, -1.0f, 1.0f);
+        pn = fm_clampf(pan_base(ORG_PAD, v->pan) + pan_wander(ORG_PAD) +
+                           sp * 0.35f * motion * mod[(i + 3) % NMOD_PAD].v, -1.0f, 1.0f);
         gl = fm_cosf((pn + 1.0f) * (FM_PI / 4.0f)) * g;
         gr = fm_sinf((pn + 1.0f) * (FM_PI / 4.0f)) * g;
         for (j = 0; j < n; j++) {
@@ -1895,7 +1971,8 @@ static void render_bass(uint32_t n)
     uint32_t j;
     const float g = bass_vol * 0.42f * legacy_gain[ORG_BASS], tgt = en_playing && !bass.rest && org_on(ORG_BASS) ? 1.0f : 0.0f,
                 rate = tgt > 0.0f ? 1.0f / (2.5f * EN_SR) : 1.0f / (4.0f * EN_SR);
-    float ph = bass.ph, amp = bass.amp, inc;
+    float ph = bass.ph, amp = bass.amp, inc, gl, gr;
+    pan_gains(pan_wander(ORG_BASS), &gl, &gr);
     if (amp < 1e-5f && !en_playing) {
         bass.amp = 0.0f;
         en_bass_level = 0.0f;
@@ -1910,8 +1987,8 @@ static void render_bass(uint32_t n)
             ph -= 2.0f;
         amp += (tgt - amp) * rate;
         x *= amp * g;
-        mixl[j] += x;
-        mixr[j] += x;
+        mixl[j] += x * gl;
+        mixr[j] += x * gr;
         rsend[j] += x * 0.08f;
     }
     bass.ph = ph;
@@ -1925,7 +2002,7 @@ static void render_bells(uint32_t n)
     const float g = bell_vol * 0.62f * legacy_gain[ORG_BELLS], arate = 0.0004f + 0.0056f * fm_minf(btone * 2.0f, 1.0f);
     for (i = 0; i < NBELL; i++) {
         bell_t *v = &bell[i];
-        float cph = v->cph, mph = v->mph, amp = v->amp, idx = v->idx, att = v->att;
+        float cph = v->cph, mph = v->mph, amp = v->amp, idx = v->idx, att = v->att, pn;
         uint32_t j = 0;
         if (!v->on)
             continue;
@@ -1937,6 +2014,9 @@ static void render_bells(uint32_t n)
             j = (uint32_t)v->wait;
             v->wait = 0;
         }
+        pn = fm_clampf(pan_base(ORG_BELLS, LOOP_PAN[v->loop]) + pan_wander(ORG_BELLS), -1.0f, 1.0f);
+        v->gl = fm_cosf((pn + 1.0f) * (FM_PI / 4.0f));
+        v->gr = fm_sinf((pn + 1.0f) * (FM_PI / 4.0f));
         for (; j < n; j++) {
             float m = sine(mph) * idx, x;
             float p = cph + m + 4.0f;            /* + 4 turns: positive for the table */
@@ -2011,11 +2091,12 @@ static void render_drums(uint32_t n)
     drum_t *v;
     v = &drum[0];                                /* thump: a sine falling to its note */
     if (v->on) {
-        float ph = v->ph, inc = v->inc, amp = v->amp, att = v->att;
+        float ph = v->ph, inc = v->inc, amp = v->amp, att = v->att, gl, gr;
+        pan_gains(pan_wander(ORG_PULSE), &gl, &gr);
         for (j = 0; j < n; j++) {
             float x = sine(ph) * amp * att * g;
-            mixl[j] += x;
-            mixr[j] += x;
+            mixl[j] += x * gl;
+            mixr[j] += x * gr;
             rsend[j] += x * 0.1f;
             ph += inc;
             if (ph >= 1.0f)
@@ -2030,8 +2111,13 @@ static void render_drums(uint32_t n)
         v->att = att;
         v->on = amp > 0.0005f;
     }
-    render_hat(&drum[1], n, g * 0.2f, 0.6f, 1.0f);    /* closed: a little right */
-    render_hat(&drum[2], n, g * 0.14f, 1.0f, 0.7f);   /* open: a little left */
+    {
+        float gl, gr;
+        pan_gains(pan_base(ORG_PULSE, 0.35f) + pan_wander(ORG_PULSE), &gl, &gr);
+        render_hat(&drum[1], n, g * 0.2f, gl, gr);    /* closed: a little right */
+        pan_gains(pan_base(ORG_PULSE, -0.35f) + pan_wander(ORG_PULSE), &gl, &gr);
+        render_hat(&drum[2], n, g * 0.14f, gl, gr);   /* open: a little left */
+    }
 }
 
 static void render_chunk(int32_t *out, uint32_t n, float gain)
@@ -2093,6 +2179,7 @@ static void infl_publish(void)                   /* once a chunk: measure, and e
 
 float en_infl(org_id_t og) { return (og < N_ORG) ? infl_in[og] : 0.0f; }
 float en_infl_sig(org_id_t og) { return (og < N_ORG) ? infl_sig[og] : 0.0f; }
+float en_pan(org_id_t og) { return (og < N_ORG) ? pans[og].v : 0.0f; }
 int en_ev_voices(void)
 {
     int i, n = 0;
@@ -2105,6 +2192,7 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
 {
     int i;
     tend_step(n);
+    pan_step(n);
     infl_publish();
     for (i = 0; i < N_ORG; i++) {               /* the legacy gate: a quick, click-free fade */
         float tgt = gen_legacy_on((org_id_t)i) ? 1.0f : 0.0f;
