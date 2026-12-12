@@ -1931,7 +1931,7 @@ static void drone_control(uint32_t n)
         int ci = i % gen_env.chord_n;
         int target = gen_env.chord[ci] - 12 + (i >= gen_env.chord_n ? 12 : 0);
         float lfo = sine(drone_lfo_ph + 0.25f * (float)i);
-        float det, pn, a1 = 0.25f + 0.5f * drone_tex;
+        float det, pn, a1 = 0.15f + 0.40f * drone_tex;
         drone[i].target = (float)target;
         if (drone[i].note < 1.0f)
             drone[i].note = (float)target;
@@ -1939,7 +1939,7 @@ static void drone_control(uint32_t n)
             drone[i].note += ((float)target - drone[i].note) * fm_minf((float)n / (2.5f * EN_SR), 1.0f);
         drone[i].inc[0] = mtof(drone[i].note) * (1.0f / EN_SR);
         det = (drone_tex - 0.5f) * 0.012f + 0.20f * drone_move * 0.01f * lfo * (i & 1 ? -1.0f : 1.0f);
-        drone[i].inc[1] = drone[i].inc[0] * (1.0f + det);
+        drone[i].inc[1] = drone[i].inc[0] * 2.0f * (1.0f + det);   /* an octave above: audible on the speaker */
         drone[i].a0 = 1.0f - a1;
         drone[i].a1 = a1;
         drone[i].lfo_amp = 0.85f + 0.15f * lfo;
