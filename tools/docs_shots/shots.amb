@@ -10,6 +10,13 @@ shot screen-pad.png
 tap ARP
 wait 200
 shot screen-bells.png
+tap SEL
+wait 2600
+turn K1 1 60
+wait 200
+shot screen-bells-voice.png
+tap SEL
+wait 2600
 tap LFO
 wait 200
 shot screen-bass.png
@@ -39,6 +46,11 @@ shot screen-matrix.png
 turn SELECT 1
 wait 200
 shot screen-clock.png
+turn SELECT 1
+wait 200
+turn K1 35 60
+wait 200
+shot screen-drone.png
 # a piece with the sung pad, for the manual's Voices example
 turn SELECT 1
 wait 200

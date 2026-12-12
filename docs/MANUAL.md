@@ -102,7 +102,7 @@ The drawing at the top shows every control. Here they are in more detail.
 | SELECT | Turns to the previous or next page; the ends wrap. Hold HOME and turn SELECT for the tempo, or on Live, Live 2 and Matrix for the selected organism. With SEL held, SELECT is a page menu: turn to any page and let go. |
 | ALGORITHM | Picks the mode: Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, or pentatonic major or minor. On Live it cycles the selected organism's routing. |
 | PRESETS | Picks the piece (see [The pieces](#s6)); on Live, Live 2 and Matrix it picks the selected organism instead. |
-| SEL | On a sound page, opens the Live pages. On Live 2 it switches the knob bank; on Matrix and Clock it changes the page's field. |
+| SEL | On a sound page, opens the Live pages. On Live 2 and Bells it switches the knob bank; on Matrix and Clock it changes the page's field. |
 | KNOB 1–4 | Set the four values on the screen. A few clicks always move one step at a time, and a quick turn speeds up, so half a turn sweeps the whole range. |
 | OCT− / OCT+ | Move the bells down or up an octave, up to two either way, from any page. |
 | MASTER | Sets the volume. |
@@ -134,7 +134,7 @@ A key, a knob or another button puts the card away, and letting go does nothing 
 - On the left are the four layers' levels as they sound: pad, bells, bass and pulse.
 - On the right are the three pulse rings: the thump (16 steps), the closed hat (12) and the open
   hat (7). The hits fade while the pulse sits a few bars out.
-- At the bottom are the page's name and eleven dots, one for each page, then its four values, one
+- At the bottom are the page's name and twelve dots, one for each page, then its four values, one
   for each knob. Each value has a dial (or, for a switch, its positions). The one you're turning
   lights up.
 
@@ -203,9 +203,9 @@ Tune, MIDI out and Lights are shared by all the pieces.
 
 Each layer has its own page and its own button, with four values on KNOB 1–4. On these seven sound
 pages KNOB 1 is always the layer's level. Turn SELECT to step through the pages in this order: Garden, Pad, Bells, Bass,
-Pulse, Space, Setup, then the garden's Live, Live 2, Matrix and Clock pages. The last four have no
-button of their own: press SEL from a sound page to jump to Live, or keep turning SELECT. SEL + SELECT
-opens a page menu for any page if you'd rather jump than step.
+Pulse, Space, Setup, then the garden's Live, Live 2, Matrix, Clock and Drone pages. The last five
+have no button of their own: press SEL from a sound page to jump to Live, or keep turning SELECT.
+SEL + SELECT opens a page menu for any page if you'd rather jump than step.
 
 ### HOME: Garden
 
@@ -239,6 +239,12 @@ opens a page menu for any page if you'd rather jump than step.
   the change as each loop comes round.
 - **Tone** goes from round and softly struck to a long metallic clang.
 - **Octave** moves the bells up to two octaves down or up. OCT− and OCT+ do the same.
+
+Press SEL for the Bells' second bank, its instrument: **Voice** picks Bell, Glass, Wood, Pluck or
+Vibes; **Strike** goes from a hard strike to a soft one; **Air** adds a short noise transient; and
+**Body** sets how much of the metallic side is heard. The Voice bank is saved with the piece.
+
+![The Bells page's Voice bank: VOICE Glass, STRIKE 50, AIR 0, BODY 50](img/screen-bells-voice.png "The Bells page, Voice bank")
 
 ### LFO: Bass
 
@@ -341,6 +347,15 @@ Timing is the grid that Synchronize and Respond use.
 KNOB 1–4 are the four organisms. SEL toggles Division (1x, 1/2, 1/4, 1/8) and Transport (follow the
 global transport, always run, or only while playing). These apply to the event engine; the legacy
 layers keep the global transport.
+
+### Drone: the evolving bed
+
+![The Drone page: DRONE 35, TEXTURE 45, MOVEMENT 40, TONE 50](img/screen-drone.png "The Drone page")
+
+The drone is a sustained chord layer that follows the pad. At **Drone 0** it is silent. Raise it to
+bring in a low bed; **Texture** detunes its second partial and thickens it, **Movement** sets how
+slowly it drifts, and **Tone** darkens or brightens its low-pass. It is internal only and feeds the
+same echo and reverb as the rest.
 
 ---
 
@@ -491,6 +506,14 @@ The defaults are Garden's; each piece has its own.
 | Matrix | Timing | 1x, 1/2, 1/4, 1/8 | 1x |
 | Clock | Division | 1x, 1/2, 1/4, 1/8 | 1x |
 | Clock | Transport | Global, Always, Playing | Global |
+| Bells Voice | Voice | Bell, Glass, Wood, Pluck, Vibes | Bell |
+| Bells Voice | Strike | 0–100 | 50 |
+| Bells Voice | Air | 0–100 | 0 |
+| Bells Voice | Body | 0–100 | 50 |
+| Drone | Drone | 0–100 | 0 |
+| Drone | Texture | 0–100 | 45 |
+| Drone | Movement | 0–100 | 40 |
+| Drone | Tone | 0–100 | 50 |
 | ALGORITHM | Mode | 8 modes, or Custom | Dorian |
 
 ---

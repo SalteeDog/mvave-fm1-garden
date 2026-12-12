@@ -78,6 +78,9 @@ typedef struct {
     uint8_t timing;      /* clock_div_t: the grid synchronize/respond use */
 } gen_pair_t;
 
+/* the bell's instrument, a per-organism colour (the other organisms ignore it) */
+typedef enum { BELL_FM = 0, BELL_GLASS, BELL_WOOD, BELL_PLUCK, BELL_VIBES, N_BELLVOICE } bell_voice_t;
+
 /* per-organism behaviour (the five generative controls of the feature spec). Each organism keeps its own
  * copy; the engine reads these where it makes its decisions. Routed, seedable state stays with the
  * organism's own generator. */
@@ -92,7 +95,11 @@ typedef struct {
     uint8_t clock_div;   /* clock_div_t, the event engine */
     uint8_t transport;   /* transport_mode_t, the event engine */
     uint8_t pan_spread;  /* 0..100: how wide the organism sits in the stereo field */
-    uint8_t pan_wander;   /* 0..100: how far its place wanders (slowly) in the field */
+    uint8_t pan_wander;  /* 0..100: how far its place wanders (slowly) in the field */
+    uint8_t bell_voice;  /* bell_voice_t (bells only) */
+    uint8_t bell_strike; /* 0..100: bell attack, hard .. soft (bells only) */
+    uint8_t bell_air;    /* 0..100: bell noise transient / breath (bells only) */
+    uint8_t bell_body;   /* 0..100: bell FM index / body (bells only) */
 } org_param_t;
 
 typedef struct {
@@ -107,6 +114,7 @@ void gen_org_defaults_out(org_param_t *par, uint32_t *seed);   /* the defaults, 
 org_param_t *gen_org_param(org_id_t org);       /* NULL if org out of range */
 void gen_org_set(org_id_t org, const org_param_t *p);   /* clamped copy in */
 const char *gen_org_name(org_id_t org);         /* "Pad", "Bells", "Bass", "Pulse" */
+const char *gen_bell_voice_name(int voice);     /* "Bell", "Glass", "Wood", ... */
 uint32_t gen_org_seed(org_id_t org);            /* its reproducible seed (0 while unset) */
 void gen_org_seed_set(org_id_t org, uint32_t s);/* 0 clears: the shared stream */
 /* the whole garden, for the project (app.h): load from / store into a saved record */

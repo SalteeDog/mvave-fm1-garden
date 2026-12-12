@@ -83,6 +83,22 @@ int app_expect(const char *what, int *got)
         g = gen_org_param((org_id_t)ui.sel_org) ? gen_org_param((org_id_t)ui.sel_org)->pan_spread : -1;
     else if (!strcmp(what, "orgwander"))           /* its stereo drift */
         g = gen_org_param((org_id_t)ui.sel_org) ? gen_org_param((org_id_t)ui.sel_org)->pan_wander : -1;
+    else if (!strcmp(what, "bellvoice"))
+        g = gen_org_param(ORG_BELLS) ? gen_org_param(ORG_BELLS)->bell_voice : -1;
+    else if (!strcmp(what, "bellstrike"))
+        g = gen_org_param(ORG_BELLS) ? gen_org_param(ORG_BELLS)->bell_strike : -1;
+    else if (!strcmp(what, "bellair"))
+        g = gen_org_param(ORG_BELLS) ? gen_org_param(ORG_BELLS)->bell_air : -1;
+    else if (!strcmp(what, "bellbody"))
+        g = gen_org_param(ORG_BELLS) ? gen_org_param(ORG_BELLS)->bell_body : -1;
+    else if (!strcmp(what, "drone"))
+        g = proj.par[P_DRONE];
+    else if (!strcmp(what, "drtext"))
+        g = proj.par[P_DRTEXT];
+    else if (!strcmp(what, "drmove"))
+        g = proj.par[P_DRMOVE];
+    else if (!strcmp(what, "drtone"))
+        g = proj.par[P_DRTONE];
     else if (!strncmp(what, "ixmode", 6) || !strncmp(what, "ixstr", 5) || !strncmp(what, "ixtime", 6)) {
         int at = atoi(what + (!strncmp(what, "ixmode", 6) ? 6 : !strncmp(what, "ixstr", 5) ? 5 : 6));
         int r = at / N_ORG, c = at % N_ORG;
@@ -235,6 +251,43 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                 o.slot[i].org[j].usb_ch = g->usb_ch;
                 o.slot[i].org[j].clock_div = g->clock_div;
                 o.slot[i].org[j].transport = g->transport;
+                o.slot[i].org_seed[j] = proj.slot[i].org_seed[j];
+            }
+            memcpy(o.slot[i].ix, proj.slot[i].ix, sizeof o.slot[i].ix);
+        }
+        o.slot[proj.piece].par[P_PAD] = o.par[P_PAD];
+        plat_store_save(OBJ_PROJ, &o, sizeof o);
+        return 1;
+    }
+    if (!strcmp(cmd, "storev8")) {               /* the project before bell voices and the drone, format 8 */
+        static project_v8_t o;
+        int i, j, k;
+        memset(&o, 0, sizeof o);
+        o.magic = PROJ_MAGIC;
+        o.format = 8u;
+        for (k = 0; k < V8_NPARAMS; k++)
+            o.par[k] = proj.par[k];
+        o.par[P_PAD] = (int16_t)atoi(a);
+        o.pool = proj.pool;
+        o.leds = proj.leds;
+        o.piece = proj.piece;
+        for (i = 0; i < NPIECES; i++) {
+            for (k = 0; k < V8_NPARAMS; k++)
+                o.slot[i].par[k] = proj.slot[i].par[k];
+            o.slot[i].pool = proj.slot[i].pool;
+            for (j = 0; j < N_ORG; j++) {
+                org_param_t *g = &proj.slot[i].org[j];
+                o.slot[i].org[j].activity = g->activity;
+                o.slot[i].org[j].probability = g->probability;
+                o.slot[i].org[j].density = g->density;
+                o.slot[i].org[j].evolution = g->evolution;
+                o.slot[i].org[j].motion = g->motion;
+                o.slot[i].org[j].dest = g->dest;
+                o.slot[i].org[j].usb_ch = g->usb_ch;
+                o.slot[i].org[j].clock_div = g->clock_div;
+                o.slot[i].org[j].transport = g->transport;
+                o.slot[i].org[j].pan_spread = g->pan_spread;
+                o.slot[i].org[j].pan_wander = g->pan_wander;
                 o.slot[i].org_seed[j] = proj.slot[i].org_seed[j];
             }
             memcpy(o.slot[i].ix, proj.slot[i].ix, sizeof o.slot[i].ix);

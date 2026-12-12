@@ -1,0 +1,25 @@
+# Bells: SEL opens the Voice bank (Voice / Strike / Air / Body), saved with the organism
+wait 3300
+tap ARP
+expect view 2
+expect bellvoice 0
+tap SEL
+expect bellstrike 50
+turn K1 1 60
+expect bellvoice 1
+turn K2 -20 60
+expect bellstrike 30
+turn K3 25 60
+expect bellair 25
+turn K4 10 60
+expect bellbody 60
+tap SAVE
+reboot
+wait 3300
+expect format 9
+expect view 0
+expect bellvoice 1
+expect bellstrike 30
+expect bellair 25
+expect bellbody 60
+shot bells_voice.png

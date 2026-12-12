@@ -35,13 +35,13 @@ wait 200
 expect view 10
 # SELECT wraps at the ends
 turn SELECT 1 100
-expect view 0
+expect view 11
 turn SELECT -1 100
 expect view 10
 tap SAVE
 reboot
 wait 3300
-expect format 8
+expect format 9
 expect view 0
 expect org 0
 expect orgspan 90

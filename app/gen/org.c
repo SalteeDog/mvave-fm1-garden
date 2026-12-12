@@ -10,10 +10,10 @@
  * legacy layer, the event engine and USB MIDI out for the pad and bells; the legacy layer and USB for the
  * bass and pulse. USB channels are AMB-1's own (pad 1, bells 2, bass 3, pulse 10). */
 static const org_param_t ORG_DEFAULT[N_ORG] = {
-    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_EVENT | DEST_USB, 0, CLK_1X, TR_FOLLOW, 100, 40 },  /* pad */
-    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_EVENT | DEST_USB, 1, CLK_1X, TR_FOLLOW, 85, 60 },  /* bells */
-    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_USB,              2, CLK_1X, TR_FOLLOW, 30, 25 },  /* bass */
-    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_USB,              9, CLK_1X, TR_FOLLOW, 70, 50 },  /* pulse */
+    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_EVENT | DEST_USB, 0, CLK_1X, TR_FOLLOW, 100, 40, BELL_FM, 50, 0, 50 },  /* pad */
+    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_EVENT | DEST_USB, 1, CLK_1X, TR_FOLLOW, 85, 60, BELL_FM, 50, 0, 50 },  /* bells */
+    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_USB,              2, CLK_1X, TR_FOLLOW, 30, 25, BELL_FM, 50, 0, 50 },  /* bass */
+    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_USB,              9, CLK_1X, TR_FOLLOW, 70, 50, BELL_FM, 50, 0, 50 },  /* pulse */
 };
 static org_state_t orgs;
 
@@ -81,6 +81,10 @@ static org_param_t org_clamped(const org_param_t *p)
     u8_clamp(&c.transport, 0, N_TRANSPORT - 1);
     u8_clamp(&c.pan_spread, 0, 100);
     u8_clamp(&c.pan_wander, 0, 100);
+    u8_clamp(&c.bell_voice, 0, N_BELLVOICE - 1);
+    u8_clamp(&c.bell_strike, 0, 100);
+    u8_clamp(&c.bell_air, 0, 100);
+    u8_clamp(&c.bell_body, 0, 100);
     return c;
 }
 
@@ -100,6 +104,12 @@ const char *gen_org_name(org_id_t org)
 {
     static const char *const N[N_ORG] = {"Pad", "Bells", "Bass", "Pulse"};
     return (org < N_ORG) ? N[org] : "";
+}
+
+const char *gen_bell_voice_name(int voice)
+{
+    static const char *const N[N_BELLVOICE] = {"Bell", "Glass", "Wood", "Pluck", "Vibes"};
+    return ((unsigned)voice < N_BELLVOICE) ? N[voice] : "";
 }
 
 uint32_t gen_org_seed(org_id_t org)

@@ -59,6 +59,7 @@ enum {
     P_BASSOCT, P_GLIDE, P_FIFTH,                      /* bass: its octave, its glide, how often it leans on the fifth */
     P_SWING, P_HATS,                                  /* pulse: swing, the hats' colour */
     P_EVENT,                                          /* the additive event engine's level (GARDEN) */
+    P_DRONE, P_DRTEXT, P_DRMOVE, P_DRTONE,            /* the evolving drone layer: level, texture, movement, tone */
     P_NPARAMS
 };
 typedef struct {

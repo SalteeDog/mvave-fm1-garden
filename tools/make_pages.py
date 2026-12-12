@@ -104,7 +104,7 @@ notes out, put them back, and let it grow.</p>
 </ul>
 <p>Choose from eight pieces, and each one remembers how you left it. The keys are the scale: press one to take
 its note out or put it back. A slow tide between sparse and full, with rests now and then, keeps it moving for
-hours.</p>
+hours. The bells have five instruments, and an optional drone layer grows a low bed under the chord.</p>
 <p class="small">To go back to the official firmware, use "Back to the stock firmware" in the installer, or
 M-VAVE's own updater, M-UPGRADE, from <a href="https://www.m-vave.com/download">m-vave.com/download</a>.
 M-VAVE and FM-1 are trademarks of their owners. Aspen Breeze is not affiliated with M-VAVE or Brian Eno.

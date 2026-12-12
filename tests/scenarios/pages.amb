@@ -18,5 +18,5 @@ press SEL
 turn SELECT 1 100
 release SEL
 wait 200
-expect view 0
+expect view 11
 expect dirty 0

@@ -569,6 +569,55 @@ int main(void)
         en_play(1);
     }
 
+    /* the five bell instruments all speak; the drone is silent at 0 and audible above it */
+    {
+        int voice;
+        org_param_t bp;
+        for (voice = 0; voice < N_BELLVOICE; voice++) {
+            en_init();
+            en_set(P_PAD, 0);
+            en_set(P_BELLS, 80);
+            en_set(P_BASS, 0);
+            en_set(P_PULSE, 0);
+            en_set(P_ECHO, 0);
+            en_set(P_REVERB, 0);
+            en_set(P_EVENT, 0);
+            en_set(P_DRONE, 0);
+            bp = *gen_org_param(ORG_BELLS);
+            bp.bell_voice = (uint8_t)voice;
+            gen_org_set(ORG_BELLS, &bp);
+            en_play(1);
+            peak = 0.0f;
+            run(12.0f);
+            CHECK(!bad, "NaN from bell voice %d", voice);
+            CHECK(peak > 0.002f && peak < 0.99f, "bell voice %d sounds (peak %f)", voice, (double)peak);
+        }
+        en_init();
+        en_set(P_PAD, 0);
+        en_set(P_BELLS, 0);
+        en_set(P_BASS, 0);
+        en_set(P_PULSE, 0);
+        en_set(P_ECHO, 0);
+        en_set(P_REVERB, 0);
+        en_set(P_EVENT, 0);
+        en_set(P_DRONE, 60);
+        en_set(P_DRTEXT, 60);
+        en_set(P_DRMOVE, 60);
+        en_set(P_DRTONE, 50);
+        en_play(1);
+        peak = 0.0f;
+        run(15.0f);
+        CHECK(!bad, "NaN from the drone");
+        CHECK(peak > 0.003f && peak < 0.99f, "the drone sounds (peak %f)", (double)peak);
+        en_play(0);
+        run(2.0f);
+        peak = 0.0f;
+        run(2.0f);
+        CHECK(peak < 0.01f, "the drone fades at rest (%f)", (double)peak);
+        en_init();
+        en_play(1);
+    }
+
     /* stop: the tails die away */
     for (i = 0; i < P_NPARAMS; i++)
         en_set(i, en_param_info(i)->def);

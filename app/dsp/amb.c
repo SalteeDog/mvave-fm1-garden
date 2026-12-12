@@ -31,6 +31,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Mode", 0, EN_NMODES - 1, 1}, {"Bell oct", -2, 2, 0}, {"Pad tone", 0, 1, 0},
     {"Bass oct", -1, 1, 0},   {"Glide", 0, 100, 20},    {"Fifth", 0, 100, 35},
     {"Swing", 0, 100, 0},     {"Hats", 0, 100, 50},     {"Event", 0, 100, 50},
+    {"Drone", 0, 100, 0},     {"Texture", 0, 100, 45},  {"Movement", 0, 100, 40}, {"Tone", 0, 100, 50},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -42,14 +43,14 @@ static const struct {
     const char *name;
     int8_t v[P_NPARAMS];
 } PIECES[EN_NPIECES] = {
-    {"Garden",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 50, 50}},
-    {"Departures",   {35, 75, 0, 0, 35, 30, 40, 0, 30, 3, 70, 85, 20, 55, 5, 40, 0, 1, 60, 1, 0, -1, 0, 0, 30, 25, 0, 40, 50}},
-    {"Voices",       {85, 0, 25, 0, 30, 30, 50, 0, 20, 5, 80, 90, 67, 70, 30, 55, 0, 1, 56, 5, 5, 0, 1, -1, 45, 30, 0, 40, 50}},
-    {"Afternoon",    {50, 65, 35, 25, 55, 45, 20, 30, 50, 2, 60, 75, 60, 50, 60, 55, 0, 1, 84, 7, 3, 0, 0, 0, 15, 40, 15, 65, 50}},
-    {"Night Bus",    {45, 55, 55, 60, 45, 50, 15, 55, 55, 1, 55, 70, 35, 40, 75, 70, 0, 1, 96, 9, 5, 0, 0, 0, 10, 45, 30, 70, 50}},
-    {"Shoreline",    {40, 60, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 0, 0, 40, 20, 0, 30, 50}},
-    {"Glass",        {35, 80, 30, 20, 60, 55, 25, 25, 45, 2, 65, 80, 55, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 1, 10, 30, 10, 85, 50}},
-    {"Tides",        {55, 60, 40, 35, 45, 75, 10, 40, 50, 3, 65, 85, 60, 60, 55, 95, 0, 1, 70, 10, 4, 0, 1, 0, 25, 55, 10, 50, 50}},
+    {"Garden",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 50, 50, 0, 45, 40, 50}},
+    {"Departures",   {35, 75, 0, 0, 35, 30, 40, 0, 30, 3, 70, 85, 20, 55, 5, 40, 0, 1, 60, 1, 0, -1, 0, 0, 30, 25, 0, 40, 50, 0, 45, 40, 50}},
+    {"Voices",       {85, 0, 25, 0, 30, 30, 50, 0, 20, 5, 80, 90, 67, 70, 30, 55, 0, 1, 56, 5, 5, 0, 1, -1, 45, 30, 0, 40, 50, 0, 45, 40, 50}},
+    {"Afternoon",    {50, 65, 35, 25, 55, 45, 20, 30, 50, 2, 60, 75, 60, 50, 60, 55, 0, 1, 84, 7, 3, 0, 0, 0, 15, 40, 15, 65, 50, 0, 45, 40, 50}},
+    {"Night Bus",    {45, 55, 55, 60, 45, 50, 15, 55, 55, 1, 55, 70, 35, 40, 75, 70, 0, 1, 96, 9, 5, 0, 0, 0, 10, 45, 30, 70, 50, 0, 45, 40, 50}},
+    {"Shoreline",    {40, 60, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 0, 0, 40, 20, 0, 30, 50, 0, 45, 40, 50}},
+    {"Glass",        {35, 80, 30, 20, 60, 55, 25, 25, 45, 2, 65, 80, 55, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 1, 10, 30, 10, 85, 50, 0, 45, 40, 50}},
+    {"Tides",        {55, 60, 40, 35, 45, 75, 10, 40, 50, 3, 65, 85, 60, 60, 55, 95, 0, 1, 70, 10, 4, 0, 1, 0, 25, 55, 10, 50, 50, 0, 45, 40, 50}},
 };
 
 const char *en_piece_name(int i) { return PIECES[(unsigned)i < EN_NPIECES ? i : 0].name; }
@@ -871,16 +872,44 @@ static float bass_vol, glide_k = 1.0f / (0.25f * EN_SR);      /* glide_k: 1 / th
 #define NBELL 6
 typedef struct {
     float cph, mph, cinc, minc, amp, adec, idx, idec, att, gl, gr;
+    float arate, trem_ph, trem_inc, trem_depth;   /* instrument attack and Vibes tremolo */
+    float namp, ndec, nlp;                        /* Air: the strike's filtered noise */
     int32_t wait;
     uint8_t on, note, loop;
 } bell_t;
 static bell_t bell[NBELL];
 static float bell_vol, btone;
+typedef struct {
+    int ratio;              /* RATIO index; -1 keeps the BTONE/loop choice */
+    float idx_scale, idx_t60, amp_scale, attack_scale, trem_hz, trem_depth;
+} bell_inst_t;
+static const bell_inst_t BELL_INST[N_BELLVOICE] = {
+    {-1, 1.00f, 0.00f, 1.00f, 1.00f, 0.0f, 0.00f},   /* Bell: the current sound */
+    { 4, 1.30f, 0.22f, 0.55f, 0.55f, 0.0f, 0.00f},   /* Glass */
+    { 2, 0.55f, 0.18f, 0.35f, 1.20f, 0.0f, 0.00f},   /* Wood */
+    { 1, 0.40f, 0.10f, 0.20f, 1.40f, 0.0f, 0.00f},   /* Pluck */
+    { 0, 0.75f, 0.55f, 1.60f, 0.80f, 5.0f, 0.18f},   /* Vibes */
+};
 static int8_t loop_note[EN_NLOOP][EN_LOOP_MAX];
 static uint8_t loop_vel[EN_NLOOP][EN_LOOP_MAX], loop_pos[EN_NLOOP];
 static const uint8_t LOOP_BASE[EN_NLOOP] = {72, 67, 79, 62};     /* each loop's register */
 static const float LOOP_PAN[EN_NLOOP] = {-0.6f, 0.35f, 0.7f, -0.25f};
 static const float RATIO[5] = {1.0f, 2.0f, 3.0f, 3.5f, 4.77f};
+
+/* ---------------------------------------------------------------- drone --- */
+/* A sustained chord layer, not an organism: four voices, two partials each, slowly retuned to the pad's
+ * chord. Texture detunes the second partial; Movement is a very slow amplitude/detune/pan LFO; Tone is a
+ * one-pole low-pass. It feeds the same echo and reverb sends as the layers, and fades with the transport. */
+#define N_DRONE 4
+typedef struct {
+    float ph[2], inc[2];
+    float note, target;
+    float lp, gl, gr, a0, a1, lfo_amp;
+} drone_t;
+static drone_t drone[N_DRONE];
+static float drone_vol, drone_tex, drone_move, drone_tone, drone_gate;
+static float drone_lfo_ph, drone_lfo_inc, drone_alpha;
+static const float DRONE_PAN[N_DRONE] = {-0.5f, -0.15f, 0.15f, 0.5f};
 
 /* ----------------------------------------------------------------- pulse --- */
 typedef struct {
@@ -1084,7 +1113,9 @@ static const int8_t LOOP_RAT[EN_NLOOP] = {0, 0, 1, -1};
 static void bell_voice(int l, int n, float vel, int32_t wait)
 {
     int i, best = 0, ri;
-    float lo = 9.0f, t60;
+    float lo = 9.0f, t60, body, strike;
+    const bell_inst_t *inst;
+    org_param_t *p;
     bell_t *v;
     for (i = 0; i < NBELL; i++) {               /* a free voice, or the quietest */
         float a = bell[i].on ? bell[i].amp : -1.0f;
@@ -1094,6 +1125,10 @@ static void bell_voice(int l, int n, float vel, int32_t wait)
         }
     }
     v = &bell[best];
+    p = gen_org_param(ORG_BELLS);
+    inst = &BELL_INST[p ? p->bell_voice : BELL_FM];
+    body = (p ? (float)p->bell_body : 50.0f) * 0.01f;
+    strike = (p ? (float)p->bell_strike : 50.0f) * 0.01f;
     if (v->on)
         gen_route_note(ORG_BELLS, v->note, 0);
     v->on = 1;
@@ -1101,15 +1136,24 @@ static void bell_voice(int l, int n, float vel, int32_t wait)
     v->loop = (uint8_t)l;
     v->cph = v->mph = 0.0f;
     v->cinc = mtof((float)n) * (1.0f / EN_SR);
-    ri = par[P_BTONE] * 5 / 101 + LOOP_RAT[l];
+    ri = inst->ratio >= 0 ? inst->ratio : par[P_BTONE] * 5 / 101 + LOOP_RAT[l];
     v->minc = v->cinc * RATIO[ri < 0 ? 0 : ri > 4 ? 4 : ri];
     v->amp = vel;
     t60 = 4.2f - (float)(n - 60) * 0.06f;       /* the low bells ring longer */
-    t60 = fm_clampf(t60, 1.6f, 5.0f) * LOOP_DEC[l];
+    t60 = fm_clampf(t60, 1.6f, 5.0f) * LOOP_DEC[l] * inst->amp_scale;
     v->adec = fm_expf(-6.9f / (t60 * EN_SR));
     /* Bell tone: 0 a round, nearly pure tone; 100 a long metallic clang (index in radians, as turns) */
-    v->idx = (0.15f + 6.5f * btone * btone) * LOOP_IDX[l] * (0.6f + 0.4f * vel) * (1.0f / FM_TWO_PI);
-    v->idec = fm_expf(-6.9f / ((0.35f + 2.6f * btone) * EN_SR));
+    v->idx = (0.15f + 6.5f * btone * btone) * LOOP_IDX[l] * (0.6f + 0.4f * vel) *
+             (0.4f + 1.2f * body) * inst->idx_scale * (1.0f / FM_TWO_PI);
+    v->idec = fm_expf(-6.9f / ((inst->idx_t60 > 0.0f ? inst->idx_t60 : 0.35f + 2.6f * btone) * EN_SR));
+    v->arate = (0.0004f + 0.0056f * fm_minf(btone * 2.0f, 1.0f)) * inst->attack_scale *
+               (1.6f - 1.2f * strike);
+    v->trem_ph = 0.0f;
+    v->trem_inc = inst->trem_hz * (1.0f / EN_SR);
+    v->trem_depth = inst->trem_depth;
+    v->namp = (p ? (float)p->bell_air * 0.01f : 0.0f) * vel * 0.18f;
+    v->ndec = fm_expf(-6.9f / (0.09f * EN_SR));
+    v->nlp = 0.0f;
     v->att = 0.0f;
     v->wait = wait;
     en_loop_glow[l] = 1.0f;
@@ -1549,6 +1593,10 @@ static void apply(int p, int v)
     case P_PADTONE: pad_handoff(); break;        /* the voices cross over as they did for a new key */
     case P_MOTION: motion = (float)v * 0.01f; break;
     case P_EVENT: event_vol = (float)v * 0.008f; break;
+    case P_DRONE: drone_vol = (float)v * 0.01f; break;
+    case P_DRTEXT: drone_tex = (float)v * 0.01f; break;
+    case P_DRMOVE: drone_move = (float)v * 0.01f; break;
+    case P_DRTONE: drone_tone = (float)v * 0.01f; break;
     case P_BOCT:                                 /* let it be heard now: a bell from the first loop */
         if (en_playing && nsteps) {
             int l, k;
@@ -1636,6 +1684,7 @@ static void quiet(void)
     for (i = 0; i < EN_NPAD; i++)
         pad[i].amp = 0.0f;
     bass.amp = 0.0f;
+    drone_gate = 0.0f;
     ev_all_off(0xffu);                   /* the event engine, too */
     notes_off();
 }
@@ -1651,6 +1700,18 @@ void en_init(void)
     gen_usb_channels_load();
     for (i = 0; i < EV_NVOICE; i++)
         evv[i].on = 0;
+    for (i = 0; i < N_DRONE; i++) {
+        drone[i].ph[0] = drone[i].ph[1] = 0.0f;
+        drone[i].inc[0] = drone[i].inc[1] = 0.0f;
+        drone[i].note = drone[i].target = 0.0f;
+        drone[i].lp = 0.0f;
+        drone[i].gl = drone[i].gr = 1.0f;
+        drone[i].a0 = 1.0f;
+        drone[i].a1 = 0.0f;
+        drone[i].lfo_amp = 1.0f;
+    }
+    drone_gate = 0.0f;
+    drone_lfo_ph = 0.0f;
     for (i = 0; i < N_ORG; i++) {
         ev_div[i] = 0;
         legacy_gain[i] = 1.0f;
@@ -1854,6 +1915,70 @@ static void render_events(uint32_t n)
     }
 }
 
+static void drone_control(uint32_t n)
+{
+    float tgt = (drone_vol > 0.0f && (en_playing || en_frozen)) ? 1.0f : 0.0f;
+    int i;
+    drone_gate += (tgt - drone_gate) * fm_minf((float)n / (0.06f * EN_SR), 1.0f);
+    if (!gen_env.chord_n) {
+        drone_lfo_ph += (float)n * drone_lfo_inc;
+        drone_lfo_ph -= (float)(int)drone_lfo_ph;
+        return;
+    }
+    drone_lfo_inc = (0.015f + 0.0025f * drone_move) * (1.0f / EN_SR);
+    drone_alpha = 1.0f - fm_expf(-FM_TWO_PI * (300.0f * fm_exp2f(4.5f * drone_tone)) * (1.0f / EN_SR));
+    for (i = 0; i < N_DRONE; i++) {
+        int ci = i % gen_env.chord_n;
+        int target = gen_env.chord[ci] - 12 + (i >= gen_env.chord_n ? 12 : 0);
+        float lfo = sine(drone_lfo_ph + 0.25f * (float)i);
+        float det, pn, a1 = 0.25f + 0.5f * drone_tex;
+        drone[i].target = (float)target;
+        if (drone[i].note < 1.0f)
+            drone[i].note = (float)target;
+        else
+            drone[i].note += ((float)target - drone[i].note) * fm_minf((float)n / (2.5f * EN_SR), 1.0f);
+        drone[i].inc[0] = mtof(drone[i].note) * (1.0f / EN_SR);
+        det = (drone_tex - 0.5f) * 0.012f + 0.20f * drone_move * 0.01f * lfo * (i & 1 ? -1.0f : 1.0f);
+        drone[i].inc[1] = drone[i].inc[0] * (1.0f + det);
+        drone[i].a0 = 1.0f - a1;
+        drone[i].a1 = a1;
+        drone[i].lfo_amp = 0.85f + 0.15f * lfo;
+        pn = DRONE_PAN[i] + 0.25f * drone_move * lfo * (i & 1 ? -1.0f : 1.0f);
+        pan_gains(pn, &drone[i].gl, &drone[i].gr);
+    }
+    drone_lfo_ph += (float)n * drone_lfo_inc;
+    drone_lfo_ph -= (float)(int)drone_lfo_ph;
+}
+
+static void render_drone(uint32_t n)
+{
+    int i;
+    const float g = drone_vol * drone_gate * 0.16f;
+    if (g < 1e-6f)
+        return;
+    for (i = 0; i < N_DRONE; i++) {
+        drone_t *v = &drone[i];
+        float ph0 = v->ph[0], ph1 = v->ph[1], lp = v->lp;
+        uint32_t j;
+        for (j = 0; j < n; j++) {
+            float x = (sine(ph0) * v->a0 + sine(ph1) * v->a1) * v->lfo_amp;
+            lp += (x - lp) * drone_alpha;
+            x = lp * g;
+            mixl[j] += x * v->gl;
+            mixr[j] += x * v->gr;
+            rsend[j] += x * 0.55f;
+            esend[j] += x * 0.20f;
+            ph0 += v->inc[0];
+            ph1 += v->inc[1];
+            if (ph0 >= 1.0f) ph0 -= 1.0f;
+            if (ph1 >= 1.0f) ph1 -= 1.0f;
+        }
+        v->ph[0] = ph0;
+        v->ph[1] = ph1;
+        v->lp = lp;
+    }
+}
+
 /* the pad's bus: a 12 dB low-pass, darker than it sounds on paper (Brian Eno darkened everything: the
  * Synthi's filter below half, then tape). No chorus: a modulated delay against pure tones beats (on
  * the FM-1's speaker above all), and that read as pulsing. The width comes from the voices' places,
@@ -2000,10 +2125,11 @@ static void render_bass(uint32_t n)
 static void render_bells(uint32_t n)
 {
     int i;
-    const float g = bell_vol * 0.62f * legacy_gain[ORG_BELLS], arate = 0.0004f + 0.0056f * fm_minf(btone * 2.0f, 1.0f);
+    const float g = bell_vol * 0.62f * legacy_gain[ORG_BELLS];
     for (i = 0; i < NBELL; i++) {
         bell_t *v = &bell[i];
         float cph = v->cph, mph = v->mph, amp = v->amp, idx = v->idx, att = v->att, pn;
+        float tph = v->trem_ph, namp = v->namp, nlp = v->nlp;
         uint32_t j = 0;
         if (!v->on)
             continue;
@@ -2019,9 +2145,17 @@ static void render_bells(uint32_t n)
         v->gl = fm_cosf((pn + 1.0f) * (FM_PI / 4.0f));
         v->gr = fm_sinf((pn + 1.0f) * (FM_PI / 4.0f));
         for (; j < n; j++) {
-            float m = sine(mph) * idx, x;
+            float m = sine(mph) * idx, x, nz;
             float p = cph + m + 4.0f;            /* + 4 turns: positive for the table */
-            x = sine(p) * amp * att * g;
+            x = sine(p) * amp * att;
+            if (namp > 0.00001f) {                /* Air: a short, filtered strike */
+                noise = noise * 1664525u + 1013904223u;
+                nz = (float)(int32_t)noise * (1.0f / 2147483648.0f);
+                nlp += (nz - nlp) * 0.35f;
+                x += (nz - nlp) * namp;
+                namp *= v->ndec;
+            }
+            x *= (1.0f - v->trem_depth * (0.5f + 0.5f * sine(tph))) * g;
             mixl[j] += x * v->gl;
             mixr[j] += x * v->gr;
             rsend[j] += x * 0.7f;
@@ -2034,8 +2168,14 @@ static void render_bells(uint32_t n)
                 mph -= 1.0f;
             amp *= v->adec;
             idx *= v->idec;
-            att += (1.0f - att) * arate;         /* the strike: ~4 ms, or soft as a slowed piano (~50 ms) */
+            att += (1.0f - att) * v->arate;      /* the strike: ~4 ms, or soft as a slowed piano */
+            tph += v->trem_inc;
+            if (tph >= 1.0f)
+                tph -= 1.0f;
         }
+        v->trem_ph = tph;
+        v->namp = namp;
+        v->nlp = nlp;
         v->cph = cph;
         v->mph = mph;
         v->amp = amp;
@@ -2132,6 +2272,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     render_bells(n);
     render_drums(n);
     render_events(n);
+    render_drone(n);
     for (j = 0; j < n; j++) {
         float wl, wr, l, r, el, er, xl, xr;
         echoes(esend[j] * eg, &el, &er, &xl, &xr);
@@ -2194,6 +2335,7 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
     int i;
     tend_step(n);
     pan_step(n);
+    drone_control(n);
     infl_publish();
     for (i = 0; i < N_ORG; i++) {               /* the legacy gate: a quick, click-free fade */
         float tgt = gen_legacy_on((org_id_t)i) ? 1.0f : 0.0f;

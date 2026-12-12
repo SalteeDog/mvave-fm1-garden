@@ -87,6 +87,8 @@ static int org_ok(const org_param_t *o)          /* in range and a known routing
         return 0;
     if (o->pan_spread > 100 || o->pan_wander > 100)
         return 0;
+    if (o->bell_voice >= N_BELLVOICE || o->bell_strike > 100 || o->bell_air > 100 || o->bell_body > 100)
+        return 0;
     return 1;
 }
 
@@ -252,6 +254,10 @@ static void garden_v6(org_param_t *d, const org_param_v6_t *s, int org)
     d->transport = def[org].transport;
     d->pan_spread = def[org].pan_spread;
     d->pan_wander = def[org].pan_wander;
+    d->bell_voice = def[org].bell_voice;
+    d->bell_strike = def[org].bell_strike;
+    d->bell_air = def[org].bell_air;
+    d->bell_body = def[org].bell_body;
 }
 
 static void slots_from_v6_orgs(const slot_v45_org_t *o)
@@ -358,6 +364,73 @@ static void from_v7(const project_v7_t *o)
             s->org[j].transport = v->transport;
             s->org[j].pan_spread = def[j].pan_spread;
             s->org[j].pan_wander = def[j].pan_wander;
+            s->org[j].bell_voice = def[j].bell_voice;
+            s->org[j].bell_strike = def[j].bell_strike;
+            s->org[j].bell_air = def[j].bell_air;
+            s->org[j].bell_body = def[j].bell_body;
+            s->org_seed[j] = o->slot[i].org_seed[j];
+        }
+        memcpy(s->ix, o->slot[i].ix, sizeof s->ix);
+    }
+    take(&proj.slot[proj.piece]);
+}
+
+/* format 8: stereo spread/wander, before the bell voices and the drone layer */
+#define V8_NPARAMS 29
+typedef struct {
+    uint8_t activity, probability, density, evolution, motion, dest;
+    uint8_t usb_ch, clock_div, transport, pan_spread, pan_wander;
+} org_param_v8_t;
+typedef struct {
+    int16_t par[V8_NPARAMS];
+    uint16_t pool;
+    org_param_v8_t org[N_ORG];
+    uint32_t org_seed[N_ORG];
+    gen_pair_t ix[N_ORG][N_ORG];
+} slot_v8_t;
+typedef struct {
+    uint32_t magic, format;
+    int16_t par[V8_NPARAMS];
+    uint16_t pool;
+    uint8_t leds, piece, rsv0[2];
+    slot_v8_t slot[NPIECES];
+    uint8_t rsv[16];
+} project_v8_t;
+
+static void from_v8(const project_v8_t *o)
+{
+    int i, j, p;
+    org_param_t def[N_ORG];
+    gen_org_defaults_out(def, 0);
+    proj.magic = PROJ_MAGIC;
+    proj.format = PROJ_FORMAT;
+    proj.pool = o->pool;
+    proj.leds = o->leds;
+    proj.piece = o->piece < NPIECES ? o->piece : 0;
+    for (p = 0; p < P_NPARAMS; p++)
+        proj.par[p] = p < V8_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    for (i = 0; i < NPIECES; i++) {
+        slot_t *s = &proj.slot[i];
+        for (p = 0; p < P_NPARAMS; p++)
+            s->par[p] = p < V8_NPARAMS ? o->slot[i].par[p] : en_param_info(p)->def;
+        s->pool = o->slot[i].pool;
+        for (j = 0; j < N_ORG; j++) {
+            const org_param_v8_t *v = &o->slot[i].org[j];
+            s->org[j].activity = v->activity;
+            s->org[j].probability = v->probability;
+            s->org[j].density = v->density;
+            s->org[j].evolution = v->evolution;
+            s->org[j].motion = v->motion;
+            s->org[j].dest = v->dest;
+            s->org[j].usb_ch = v->usb_ch;
+            s->org[j].clock_div = v->clock_div;
+            s->org[j].transport = v->transport;
+            s->org[j].pan_spread = v->pan_spread;
+            s->org[j].pan_wander = v->pan_wander;
+            s->org[j].bell_voice = def[j].bell_voice;
+            s->org[j].bell_strike = def[j].bell_strike;
+            s->org[j].bell_air = def[j].bell_air;
+            s->org[j].bell_body = def[j].bell_body;
             s->org_seed[j] = o->slot[i].org_seed[j];
         }
         memcpy(s->ix, o->slot[i].ix, sizeof s->ix);
@@ -374,6 +447,7 @@ int project_load(void)
         project_v5_t v5;
         project_v6_t v6;
         project_v7_t v7;
+        project_v8_t v8;
     } buf;
     int n;
     memset(&buf, 0, sizeof buf);
@@ -388,6 +462,8 @@ int project_load(void)
         from_v6(&buf.v6);
     else if (n >= 8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 7u)
         from_v7(&buf.v7);
+    else if (n >= 8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 8u)
+        from_v8(&buf.v8);
     else
         proj = buf.now;
     if (n >= 8 && project_valid())
