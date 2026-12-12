@@ -82,6 +82,25 @@ Possible features:
 
 Acceptance criteria will be written and approved before work begins.
 
+## Phase 4 — User-defined piece library (proposed, deferred)
+
+Possible feature:
+- Let players create, name, duplicate, reorder and delete additional pieces beyond the eight factory
+  recipes, while keeping the factory pieces available.
+
+Constraints and design questions to settle before implementation:
+- The project store object is fixed at 8,192 B; the current format-9 slot is about 192 B, so the
+  practical ceiling is roughly 40 pieces. A project-format bump is required, and formats 3-9 must
+  freeze their eight-slot layouts while new empty slots are appended.
+- The UI needs a Piece Manager or an extended PRESETS gesture for create/duplicate/rename/delete/reorder;
+  naming and destructive actions need confirmation and screen-reader speech.
+- Decide whether user pieces are copies of factory recipes or blank starts, how reset-to-recipe works,
+  and how the eight factory slots are protected.
+- Project validation must reject corrupt slot counts and names; migration must never lose a saved
+  piece.
+
+Acceptance criteria will be written and approved before work begins.
+
 ## Working loop for every stage
 
 1. Inspect current state.
@@ -121,6 +140,8 @@ Release 1 and release 2 of the controls/routing/clock plan are implemented on `g
   destination changes. The walk uses a separate RNG, so panning never changes a piece's notes. Pads, bells,
   bass, pulse and the event-engine voices all move; Live 2's Space bank edits the selected organism's
   Spread, Wander, USB channel and event-clock division.
+- **Pieces**: eight factory recipes are saved in the project. Additional user-defined pieces are
+  deferred to Phase 4; the flash store has room for roughly 40 format-9 slots.
 - **Controls pass**: SELECT wraps at both ends, so every page is one turn away; SEL jumps to Live from the
   sound pages; SEL + SELECT opens a page menu for any page; SEL switches Live 2's Organism/Space banks
   (Space carries Spread, Wander, USB channel and event-clock division); the Matrix grid shows the field

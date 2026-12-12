@@ -118,7 +118,7 @@ A key, a knob or another button puts the card away, and letting go does nothing 
 ## 4. The screen
 
 ![The startup screen: Aspen Breeze over the aspen trees](img/screen-splash.png "The startup screen")
-![The Garden page at dusk: Garden, D Dorian, tempo 72; the chord Dm7 in the middle of the flock, the four level bars on the left and the pulse rings on the right; TEMPO 72, EVOLVE 35, MOTION 50, DRIFT 39s](img/screen-garden.png "The Garden page (HOME)")
+![The Garden page at dusk: Garden, D Dorian, tempo 72; the chord Dm7 in the middle of the flock, the five level bars on the left and the pulse rings on the right; TEMPO 72, EVOLVE 35, MOTION 50, DRIFT 39s](img/screen-garden.png "The Garden page (HOME)")
 ![The Pad page of the piece Voices: F Aeolian, tempo 56, the chord Fm7; LEVEL 85, SWELL 70, BRIGHT 67, COLOUR Voices](img/screen-voices.png "Voices, a piece with only the sung pad and a bass")
 
 - The top line shows the piece, its root and its mode. On the right are a slow beat light (a play
@@ -131,7 +131,7 @@ A key, a knob or another button puts the card away, and letting go does nothing 
   it says "held".
 - The chord's name is in the middle of the garden's flock, a drift of small marks that gathers
   and spreads with the music.
-- On the left are the four layers' levels as they sound: pad, bells, bass and pulse.
+- On the left are the five layers' levels as they sound: pad, bells, bass, pulse and drone.
 - On the right are the three pulse rings: the thump (16 steps), the closed hat (12) and the open
   hat (7). The hits fade while the pulse sits a few bars out.
 - At the bottom are the page's name and twelve dots, one for each page, then its four values, one
@@ -362,7 +362,8 @@ Live 2 has two banks; SEL switches them. The header still shows the selected org
 
 The selected organism is the listener row; KNOB 1–4 are the four source organisms. SEL toggles
 Mode, Strength and Timing. The grid shows the field you are editing and highlights the selected
-row. The modes are None, Imitate, Complement, Avoid, Reinforce, Compete, Synchronize and Respond.
+row. The drone is a layer rather than an event organism, so it appears below the 4 x 4 grid with its
+current level; it does not take part in the pair relationships. The modes are None, Imitate, Complement, Avoid, Reinforce, Compete, Synchronize and Respond.
 Timing is the grid that Synchronize and Respond use.
 
 ### Clock: the event engine's time

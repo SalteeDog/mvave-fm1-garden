@@ -91,6 +91,8 @@ static const char *knob_label(int view, int i, int bank)
 #define K_FROST RGB(176, 212, 236)
 #define K_FROST_T RGB(40, 58, 78)
 #define K_SAGE_D RGB(122, 142, 172)       /* the quieter marks: the scale's notes at rest */
+#define K_DRONE RGB(150, 190, 150)
+#define K_DRONE_T RGB(40, 60, 48)
 
 static struct {
     uint8_t view;
@@ -1191,7 +1193,7 @@ static void draw_header(void)
 
 /* the garden: a flock around the chord, over the photograph's dusk sky. Twelve scale positions as birds
  * (C at the top, the root largest, the chord lit); the four bell loops as four loose orbits of small bird
- * marks, each with its playhead; the three pulses on the right, the four layers' levels on the left. */
+ * marks, each with its playhead; the three pulses on the right, the five layers' levels on the left. */
 #define CX 120
 #define CY 78
 static const int32_t LOOP_R[EN_NLOOP] = {34, 41, 48, 55};
@@ -1282,10 +1284,11 @@ static void draw_flock(float t, int regroup)
     }
 }
 
-static void draw_meters(void)                    /* left: the four layers as reeds with a bird at the level */
+static void draw_meters(void)                    /* left: the five layers as reeds with a bird at the level */
 {
-    static const uint16_t C[4] = {K_PAD, K_BELL, K_BASS, K_PULSE}, T[4] = {K_PAD_T, K_BELL_T, K_BASS_T, K_PULSE_T};
-    float lv[4], bm = 0.0f, dm = 0.0f;
+    static const uint16_t C[5] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_DRONE};
+    static const uint16_t T[5] = {K_PAD_T, K_BELL_T, K_BASS_T, K_PULSE_T, K_DRONE_T};
+    float lv[5], bm = 0.0f, dm = 0.0f;
     int i;
     for (i = 0; i < EN_NLOOP; i++)
         bm = fm_maxf(bm, en_loop_glow[i]);
@@ -1295,8 +1298,9 @@ static void draw_meters(void)                    /* left: the four layers as ree
     lv[1] = bm * (float)proj.par[P_BELLS] * 0.01f;
     lv[2] = en_bass_level * (float)proj.par[P_BASS] * 0.01f;
     lv[3] = dm * (float)proj.par[P_PULSE] * 0.01f;
-    for (i = 0; i < 4; i++) {
-        int32_t x = 10 + i * 11, h = (int32_t)(fm_clampf(lv[i], 0.0f, 1.0f) * 80.0f + 0.5f);
+    lv[4] = en_drone_level();
+    for (i = 0; i < 5; i++) {
+        int32_t x = 8 + i * 10, h = (int32_t)(fm_clampf(lv[i], 0.0f, 1.0f) * 80.0f + 0.5f);
         int32_t top = 46 + 86 - h;
         cv_rect(x, 46, 5, 86, T[i]);
         if (h > 0)
@@ -1419,6 +1423,13 @@ static void draw_matrix(void)
             cv_text(70 + c * 40, y, &FONT_XS, cell, p && p->mode ? (r == sel ? K_ACC : K_TEXT) : K_LINE);
         }
     }
+    {   /* the drone is a layer, not an event organism: show its level here, outside the 4 x 4 pairs */
+        char d[12];
+        int32_t y = 128;
+        cv_text(10, y, &FONT_XS, "DRONE", K_DIM);
+        itoa_u((uint32_t)fm_clampf(en_drone_level(), 0.0f, 1.0f) * 100.0f + 0.5f, d);
+        cv_text(70, y, &FONT_XS, d, K_DRONE);
+    }
     cv_blit(0, MAIN_Y);
 }
 
@@ -1456,6 +1467,9 @@ static uint32_t matrix_sig(void)
         org_param_t *p = gen_org_param((org_id_t)i);
         h = hash(h, p->clock_div | (uint32_t)p->transport << 8);
     }
+    h = hash(h, proj.par[P_DRONE] | (uint32_t)proj.par[P_DRTEXT] << 8 | (uint32_t)proj.par[P_DRMOVE] << 16 |
+                (uint32_t)proj.par[P_DRTONE] << 24);
+    h = hash(h, (uint32_t)(en_drone_level() * 100.0f));
     return h;
 }
 

@@ -10,4 +10,6 @@ expect drtext 60
 expect drmove 55
 expect drtone 45
 expect org 0
+wait 800
+expect dronelevel >20
 shot drone_preset.png

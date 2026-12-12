@@ -81,6 +81,7 @@ void en_reseed(uint32_t s);                    /* a fixed, reproducible state (a
 float en_infl(org_id_t org);                   /* the influence an organism currently feels (smoothed) */
 float en_infl_sig(org_id_t org);               /* the activity it broadcasts (its recent sound) */
 int en_ev_voices(void);                        /* voices sounding in the event engine (for tests) */
+float en_drone_level(void);                    /* the drone's audible level, 0..1 */
 float en_pan(org_id_t org);                    /* its slow stereo walk, -1..1 (for tests) */
 void en_panic(void);                           /* everything quiet, now */
 void en_regrow(void);                          /* a new piece: fresh loops, the home chord */

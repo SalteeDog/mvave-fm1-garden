@@ -93,6 +93,8 @@ int app_expect(const char *what, int *got)
         g = gen_org_param(ORG_BELLS) ? gen_org_param(ORG_BELLS)->bell_body : -1;
     else if (!strcmp(what, "drone"))
         g = proj.par[P_DRONE];
+    else if (!strcmp(what, "dronelevel"))
+        g = (int)(en_drone_level() * 100.0f + 0.5f);
     else if (!strcmp(what, "drtext"))
         g = proj.par[P_DRTEXT];
     else if (!strcmp(what, "drmove"))

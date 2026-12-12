@@ -2322,6 +2322,7 @@ static void infl_publish(void)                   /* once a chunk: measure, and e
 float en_infl(org_id_t og) { return (og < N_ORG) ? infl_in[og] : 0.0f; }
 float en_infl_sig(org_id_t og) { return (og < N_ORG) ? infl_sig[og] : 0.0f; }
 float en_pan(org_id_t og) { return (og < N_ORG) ? pans[og].v : 0.0f; }
+float en_drone_level(void) { return drone_vol * drone_gate; }
 int en_ev_voices(void)
 {
     int i, n = 0;
