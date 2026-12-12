@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Charles Vestal
-"""Make the AMB-1 site for GitHub Pages (https://charlesvestal.github.io/fm1-amb/):
+"""Make the Aspen Breeze site for GitHub Pages (https://charlesvestal.github.io/fm1-amb/):
 
-  index.html                  what AMB-1 is, and the ways in: try, install, manual, download, source
+  index.html                  what Aspen Breeze is, and the ways in: try, install, manual, download, source
   img/                        screenshots (docs/img)
-  emu/                        AMB-1 in the browser (app/build/emu, from ./build.sh --web)
+  emu/                        Aspen Breeze in the browser (app/build/emu, from ./build.sh --web)
   words/                      the screen reader's words files (app/web/words, from app/words.tsv)
   install/index.html          fm1-base's web installer (base/web/installer.html, with fm1ports.js, fm1pkg.js, fm1ota.js and
                               the package's metadata inlined; Chrome or Edge, Web MIDI)
   manual/index.html, img/     the manual (fm1-base's tools/manual_html.py, from docs/MANUAL.md)
-  firmware/amb-VERSION.fwsc   the package the installer writes; also the download
+  firmware/aspen-VERSION.fwsc the package the installer writes; also the download
 
-  tools/make_pages.py app/build/amb-1.0.fwsc 1.0 OUT_DIR
+  tools/make_pages.py app/build/aspen-1.0.fwsc 1.0 OUT_DIR
 
 The package must be a release build (./build.sh --release X.Y): its identity, FM-1_7XXYYZZ, is what
 the installer checks the download against and what the FM-1 reports after the install."""
@@ -37,7 +37,7 @@ LANDING = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AMB-1 · An ambient garden for the FM-1</title>
+<title>Aspen Breeze · An ambient garden for the FM-1</title>
 <meta name="description" content="A generative ambient machine for the M-VAVE FM-1, inspired by Brian Eno's Music for Airports: breathing voices, bells on tape loops of unequal length, a slow tide.">
 <meta name="theme-color" content="#fdf9e4">
 <style>
@@ -75,17 +75,18 @@ code { font-size: .9em; }
 </head>
 <body>
 <main>
-<h1>AMB-1</h1>
+<h1>Aspen Breeze</h1>
 <p class="sub">An ambient garden for the M-VAVE FM-1</p>
-<p class="lede">AMB-1 is a generative ambient machine, inspired by Brian Eno's <i>Music for Airports</i>. Switch
+<p class="lede">Aspen Breeze is a generative ambient machine, inspired by Brian Eno's <i>Music for Airports</i>. Switch
 it on and it starts playing by itself. You don't perform it so much as tend it: pick a piece and a scale, take
 notes out, put them back, and let it grow.</p>
 <div class="shots">
-  <img src="img/screen-garden.png" width="240" height="240" alt="AMB-1's screen: the scale as a ring with the chord Dm7, the four bell loops around it, the pulse rings on the right">
-  <img src="img/screen-voices.png" width="240" height="240" alt="AMB-1's screen: the piece Voices, F Aeolian, the chord Fm7">
-  <img src="img/screen-frozen.png" width="240" height="240" alt="AMB-1's screen: frozen, the chord held">
+  <img src="img/screen-splash.png" width="240" height="240" alt="Aspen Breeze's startup screen">
+  <img src="img/screen-garden.png" width="240" height="240" alt="Aspen Breeze's screen: the garden at dusk, the chord Dm7, the flock, the level bars and the pulse rings">
+  <img src="img/screen-live2-space.png" width="240" height="240" alt="Aspen Breeze's Live 2 Space bank: Spread, Wander, USB channel and division">
+  <img src="img/screen-voices.png" width="240" height="240" alt="Aspen Breeze's screen: the piece Voices, F Aeolian, the chord Fm7">
 </div>
-<nav class="ways" aria-label="Get AMB-1">
+<nav class="ways" aria-label="Get Aspen Breeze">
   <a href="emu/"><strong>Try it in the browser</strong><span>Listen right here, and play it with a mouse, a touch screen or the keyboard. It runs the same code as the FM-1, so you don't need one.</span></a>
   <a href="install/"><strong>Install <em class="v">v__VERSION__</em></strong><span>Connect your FM-1 by USB and install from Chrome or Edge. There's nothing to install on your computer.</span></a>
   <a href="manual/"><strong>Manual</strong><span>Get started in a few minutes, then read about everything else.</span></a>
@@ -106,7 +107,10 @@ its note out or put it back. A slow tide between sparse and full, with rests now
 hours.</p>
 <p class="small">To go back to the official firmware, use "Back to the stock firmware" in the installer, or
 M-VAVE's own updater, M-UPGRADE, from <a href="https://www.m-vave.com/download">m-vave.com/download</a>.
-M-VAVE and FM-1 are trademarks of their owners. AMB-1 is not affiliated with M-VAVE or Brian Eno.</p>
+M-VAVE and FM-1 are trademarks of their owners. Aspen Breeze is not affiliated with M-VAVE or Brian Eno.
+AMB-1, the instrument Aspen Breeze grew from, was created by Charles Vestal; Aspen Breeze is developed by
+Charles Vestal and Kieran Walsh. Aspen Breeze is the new name for AMB-1; the repository and Pages URL still
+say fm1-amb.</p>
 </main>
 </body>
 </html>
@@ -121,7 +125,7 @@ def main(pkg, version, out):
         raise SystemExit(f"{pkg}: identity {product!r}: make a release build (./build.sh --release X.Y)")
     if b"FELUCCA-LOADER-1" not in raw:
         raise SystemExit(f"{pkg}: no update loader in it")
-    name = f"amb-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
+    name = f"aspen-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
     if out.exists():
         shutil.rmtree(out)
     for d in ("install", "manual", "firmware"):
@@ -132,7 +136,7 @@ def main(pkg, version, out):
     page = (BASE / "web" / "installer.html").read_text(encoding="utf-8")
     lib = "\n".join(strip_module((BASE / "web" / f).read_text(encoding="utf-8"))   # (fm1ota.js asks fm1ports.js's)
                     for f in ("fm1ports.js", "fm1pkg.js", "fm1ota.js"))
-    # m-bootloader (MIT), which the installer offers to install after AMB-1, with its licence (as fm1-base's make_site)
+    # m-bootloader (MIT), which the installer offers to install after Aspen Breeze, with its licence (as fm1-base's make_site)
     boot = BASE / "web" / "m-bootloader" / f"fm1-uboot-{MBOOT_VERSION}.fwsc"
     boot_name = f"m-bootloader-{MBOOT_VERSION}.fwsc"
     shutil.copy(boot, out / "firmware" / boot_name)
@@ -144,16 +148,16 @@ def main(pkg, version, out):
     for mark in ("/*LIB*/", "/*META*/", "/*APP*/"):
         if page.count(mark) != 1:
             raise SystemExit(f"base/web/installer.html must contain {mark} once")
-    for key, val in (("NAME", "AMB-1"), ("REPO", REPO), ("REPO_SHORT", re.sub(r"^https?://", "", REPO)),
+    for key, val in (("NAME", "Aspen Breeze"), ("REPO", REPO), ("REPO_SHORT", re.sub(r"^https?://", "", REPO)),
                      ("LICENSE", conf.get("licence", "MPL-2.0")), ("CREDITS", " " + conf.get("credits", ""))):
         page = page.replace("{{" + key + "}}", val)
-    # the firmware's own steps around an install (fm1.toml install_app; base/web/installer.html APP): AMB-1 has none
+    # the firmware's own steps around an install (fm1.toml install_app; base/web/installer.html APP): Aspen Breeze has none
     app_js = (SRC / "app" / conf["install_app"]).read_text(encoding="utf-8") if conf.get("install_app") else "null"
     (out / "install" / "index.html").write_text(page.replace("/*LIB*/", lib).replace("/*META*/", meta)
                                                 .replace("/*APP*/", app_js), encoding="utf-8")
     # the manual (a complete page; its images beside it)
     subprocess.run([sys.executable, str(BASE / "tools" / "manual_html.py"), str(SRC / "docs" / "MANUAL.md"),
-                    str(out / "manual" / "index.html"), "--name", "AMB-1", "--repo", REPO,
+                    str(out / "manual" / "index.html"), "--name", "Aspen Breeze", "--repo", REPO,
                     "--tagline", conf.get("tagline", "")], check=True, capture_output=True)
     shutil.copytree(SRC / "docs" / "img", out / "manual" / "img")
     # the landing page and its screenshots

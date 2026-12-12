@@ -1,0 +1,66 @@
+# The documentation's screenshots. The first is the boot image, then the pages after the three-second
+# hold; waits let header messages clear so the pictures show the screen, not a banner.
+wait 300
+shot screen-splash.png
+wait 3300
+shot screen-garden.png
+tap ENV
+wait 200
+shot screen-pad.png
+tap ARP
+wait 200
+shot screen-bells.png
+tap LFO
+wait 200
+shot screen-bass.png
+tap SEQ
+wait 200
+shot screen-pulse.png
+tap FX
+wait 200
+shot screen-space.png
+tap GLO
+wait 200
+shot screen-setup.png
+turn SELECT 1
+wait 200
+shot screen-live.png
+turn SELECT 1
+wait 200
+shot screen-live2.png
+tap SEL
+wait 2600
+shot screen-live2-space.png
+tap SEL
+wait 2600
+turn SELECT 1
+wait 200
+shot screen-matrix.png
+turn SELECT 1
+wait 200
+shot screen-clock.png
+# a piece with the sung pad, for the manual's Voices example
+turn SELECT 1
+wait 200
+turn PRESET 2
+wait 2600
+shot screen-voices.png
+turn PRESET -2
+wait 2600
+# the frozen chord, and the SAVE help card
+tap REC
+wait 2600
+shot screen-frozen.png
+tap REC
+wait 2600
+press SAVE
+wait 1000
+shot screen-help.png
+release SAVE
+wait 2600
+# turning Echo time on the Space page
+tap FX
+wait 200
+turn K2 1 80
+wait 2600
+shot screen-turning.png

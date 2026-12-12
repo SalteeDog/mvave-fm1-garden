@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f6eeb5">
-<title>AMB-1 · A generative ambient garden</title>
-<meta name="description" content="AMB-1: a generative ambient garden.">
+<title>Aspen Breeze · A generative ambient garden</title>
+<meta name="description" content="Aspen Breeze: a generative ambient garden.">
 <style>
 /* the colours of Ambient 1: Music for Airports (1978): the map's paper, its greens, its rivers, the ink */
 :root {
@@ -66,7 +66,7 @@ td.v { width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
 <body>
 <div id="page">
 <main>
-<h1>AMB-1</h1>
+<h1>Aspen Breeze</h1>
 <p id="sub">A generative ambient garden</p>
 <hr>
 
@@ -103,7 +103,7 @@ td.v { width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
 <hr>
 <footer id="foot">Click a note on the ring, or its button under Key, to add it to the scale or take it out. Each piece keeps its settings in this browser.
   <button id="reset">Reset this piece</button> <label><input type="checkbox" id="awake"> Keep screen on</label><br>
-  After Brian Eno, <i>Ambient 1: Music for Airports</i> (1978). The same engine runs on the M-VAVE FM-1.</footer>
+  After Brian Eno, <i>Ambient 1: Music for Airports</i> (1978). The same engine runs on the M-VAVE FM-1. AMB-1 was created by Charles Vestal; Aspen Breeze is developed by Charles Vestal and Kieran Walsh.</footer>
 </div>
 
 <script>
@@ -266,7 +266,7 @@ async function begin() {
   }
 }
 // A second of silence, looping: a media element playing keeps the page's audio going with the screen locked
-// and puts AMB-1 on the lock screen (Play / Rest through the media session).
+// and puts Aspen Breeze on the lock screen (Play / Rest through the media session).
 let silent = null;
 function keepAlive() {
   const n = 8000, b = new ArrayBuffer(44 + 2 * n), v = new DataView(b);
@@ -318,7 +318,7 @@ function setPlaying(on) {
 }
 function mediaSession() {
   if (!navigator.mediaSession || !window.MediaMetadata) return;
-  navigator.mediaSession.metadata = new MediaMetadata({ title: pieceName(S.piece), artist: "AMB-1" });
+  navigator.mediaSession.metadata = new MediaMetadata({ title: pieceName(S.piece), artist: "Aspen Breeze" });
   try {
     navigator.mediaSession.setActionHandler("play", () => setPlaying(true));
     navigator.mediaSession.setActionHandler("pause", () => setPlaying(false));

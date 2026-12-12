@@ -3,7 +3,7 @@
 ## Target
 
 - Hardware: MVAVE FM-1
-- Firmware foundation: AMB-1
+- Firmware foundation: Aspen Breeze
 - MCU/toolchain/SDK details: verify from repository and build configuration rather than relying solely on prior notes.
 - The user's FM-1 units have an older flash-chip revision. This is a mandatory compatibility consideration.
 

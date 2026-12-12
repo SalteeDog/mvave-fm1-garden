@@ -1,6 +1,6 @@
 # GARDEN — Feature Specification
 
-This is a product-level specification and staged target, not a statement of implemented features. Hardware capabilities and existing AMB-1 mappings must be inspected before implementation.
+This is a product-level specification and staged target, not a statement of implemented features. Hardware capabilities and existing Aspen Breeze mappings must be inspected before implementation.
 
 ## 1. Architecture principles
 
@@ -14,11 +14,11 @@ Separate these concerns as far as the existing firmware architecture permits:
 6. **Destination/router:** internal engine and/or external MIDI destination.
 7. **Interaction/UI:** player controls and state feedback.
 
-Avoid unnecessary complexity. The architecture should enable future development without requiring an extensive rewrite of existing AMB-1 code.
+Avoid unnecessary complexity. The architecture should enable future development without requiring an extensive rewrite of existing Aspen Breeze code.
 
 ## 2. Initial organisms
 
-Four initial organisms are planned, informed by the existing AMB-1 layers:
+Four initial organisms are planned, informed by the existing Aspen Breeze layers:
 
 | Organism | Initial musical personality | Starting role |
 |---|---|---|
@@ -119,7 +119,7 @@ Do not abruptly cut audio unless the design explicitly requires it and it is saf
 
 ## 8. Sound engines and routing
 
-Preserve the existing AMB-1 internal synthesis and effects initially. Generative event logic should be separated from sound rendering.
+Preserve the existing Aspen Breeze internal synthesis and effects initially. Generative event logic should be separated from sound rendering.
 
 Destinations:
 - internal sound engine(s)
@@ -140,7 +140,7 @@ Initial target is USB MIDI output from FM-1 to a computer host/router, then onwa
 
 ## 10. State, presets, and reproducibility
 
-A reproducible random seed/state is desirable for debugging and later user-facing recall. Preset/configuration save and load are later-stage features unless existing AMB-1 support makes them low-risk and approved.
+A reproducible random seed/state is desirable for debugging and later user-facing recall. Preset/configuration save and load are later-stage features unless existing Aspen Breeze support makes them low-risk and approved.
 
 ## 11. Resource and reliability requirements
 

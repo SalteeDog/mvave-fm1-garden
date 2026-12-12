@@ -7,7 +7,7 @@ Makes app/splash_logo.h: a palette image (8 bits a pixel, 256 colours, RGB565 by
 drawn by app_splash (app/ui.c). A full-screen image is 240 x 240; a mark such as Logo_name.png
 may be shorter and is centred on white. Content is resized to fill the chosen W x H.
 
-    tools/gen_splash_logo.py [IMAGE] [W] [H]   (default: AspenBreeze1.jpeg 240 240 -> app/splash_logo.h)
+    tools/gen_splash_logo.py [IMAGE] [W] [H]   (default: Aspen_start.jpeg 240 240 -> app/splash_logo.h)
 
 Pixels are stored as the panel takes them (RGB565, byte-swapped), as gfx.c's canvas does.
 """
@@ -30,7 +30,7 @@ def swapped(c):
 
 
 def main():
-    logo = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "AspenBreeze1.jpeg"
+    logo = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "Aspen_start.jpeg"
     W = int(sys.argv[2]) if len(sys.argv) > 2 else DEFAULT_W
     H = int(sys.argv[3]) if len(sys.argv) > 3 else DEFAULT_H
     if not (1 <= W <= 240 and 1 <= H <= 240):

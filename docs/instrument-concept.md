@@ -4,7 +4,7 @@
 
 ## Overview
 
-GARDEN is an experimental generative ambient instrument developed from AMB-1 for the MVAVE FM-1. It is conceived as a small ecosystem of autonomous musical processes that the player cultivates, influences, observes, pauses, and allows to evolve.
+GARDEN is an experimental generative ambient instrument developed from AMB-1 (created by Charles Vestal; now Aspen Breeze) for the MVAVE FM-1. It is conceived as a small ecosystem of autonomous musical processes that the player cultivates, influences, observes, pauses, and allows to evolve.
 
 Rather than programming a fixed sequence, the player shapes behaviours and musical conditions. The instrument creates activity through probability, context, memory, movement, repetition, and intentional silence.
 
@@ -46,7 +46,7 @@ The player may:
 
 An organism is an autonomous musical process with its own activity, probability, density, evolution, motion, and (in later stages) memory and influence.
 
-The initial four organisms draw their musical personalities from AMB-1's existing layers. These are starting identities, not permanent sound-source assignments.
+The initial four organisms draw their musical personalities from Aspen Breeze's existing layers. These are starting identities, not permanent sound-source assignments.
 
 ### Environment
 
@@ -68,7 +68,7 @@ Behaviour describes an organism's tendencies. Probability is contextual: it may 
 
 ## Initial organisms
 
-These descriptions are conceptual starting points. Inspect AMB-1's actual engines and controls before mapping implementation.
+These descriptions are conceptual starting points. Inspect Aspen Breeze's actual engines and controls before mapping implementation.
 
 - **A — Pad:** sustained and harmonic; breathes, slowly changes, overlaps, and rests.
 - **B — Bells:** sparse melodic activity; wanders, echoes, repeats, avoids, and remembers.

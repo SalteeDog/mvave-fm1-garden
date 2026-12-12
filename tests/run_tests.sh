@@ -1,8 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Charles Vestal
-# AMB-1's tests: the instrument (tests/host/amb_test.c), the whole app in fm1-base's simulator (tests/scenarios/*.amb:
-# UI, chords, rhythm, persistence, the screen reader), the browser builds, and the update path against AMB-1's package
+# Aspen Breeze's tests: the instrument (tests/host/amb_test.c), the whole app in fm1-base's simulator (tests/scenarios/*.amb:
+# UI, chords, rhythm, persistence, the screen reader), the browser builds, and the update path against Aspen Breeze's package
 # (./build.sh first). Screenshots and audio in app/build/scenarios/. fm1-base's own tests: base/tests/run_tests.sh.
 #   tests/run_tests.sh
 set -u
@@ -28,13 +28,13 @@ run amb sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promoti
     -o $OUT/amb_test tests/host/amb_test.c app/dsp/amb.c app/gen/org.c app/gen/event.c app/gen/route.c -lm && $OUT/amb_test"
 run gen sh -c "$CC -O2 -std=c99 -Wall -Wextra -Werror -Iapp -Iapp/gen -o $OUT/gen_test tests/host/gen_test.c \
     app/gen/org.c app/gen/event.c app/gen/route.c && $OUT/gen_test"
-if [ -f $B/amb.fwsc ]; then
-    run ota-entry sh -c "$CC -w -o $OUT/ota_test base/tests/ota_test.c && $OUT/ota_test $B/amb.fwsc"
-    run update-loader sh -c "head -c 100000 $B/amb.bin > $OUT/old_app.bin && \
+if [ -f $B/aspen.fwsc ]; then
+    run ota-entry sh -c "$CC -w -o $OUT/ota_test base/tests/ota_test.c && $OUT/ota_test $B/aspen.fwsc"
+    run update-loader sh -c "head -c 100000 $B/aspen.bin > $OUT/old_app.bin && \
         $PY base/tools/fm1pkg_make.py $OUT/old_app.bin $B/loader/ota.bin $OUT/old.fwsc >/dev/null && \
-        $CC -w -o $OUT/ldr_test base/tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc $B/amb.fwsc"
+        $CC -w -o $OUT/ldr_test base/tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc $B/aspen.fwsc"
 else
-    echo "  skip update path (no $B/amb.fwsc: ./build.sh)"
+    echo "  skip update path (no $B/aspen.fwsc: ./build.sh)"
 fi
 run host-build sh build.sh --host
 if command -v emcc >/dev/null 2>&1; then
@@ -46,7 +46,7 @@ fi
 for s in tests/scenarios/*.amb; do
     n=$(basename "$s" .amb)
     mkdir -p "$B/scenarios/$n"
-    run "scenario-$n" $B/host/amb_host "$s" "$B/scenarios/$n"
+    run "scenario-$n" $B/host/aspen_host "$s" "$B/scenarios/$n"
 done
 [ $FAIL -eq 0 ] && echo "all tests passed" || echo "TESTS FAILED"
 exit $FAIL

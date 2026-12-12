@@ -6,7 +6,7 @@ The roadmap is staged. Each phase requires inspection, a plan, explicit approval
 
 ### Goals
 - Establish a clean development branch and preserve the upstream reference.
-- Build AMB-1 unchanged in the current environment if possible.
+- Build Aspen Breeze unchanged in the current environment if possible.
 - Understand its architecture, engines, generators, event scheduling, controls, USB/MIDI, and packaging.
 - Verify what can be tested without hardware.
 - Investigate FM-1 older flash revision compatibility without flashing.
@@ -100,7 +100,7 @@ Release 1 and release 2 of the controls/routing/clock plan are implemented on `g
 - **Project format 8** saves each piece's five organism controls, destination mask, USB channel, clock
   division, transport mode, 32-bit seed, stereo spread/wander and the 4 x 4 interaction matrix. Formats 3-7
   migrate; the old parameters and pools are kept.
-- **Routing** is a destination mask: the legacy AMB-1 layer (`DEST_LEGACY`), the additive event engine
+- **Routing** is a destination mask: the legacy layer (`DEST_LEGACY`), the additive event engine
   (`DEST_EVENT`) and USB (`DEST_USB`). `DEST_INTERNAL` remains an alias for legacy + event. USB channels
   are 1-16 and saved per organism.
 - **Event engine**: a 12-voice additive sine bank fed by the routed events, with its own level

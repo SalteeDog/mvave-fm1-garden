@@ -1,12 +1,12 @@
-# AMB-1
+# Aspen Breeze
 
-AMB-1 turns your M-VAVE FM-1 into a generative ambient machine, inspired by Brian Eno's
+Aspen Breeze turns your M-VAVE FM-1 into a generative ambient machine, inspired by Brian Eno's
 *Music for Airports*. Switch it on and it starts playing by itself. You'll hear breathing voices,
 soft bells on tape loops of different lengths, a gliding bass and quiet Euclidean percussion, all
 through a short echo, a long tape loop and a plate reverb. You don't perform it so much as tend
 it: pick a piece and a scale, take notes out, put them back, and let it grow.
 
-![A drawing of the FM-1 running AMB-1, each control labeled with what it does. The Controls section below says the same in words](img/fm1-panel.svg "The FM-1 (a drawing), running AMB-1, each control labeled")
+![A drawing of the FM-1 running Aspen Breeze, each control labeled with what it does. The Controls section below says the same in words](img/fm1-panel.svg "The FM-1 (a drawing), running Aspen Breeze, each control labeled")
 
 ---
 
@@ -29,13 +29,13 @@ it: pick a piece and a scale, take notes out, put them back, and let it grow.
 
 ## 1. Install
 
-To try AMB-1 first, open the [AMB-1 emulator](https://charlesvestal.github.io/fm1-amb/emu/). It runs
+To try Aspen Breeze first, open the [Aspen Breeze emulator](https://charlesvestal.github.io/fm1-amb/emu/). It runs
 the same code in your browser, with sound, and you can play it with a mouse, a touch screen or the
 keyboard.
 
 To install it, open the [web installer](https://charlesvestal.github.io/fm1-amb/install/) in Chrome
 or Edge. Connect the FM-1 with a USB data cable and press Install. Don't unplug it while it's
-writing. When it's done, the FM-1 restarts into AMB-1.
+writing. When it's done, the FM-1 restarts into Aspen Breeze.
 
 To go back to M-VAVE's firmware, use "Back to the stock firmware" at the bottom of the same page.
 Download the FM-1 V15 file from the link there, choose it and press the button. M-VAVE's own
@@ -46,13 +46,13 @@ updater, M-UPGRADE, works too.
 
 <details><summary>Install from the command line</summary>
 
-Download the firmware file (for example `amb-1.0.fwsc`) from the
-[releases page](https://github.com/charlesvestal/fm1-amb/releases), get the AMB-1 source from GitHub
+Download the firmware file (for example `aspen-1.0.fwsc`) from the
+[releases page](https://github.com/charlesvestal/fm1-amb/releases), get the Aspen Breeze source from GitHub
 (`git clone --recursive https://github.com/charlesvestal/fm1-amb`), install Python 3 with
 `pip3 install mido python-rtmidi`, and run:
 
 ```
-python3 base/tools/fm1_install.py amb-1.0.fwsc
+python3 base/tools/fm1_install.py aspen-1.0.fwsc
 ```
 
 </details>
@@ -61,7 +61,7 @@ python3 base/tools/fm1_install.py amb-1.0.fwsc
 
 ## 2. Getting started
 
-AMB-1 starts playing as soon as you switch it on. Try this:
+Aspen Breeze starts playing as soon as you switch it on. Try this:
 
 1. **Listen.** The first piece, Garden, is playing in D Dorian, with the pad, bells, bass and a
    soft pulse. Turn MASTER to set the volume.
@@ -80,7 +80,7 @@ AMB-1 starts playing as soon as you switch it on. Try this:
 7. **Rest.** Press PLAY, and the garden stops growing while its sounds slowly fade out. Press PLAY
    again and it grows back.
 
-Each piece keeps what you change. AMB-1 saves by itself while it rests, or you can press SAVE.
+Each piece keeps what you change. Aspen Breeze saves by itself while it rests, or you can press SAVE.
 
 To find out what a button does, hold it for a second to see a card. Let go and nothing happens.
 
@@ -93,7 +93,7 @@ The drawing at the top shows every control. Here they are in more detail.
 | Control | What it does |
 |---|---|
 | Keys | The keys are the scale, and they light up for the notes in it. Press a key to add its note or take it out. Every octave of a note is the same key. The root always stays, and the scale keeps at least three notes. |
-| PLAY | Grows or rests the garden. AMB-1 starts growing by itself when you switch it on. When it rests, the sounds slowly fade out and the reverb rings away. PLAY is lit green while it grows. |
+| PLAY | Grows or rests the garden. Aspen Breeze starts growing by itself when you switch it on. When it rests, the sounds slowly fade out and the reverb rings away. PLAY is lit green while it grows. |
 | REC | Freezes the chord. The reverb rings on forever, while the bells and pulse go on dry above it. Press REC again to thaw. It's lit while frozen. |
 | EDIT | Moves to the next chord at the start of the next bar, or right away while resting. |
 | HOME | Opens the Garden page, for the whole garden. |
@@ -117,8 +117,9 @@ A key, a knob or another button puts the card away, and letting go does nothing 
 
 ## 4. The screen
 
-![The screen on the Garden page: Garden, D Dorian, tempo 72; the ring with the chord Dm7 in the middle, the four level bars on the left, the pulse rings on the right; TEMPO 72, EVOLVE 35, MOTION 50, DRIFT 39s](img/screen-garden.png "The Garden page (HOME)")
-![The screen on the Pad page of the piece Voices: F Aeolian, tempo 56, the chord Fm7; LEVEL 85, SWELL 70, BRIGHT 67, COLOUR Voices](img/screen-voices.png "Voices, a piece with only the sung pad and a bass")
+![The startup screen: Aspen Breeze over the aspen trees](img/screen-splash.png "The startup screen")
+![The Garden page at dusk: Garden, D Dorian, tempo 72; the chord Dm7 in the middle of the flock, the four level bars on the left and the pulse rings on the right; TEMPO 72, EVOLVE 35, MOTION 50, DRIFT 39s](img/screen-garden.png "The Garden page (HOME)")
+![The Pad page of the piece Voices: F Aeolian, tempo 56, the chord Fm7; LEVEL 85, SWELL 70, BRIGHT 67, COLOUR Voices](img/screen-voices.png "Voices, a piece with only the sung pad and a bass")
 
 - The top line shows the piece, its root and its mode. On the right are a slow beat light (a play
   triangle while resting), the tempo (EXT when it follows MIDI clock), a dot when there are unsaved
@@ -128,16 +129,12 @@ A key, a knob or another button puts the card away, and letting go does nothing 
   instead. While it charges from a wall charger, the bars read high.
 - At the top right of the garden, a thin bar fills up on the way to the next chord. While frozen,
   it says "held".
-- The ring shows the twelve notes, with C at the top. Notes in the scale are green, the chord's
-  notes a deeper green, and the root has an ink ring around it. The chord's name is in the middle.
-- Around the ring are the four bell loops, 13, 17, 23 and 29 beats long, from the inside out. Each
-  dot is a beat, and the blue ones hold a note. A playhead goes round each loop and glows when it
-  rings a bell.
-- On the left are the four layers' levels as they sound: pad (green), bells (blue), bass (olive)
-  and pulse (dark).
+- The chord's name is in the middle of the garden's flock, a drift of small marks that gathers
+  and spreads with the music.
+- On the left are the four layers' levels as they sound: pad, bells, bass and pulse.
 - On the right are the three pulse rings: the thump (16 steps), the closed hat (12) and the open
   hat (7). The hits fade while the pulse sits a few bars out.
-- At the bottom are the page's name and seven dots, one for each page, then its four values, one
+- At the bottom are the page's name and eleven dots, one for each page, then its four values, one
   for each knob. Each value has a dial (or, for a switch, its positions). The one you're turning
   lights up.
 
@@ -147,7 +144,7 @@ A key, a knob or another button puts the card away, and letting go does nothing 
 
 ## 5. The garden
 
-AMB-1 grows four layers from one scale and one chord.
+Aspen Breeze grows four layers from one scale and one chord.
 
 - The **pad** is four breathing voices. Each one swells in, hangs and fades on its own cycle. The
   cycles have different lengths, around 11 to 19 seconds at first, like the tape loops of "2/1".
@@ -279,7 +276,7 @@ opens a page menu for any page if you'd rather jump than step.
 ![The Setup page: ROOT D, TUNE 0, MIDI OUT On, LIGHTS On](img/screen-setup.png "The Setup page")
 
 - **Root** sets the key's root note, and the scale moves with it.
-- **Tune** fine-tunes AMB-1 by up to 50 cents either way.
+- **Tune** fine-tunes Aspen Breeze by up to 50 cents either way.
 - **MIDI out** turns MIDI out on or off.
 - **Lights** has three settings. With On, the keys light the scale, and the unlit buttons glow
   dimly so you can find them on the black FM-1. With Keys, only the keys light. Off turns the
@@ -288,6 +285,8 @@ opens a page menu for any page if you'd rather jump than step.
 The top right of this page shows how much of the FM-1's time the sound takes (CPU).
 
 ### Live: the organisms
+
+![The Live page: Pad active and routed to the legacy layer, the event engine and USB; ACTIVITY 100, PROBABILITY 100, DENSITY 100, MOTION 100](img/screen-live.png "Live: the organisms")
 
 Press SEL from a sound page, or turn SELECT past Setup. The header shows the selected organism,
 whether it is active, and its routing. PRESETS picks the organism (on this page and Live 2 and
@@ -303,15 +302,19 @@ Matrix); holding SELECT and turning does the same.
 
 Live 2 has two banks; SEL switches them. The header still shows the selected organism.
 
+![Live 2's Organism bank: EVOLUTION 100, EVENT 50, ROUTE L+E+U C1, SEED off](img/screen-live2.png "Live 2: the Organism bank")
+
 **Organism** (the first bank):
 
 - **Evolution** sets how quickly the organism's habits change.
 - **Event** sets the level of the additive event engine. Each organism's Route decides whether it
   goes there.
-- **Route** cycles the organism's destinations: the AMB-1 layer, the event engine, USB, or any
+- **Route** cycles the organism's destinations: the legacy layer, the event engine, USB, or any
   combination. The knob shows the mask and the USB channel.
 - **Seed** makes the organism reproducible. Turn it to browse deterministic variations (0 clears);
   the header shows the seed's last four hex digits (`S-` means the shared stream).
+
+![Live 2's Space bank: SPREAD 100, WANDER 40, USB CH 1, DIVISION 1x](img/screen-live2-space.png "Live 2: the Space bank")
 
 **Space** (SEL again):
 
@@ -324,6 +327,8 @@ Live 2 has two banks; SEL switches them. The header still shows the selected org
 
 ### Matrix: how the organisms listen
 
+![The Matrix page: Pad as the listener row, with the four sources' modes and strengths; FIELD Mode](img/screen-matrix.png "The Matrix page")
+
 The selected organism is the listener row; KNOB 1–4 are the four source organisms. SEL toggles
 Mode, Strength and Timing. The grid shows the field you are editing and highlights the selected
 row. The modes are None, Imitate, Complement, Avoid, Reinforce, Compete, Synchronize and Respond.
@@ -331,8 +336,10 @@ Timing is the grid that Synchronize and Respond use.
 
 ### Clock: the event engine's time
 
+![The Clock page: the four organisms on 1x and Global](img/screen-clock.png "The Clock page")
+
 KNOB 1–4 are the four organisms. SEL toggles Division (1x, 1/2, 1/4, 1/8) and Transport (follow the
-global transport, always run, or only while playing). These apply to the event engine; the AMB-1
+global transport, always run, or only while playing). These apply to the event engine; the legacy
 layers keep the global transport.
 
 ---
@@ -342,18 +349,18 @@ layers keep the global transport.
 MIDI comes in over USB and the TRS jack, and goes out over USB.
 
 - A note on channel 1 adds its note to the scale or takes it out, like a key.
-- When MIDI clock comes in, AMB-1 follows its beat, and start and stop start and stop the garden.
+- When MIDI clock comes in, Aspen Breeze follows its beat, and start and stop start and stop the garden.
   The screen shows EXT for the tempo.
 - MIDI out is on by default. The pad plays on channel 1, the bells on 2, the bass on 3 and the
-  pulse on 10, and each organism's channel can be changed on Live 2's Space bank. When AMB-1 runs on its own
+  pulse on 10, and each organism's channel can be changed on Live 2's Space bank. When Aspen Breeze runs on its own
   tempo, it also sends clock, start and stop. Turning MIDI out off sends all notes off.
-- Each organism's Route decides whether its events go to the AMB-1 layer, the additive event
+- Each organism's Route decides whether its events go to the legacy layer, the additive event
   engine, USB, or a combination. The Clock page's division and transport apply only to the event
   engine.
 
 ### Screen reader
 
-AMB-1 can tell a screen reader what its screen shows. Connect the FM-1 by USB, open
+Aspen Breeze can tell a screen reader what its screen shows. Connect the FM-1 by USB, open
 [FM-1 Screen Reader](https://charlesvestal.github.io/fm1-reader/) in Chrome or Edge, and click
 Connect. It reads out the page you're on and its knobs, a knob's value as you turn it, the piece
 and its key, the notes you add or take out, help cards, every message, and the chord each time
@@ -369,11 +376,11 @@ never sees it.
 
 ## 9. Saving
 
-AMB-1 keeps all eight pieces in the FM-1's memory, each as you left it: the knobs, the scale,
+Aspen Breeze keeps all eight pieces in the FM-1's memory, each as you left it: the knobs, the scale,
 the tempo, the organisms' behaviour, routing, USB channels, clocks, seeds and stereo places, the
 interaction matrix, the pad's sound and the bells' octave, plus Tune, MIDI out and Lights.
 
-- AMB-1 saves by itself a few seconds after a change, but only while it rests. Writing to the
+- Aspen Breeze saves by itself a few seconds after a change, but only while it rests. Writing to the
   memory interrupts the sound for a moment, so it never saves while the garden grows. A dot at the
   top of the screen means there are unsaved changes.
 - Press SAVE to save now, whether it's playing or not.
@@ -392,13 +399,13 @@ which only the rescue below can reach.
 If a button or knob does the wrong thing, calibrate the panel. Hold OCT− and OCT+ while you switch
 the FM-1 on, and the screen asks you to press each button and turn each knob in turn.
 
-If AMB-1 crashes, it shows a red CRASH screen and restarts by itself a few seconds later. The next
+If Aspen Breeze crashes, it shows a red CRASH screen and restarts by itself a few seconds later. The next
 start shows RESTARTED AFTER A CRASH and an address (PC ...) for a moment. If you report the
 problem, include that address and what you were doing.
 
-If AMB-1 crashes twice in a row while starting, it starts in SAFE MODE instead. There's no sound,
-but USB works, so the web installer can reach it. Reinstall AMB-1, or put the stock firmware back
-from the same page. Press PLAY to try starting AMB-1 normally again. If even safe mode fails twice,
+If Aspen Breeze crashes twice in a row while starting, it starts in SAFE MODE instead. There's no sound,
+but USB works, so the web installer can reach it. Reinstall Aspen Breeze, or put the stock firmware back
+from the same page. Press PLAY to try starting Aspen Breeze normally again. If even safe mode fails twice,
 the FM-1 drops into the chip's own update mode, and only the rescue below can reach it.
 
 ### Recovering an FM-1 that won't start
@@ -421,7 +428,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/hugelton/felucca-bsp/mai
    saves a backup of the FM-1's memory in the `fm1-rescue` folder in your home folder, and asks
    before it writes anything.
 4. Type **yes** and press Return. Don't unplug anything until it says it's restarting the FM-1.
-   The FM-1 then starts into its original firmware, and you can install AMB-1 again from there.
+   The FM-1 then starts into its original firmware, and you can install Aspen Breeze again from there.
 
 The script downloads M-VAVE's FM-1 firmware (V16 and V15) and JieLi's flash loader, and checks them
 against known fingerprints. It writes only the firmware area of the memory, never the bootloader or
@@ -490,9 +497,10 @@ The defaults are Garden's; each piece has its own.
 
 ## 12. Credits
 
-AMB-1 is free software under the Mozilla Public License 2.0. If you share a changed version,
-share the source of the files you changed too.
-
+- **AMB-1**, the instrument Aspen Breeze grew from, was created by **Charles Vestal**. Aspen Breeze
+  is developed by Charles Vestal and Kieran Walsh.
+- Aspen Breeze is free software under the Mozilla Public License 2.0. If you share a changed version,
+  share the source of the files you changed too.
 - The idea comes from Brian Eno's generative music: *Music for Airports*' tape loops of unequal
   length, and the echo and tape-delay chain of *Discreet Music*.
 - The reverb is Jon Dattorro's plate ("Effect Design, Part 1", JAES 1997), by way of
@@ -504,5 +512,5 @@ share the source of the files you changed too.
 - The idea of running FM-1 firmware in the browser comes from [Groove OS](https://www.groove-os.com/).
 - The fonts are Barlow Semi Condensed and Terminus (SIL Open Font License).
 
-M-VAVE and FM-1 are trademarks of their owners. AMB-1 is not affiliated with M-VAVE, Brian Eno or
+M-VAVE and FM-1 are trademarks of their owners. Aspen Breeze is not affiliated with M-VAVE, Brian Eno or
 Hügelton Instruments.
