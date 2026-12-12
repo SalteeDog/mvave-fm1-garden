@@ -1,7 +1,7 @@
 # Bells: SEL opens the Voice bank (Voice / Strike / Air / Body), saved with the organism
 wait 3300
 tap ARP
-expect view 2
+expect view 3
 expect bellvoice 0
 tap SEL
 expect bellstrike 50

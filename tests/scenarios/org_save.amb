@@ -4,9 +4,9 @@ expect view 0
 expect org 0
 # reach Live: Setup, then SELECT once forward
 tap GLO
-expect view 6
-turn SELECT 1
 expect view 7
+turn SELECT 1
+expect view 8
 expect org 0
 # Pad: Activity to 40, Density to 75, routing to USB-only
 turn K1 -60 60

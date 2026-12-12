@@ -5,9 +5,9 @@ expect view 0
 expect org 0
 # reach Live: Setup, then SELECT once forward
 tap GLO
-expect view 6
-turn SELECT 1
 expect view 7
+turn SELECT 1
+expect view 8
 # the Live page edits the Pad first: its controls at their defaults
 expect org 0
 expect orgact 100

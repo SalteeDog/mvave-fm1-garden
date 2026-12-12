@@ -3,9 +3,9 @@
 wait 300
 # build piece 0's garden on the Live page: Pad activity 40, density 75, routed to USB only
 tap GLO
-expect view 6
-turn SELECT 1
 expect view 7
+turn SELECT 1
+expect view 8
 expect org 0
 turn K1 -60 60
 expect orgact 40

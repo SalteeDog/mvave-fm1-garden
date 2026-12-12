@@ -1,0 +1,13 @@
+# the Drone piece: E pentatonic minor at 80, with the drone enabled
+wait 3300
+turn PRESET 7 100
+expect piece 7
+expect par18 80
+expect par19 4
+expect par20 7
+expect drone 60
+expect drtext 60
+expect drmove 55
+expect drtone 45
+expect org 0
+shot drone_preset.png

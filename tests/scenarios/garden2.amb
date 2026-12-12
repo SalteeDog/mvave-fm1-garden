@@ -3,13 +3,13 @@
 wait 300
 expect view 0
 tap GLO
-expect view 6
-turn SELECT 1
 expect view 7
+turn SELECT 1
+expect view 8
 expect org 0
 # Live 2: four new controls
 turn SELECT 1
-expect view 8
+expect view 9
 expect par28 50
 turn K2 -20 60
 expect par28 30
@@ -36,7 +36,7 @@ turn K3 1 60
 expect orgch 2
 # Matrix: the selected organism is the listener row; the four knobs are the source columns
 turn SELECT 1
-expect view 9
+expect view 10
 expect ixmode1 0
 turn K2 1 60
 expect ixmode1 1
@@ -48,7 +48,7 @@ turn K2 2 60
 expect ixtime1 2
 # Clock: a knob per organism; SELECT toggles division / transport
 turn SELECT 1
-expect view 10
+expect view 11
 expect orgclock 0
 turn K1 2 60
 expect orgclock 2

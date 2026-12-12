@@ -2,9 +2,9 @@
 # saved with the piece. SEL toggles the bank; SEL + SELECT is the page menu.
 wait 3300
 tap SEL
-expect view 7
-turn SELECT 1 100
 expect view 8
+turn SELECT 1 100
+expect view 9
 expect par28 50
 tap SEL
 expect dirty 0
@@ -27,17 +27,17 @@ press SEL
 turn SELECT 1 100
 release SEL
 wait 200
-expect view 9
+expect view 10
 press SEL
 turn SELECT 1 100
 release SEL
 wait 200
-expect view 10
+expect view 11
 # SELECT wraps at the ends
 turn SELECT 1 100
-expect view 11
+expect view 0
 turn SELECT -1 100
-expect view 10
+expect view 11
 tap SAVE
 reboot
 wait 3300

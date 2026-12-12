@@ -195,16 +195,16 @@ Tune, MIDI out and Lights are shared by all the pieces.
 | **Night Bus** | A Aeolian, 96: the pulse forward, metallic bells, short echoes. |
 | **Shoreline** | E pentatonic major, 64: dark, round bells lost in long echoes, as "2/2". |
 | **Glass** | Eb pentatonic minor, 76: clangy bells an octave up, dense. |
-| **Tides** | Bb Mixolydian, 70: sung voices, the most changeable (Evolve and Motion high). |
+| **Drone** | E pentatonic minor, 80: a low, slowly moving drone under a quiet garden; Texture and Movement high. |
 
 ---
 
 ## 7. The pages
 
 Each layer has its own page and its own button, with four values on KNOB 1–4. On these seven sound
-pages KNOB 1 is always the layer's level. Turn SELECT to step through the pages in this order: Garden, Pad, Bells, Bass,
-Pulse, Space, Setup, then the garden's Live, Live 2, Matrix, Clock and Drone pages. The last five
-have no button of their own: press SEL from a sound page to jump to Live, or keep turning SELECT.
+pages KNOB 1 is always the layer's level. Turn SELECT to step through the pages in this order: Garden, Drone, Pad, Bells,
+Bass, Pulse, Space, Setup, then the garden's Live, Live 2, Matrix and Clock pages. Drone and the last
+four have no button of their own: press SEL from a sound page to jump to Live, or keep turning SELECT.
 SEL + SELECT opens a page menu for any page if you'd rather jump than step.
 
 ### HOME: Garden
@@ -219,6 +219,31 @@ SEL + SELECT opens a page menu for any page if you'd rather jump than step.
   0, the echo stays put, with one head left and one right.
 - **Drift** sets how long a chord lasts before the pad moves on, from 20 seconds to 5 minutes,
   each time a little more or less. Press EDIT to move on now.
+
+### Drone: the evolving bed
+
+![The Drone page: DRONE 35, TEXTURE 45, MOVEMENT 40, TONE 50](img/screen-drone.png "The Drone page")
+
+The drone is a sustained chord layer that follows the pad. At **Drone 0** it is silent. Raise it to
+bring in a low bed; **Texture** detunes its second partial and thickens it, **Movement** sets how
+slowly it drifts, and **Tone** darkens or brightens its low-pass. It is internal only and feeds the
+same echo and reverb as the rest.
+
+---
+
+## 8. MIDI
+
+MIDI comes in over USB and the TRS jack, and goes out over USB.
+
+- A note on channel 1 adds its note to the scale or takes it out, like a key.
+- When MIDI clock comes in, Aspen Breeze follows its beat, and start and stop start and stop the garden.
+  The screen shows EXT for the tempo.
+- MIDI out is on by default. The pad plays on channel 1, the bells on 2, the bass on 3 and the
+  pulse on 10, and each organism's channel can be changed on Live 2's Space bank. When Aspen Breeze runs on its own
+  tempo, it also sends clock, start and stop. Turning MIDI out off sends all notes off.
+- Each organism's Route decides whether its events go to the legacy layer, the additive event
+  engine, USB, or a combination. The Clock page's division and transport apply only to the event
+  engine.
 
 ### ENV: Pad
 
@@ -347,31 +372,6 @@ Timing is the grid that Synchronize and Respond use.
 KNOB 1–4 are the four organisms. SEL toggles Division (1x, 1/2, 1/4, 1/8) and Transport (follow the
 global transport, always run, or only while playing). These apply to the event engine; the legacy
 layers keep the global transport.
-
-### Drone: the evolving bed
-
-![The Drone page: DRONE 35, TEXTURE 45, MOVEMENT 40, TONE 50](img/screen-drone.png "The Drone page")
-
-The drone is a sustained chord layer that follows the pad. At **Drone 0** it is silent. Raise it to
-bring in a low bed; **Texture** detunes its second partial and thickens it, **Movement** sets how
-slowly it drifts, and **Tone** darkens or brightens its low-pass. It is internal only and feeds the
-same echo and reverb as the rest.
-
----
-
-## 8. MIDI
-
-MIDI comes in over USB and the TRS jack, and goes out over USB.
-
-- A note on channel 1 adds its note to the scale or takes it out, like a key.
-- When MIDI clock comes in, Aspen Breeze follows its beat, and start and stop start and stop the garden.
-  The screen shows EXT for the tempo.
-- MIDI out is on by default. The pad plays on channel 1, the bells on 2, the bass on 3 and the
-  pulse on 10, and each organism's channel can be changed on Live 2's Space bank. When Aspen Breeze runs on its own
-  tempo, it also sends clock, start and stop. Turning MIDI out off sends all notes off.
-- Each organism's Route decides whether its events go to the legacy layer, the additive event
-  engine, USB, or a combination. The Clock page's division and transport apply only to the event
-  engine.
 
 ### Screen reader
 

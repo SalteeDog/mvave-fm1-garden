@@ -3,14 +3,14 @@ wait 3300
 expect view 0
 expect dirty 0
 press SEL
-turn SELECT 3 100
+turn SELECT 4 100
 release SEL
 wait 200
-expect view 3
+expect view 4
 tap SEL
-expect view 7
+expect view 8
 press SEL
-turn SELECT 3 100
+turn SELECT 2 100
 release SEL
 wait 200
 expect view 10

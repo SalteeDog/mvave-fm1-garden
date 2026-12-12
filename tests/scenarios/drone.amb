@@ -1,7 +1,7 @@
 # Drone: level, texture, movement, tone; it is saved with the piece and starts at silence
 wait 3300
-turn SELECT 11 100
-expect view 11
+turn SELECT 1 100
+expect view 1
 expect drone 0
 turn K1 25 60
 expect drone 25
