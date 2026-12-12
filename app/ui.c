@@ -1427,7 +1427,7 @@ static void draw_matrix(void)
         char d[12];
         int32_t y = 128;
         cv_text(10, y, &FONT_XS, "DRONE", K_DIM);
-        itoa_u((uint32_t)fm_clampf(en_drone_level(), 0.0f, 1.0f) * 100.0f + 0.5f, d);
+        itoa_u((uint32_t)(fm_clampf(en_drone_level(), 0.0f, 1.0f) * 100.0f + 0.5f), d);
         cv_text(70, y, &FONT_XS, d, K_DRONE);
     }
     cv_blit(0, MAIN_Y);
