@@ -5,8 +5,8 @@ Aspen Breeze turns the M-VAVE FM-1 into a generative ambient machine, inspired b
 bells on tape loops of unequal length, a gliding bass and quiet Euclidean percussion, all through
 a tape echo, a long tape loop and a plate reverb. You don't perform it, you tend it: pick a piece
 and a scale, take notes out, put them back, and let it grow. The bells have five instruments, and the
-optional Drone page adds an evolving low bed and a choice of pink-noise surf, rustling
-trees or wind with bird whistles that follow the chord.
+optional Drone page adds an evolving low bed and a choice of pink-noise surf, wind,
+or wind with bird whistles that follow the chord.
 
 Aspen Breeze is the new name for **AMB-1**, the generative ambient instrument created by
 **Charles Vestal**. The repository and Pages URL still say `fm1-amb`.

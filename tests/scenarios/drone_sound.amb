@@ -1,4 +1,4 @@
-# the Drone's Sound bank: SEL switches banks, Sound selects Surf or Trees, and it is saved with the piece
+# the Drone's Sound bank: SEL switches banks, Sound selects Surf or Wind, and it is saved with the piece
 wait 3300
 turn SELECT 1 100
 expect view 1

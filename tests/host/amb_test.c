@@ -642,10 +642,10 @@ int main(void)
         en_play(1);
     }
 
-    /* the drone's trees texture adds noise energy, and switching back to surf is clean */
+    /* the drone's wind texture adds noise energy, and switching back to surf is clean */
     {
         char nm[10];
-        float hf_bed, hf_trees, hf_surf, hf_birds;
+        float hf_bed, hf_wind, hf_surf, hf_birds;
         int calls0;
         en_init();
         en_set(P_PAD, 0);
@@ -664,7 +664,7 @@ int main(void)
         en_param_text(P_DRSOUND, 0, nm);
         CHECK(!strcmp(nm, "Surf"), "the drone sound's first name is Surf (%s)", nm);
         en_param_text(P_DRSOUND, 1, nm);
-        CHECK(!strcmp(nm, "Trees"), "the drone sound's second name is Trees (%s)", nm);
+        CHECK(!strcmp(nm, "Wind"), "the drone sound's second name is Wind (%s)", nm);
         en_param_text(P_DRSOUND, 2, nm);
         CHECK(!strcmp(nm, "Birds"), "the drone sound's third name is Birds (%s)", nm);
         en_play(1);
@@ -674,8 +674,8 @@ int main(void)
         en_set(P_DRTEXT, 65);
         run(0.2f);
         peak = 0.0f;
-        hf_trees = hf_run(3.0f);
-        CHECK(hf_trees > hf_bed * 2.0f, "the trees texture adds high-frequency energy (%f > %f)", (double)hf_trees,
+        hf_wind = hf_run(3.0f);
+        CHECK(hf_wind > hf_bed * 2.0f, "the wind texture adds high-frequency energy (%f > %f)", (double)hf_wind,
               (double)(hf_bed * 2.0f));
         en_set(P_DRSOUND, 0);
         run(0.2f);

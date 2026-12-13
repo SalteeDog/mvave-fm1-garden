@@ -134,7 +134,7 @@ Release 1 and release 2 of the controls/routing/clock plan are implemented on `g
   original sine voice. A dedicated Event Tones page edits it.
 - **Bells and drone**: the bells have five saved instruments (Bell, Glass, Wood, Pluck, Vibes) and a
   SEL second bank for Strike, Air and Body; a piece-level Drone page adds an optional evolving low bed
-  that follows the chord, feeds the echo and reverb, and has a SEL second bank with a Surf/Trees/Birds noise
+  that follows the chord, feeds the echo and reverb, and has a SEL second bank with a Surf/Wind/Birds noise
   texture, saved as `P_DRSOUND`.
 - **Seeds**: a per-organism seed is saved with the piece; changing it resets that organism's RNG, note
   memory and tendency. Zero means the shared stream.

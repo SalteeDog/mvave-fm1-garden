@@ -98,7 +98,7 @@ void en_param_text(int i, int v, char *b)
     else if (i == P_PADTONE)
         s = v ? "Voices" : "Rhodes";
     else if (i == P_DRSOUND) {
-        static const char *const n[3] = {"Surf", "Trees", "Birds"};
+        static const char *const n[3] = {"Surf", "Wind", "Birds"};
         s = n[(unsigned)v < 3u ? (unsigned)v : 0u];
     }
     else if (i == P_MODE)
