@@ -16,7 +16,7 @@ typedef struct gen_env {
     uint8_t frozen;        /* the chord holds; reverb rings on */
     int8_t energy;         /* -100 sparse .. +100 full (the arc * Motion) */
     uint8_t chord_root;    /* the chord's root, MIDI pitch class */
-    uint8_t chord[4];      /* the chord's notes (pad voices' targets), MIDI */
+    uint8_t chord[4];      /* the chord's pitch classes (0..11), not MIDI notes */
 } gen_env_t;
 
 extern gen_env_t gen_env;   /* defined by the engine (dsp/amb.c) */

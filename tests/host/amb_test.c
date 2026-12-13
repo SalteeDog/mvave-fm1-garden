@@ -609,6 +609,8 @@ int main(void)
         run(15.0f);
         CHECK(!bad, "NaN from the drone");
         CHECK(peak > 0.003f && peak < 0.99f, "the drone sounds (peak %f)", (double)peak);
+        for (i = 0; i < 4; i++)
+            CHECK(en_drone_note(i) >= 30.0f, "drone voice %d is in a real register (%.1f)", i, (double)en_drone_note(i));
         en_play(0);
         run(2.0f);
         peak = 0.0f;

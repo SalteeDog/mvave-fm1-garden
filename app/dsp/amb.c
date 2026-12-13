@@ -1929,7 +1929,7 @@ static void drone_control(uint32_t n)
     drone_alpha = 1.0f - fm_expf(-FM_TWO_PI * (300.0f * fm_exp2f(4.5f * drone_tone)) * (1.0f / EN_SR));
     for (i = 0; i < N_DRONE; i++) {
         int ci = i % gen_env.chord_n;
-        int target = gen_env.chord[ci] - 12 + (i >= gen_env.chord_n ? 12 : 0);
+        int target = 36 + gen_env.chord[ci] + (i >= gen_env.chord_n ? 12 : 0);   /* chord[] is pitch classes */
         float lfo = sine(drone_lfo_ph + 0.25f * (float)i);
         float det, pn, a1 = 0.15f + 0.40f * drone_tex;
         drone[i].target = (float)target;
@@ -2323,6 +2323,7 @@ float en_infl(org_id_t og) { return (og < N_ORG) ? infl_in[og] : 0.0f; }
 float en_infl_sig(org_id_t og) { return (og < N_ORG) ? infl_sig[og] : 0.0f; }
 float en_pan(org_id_t og) { return (og < N_ORG) ? pans[og].v : 0.0f; }
 float en_drone_level(void) { return drone_vol * drone_gate; }
+float en_drone_note(int i) { return (i >= 0 && i < N_DRONE) ? drone[i].note : 0.0f; }
 int en_ev_voices(void)
 {
     int i, n = 0;
