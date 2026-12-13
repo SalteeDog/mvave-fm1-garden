@@ -77,7 +77,7 @@ Aspen Breeze starts playing as soon as you switch it on. Try this:
    setup. Turn KNOB 1–4 to set the four values at the bottom of the screen. KNOB 1 is the
    layer's level (the Drone's Sound bank selects its texture on KNOB 1). The garden's four
    organisms have their own pages after Setup: press SEL from a sound page other than Drone
-   to jump to Layer Generator Settings, or keep turning SELECT.
+   to jump to Layer Engine, or keep turning SELECT.
 7. **Rest.** Press PLAY, and the garden stops growing while its sounds slowly fade out. Press PLAY
    again and it grows back.
 
@@ -100,10 +100,10 @@ The drawing at the top shows every control. Here they are in more detail.
 | HOME | Opens the Garden page, for the whole garden. |
 | ENV · ARP · LFO · SEQ | Open the layers' pages: Pad, Bells, Bass and Pulse. |
 | FX · GLO | Open the Space and Setup pages. The lit button shows which page you're on. |
-| SELECT | Turns to the previous or next page; the ends wrap. Hold HOME and turn SELECT for the tempo, or on Layer Generator Settings, Layer Generator Settings 2 and Matrix for the selected organism. With SEL held, SELECT is a page menu: turn to any page and let go. |
-| ALGORITHM | Picks the mode: Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, or pentatonic major or minor. On Layer Generator Settings it cycles the selected organism's routing. |
-| PRESETS | Picks the piece (see [The pieces](#s6)); on Layer Generator Settings, Layer Generator Settings 2 and Matrix it picks the selected organism instead. |
-| SEL | On a sound page other than Drone, opens the Layer Generator Settings pages. On Layer Generator Settings 2, Drone and Bells it switches the knob bank; on Matrix and Clock it changes the page's field. |
+| SELECT | Turns to the previous or next page; the ends wrap. Hold HOME and turn SELECT for the tempo, or on Layer Engine, Layer Engine 2 and Matrix for the selected organism. With SEL held, SELECT is a page menu: turn to any page and let go. |
+| ALGORITHM | Picks the mode: Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, or pentatonic major or minor. On Layer Engine it cycles the selected organism's routing. |
+| PRESETS | Picks the piece (see [The pieces](#s6)); on Layer Engine, Layer Engine 2 and Matrix it picks the selected organism instead. |
+| SEL | On a sound page other than Drone, opens the Layer Engine pages. On Layer Engine 2, Drone and Bells it switches the knob bank; on Matrix and Clock it changes the page's field. |
 | KNOB 1–4 | Set the four values on the screen. A few clicks always move one step at a time, and a quick turn speeds up, so half a turn sweeps the whole range. |
 | OCT− / OCT+ | Move the bells down or up an octave, up to two either way, from any page. |
 | MASTER | Sets the volume. |
@@ -205,9 +205,9 @@ Tune, MIDI out and Lights are shared by all the pieces.
 Each layer has its own page and its own button, with four values on KNOB 1–4. On these seven sound
 pages KNOB 1 is the layer's level (the Drone's Sound bank puts its Sound selector there). Turn SELECT
 to step through the pages in this order: Garden, Drone, Pad, Bells,
-Bass, Pulse, Space, Setup, then the garden's Layer Generator Settings, Layer Generator Settings 2, Matrix, Clock and Event Tones pages. Drone,
+Bass, Pulse, Space, Setup, then the garden's Layer Engine, Layer Engine 2, Matrix, Clock and Event Tones pages. Drone,
 Event Tones and the last four have no button of their own: press SEL from a sound page other than Drone
-to jump to Layer Generator Settings, or keep turning SELECT.
+to jump to Layer Engine, or keep turning SELECT.
 SEL + SELECT opens a page menu for any page if you'd rather jump than step.
 
 ### HOME: Garden
@@ -307,12 +307,12 @@ Vibes; **Strike** goes from a hard strike to a soft one; **Air** adds a short no
 
 The top right of this page shows how much of the FM-1's time the sound takes (CPU).
 
-### Layer Generator Settings: the organisms
+### Layer Engine: the organisms
 
-![The Layer Generator Settings page: Pad active and routed to the legacy layer, the event engine and USB; ACTIVITY 100, PROBABILITY 100, DENSITY 100, MOTION 100](img/screen-live.png "Layer Generator Settings: the organisms")
+![The Layer Engine page: Pad active and routed to the legacy layer, the event engine and USB; ACTIVITY 100, PROBABILITY 100, DENSITY 100, MOTION 100](img/screen-live.png "Layer Engine: the organisms")
 
 Press SEL from a sound page other than Drone, or turn SELECT past Setup. The header shows the selected
-organism, whether it is active, and its routing. PRESETS picks the organism (on this page and Layer Generator Settings 2 and
+organism, whether it is active, and its routing. PRESETS picks the organism (on this page and Layer Engine 2 and
 Matrix); holding HOME and turning SELECT does the same.
 
 - **Activity** rests the organism at 0 and wakes it at 100. A resting organism still hears the
@@ -321,11 +321,11 @@ Matrix); holding HOME and turning SELECT does the same.
 - **Density** sets how busy or sparse it is.
 - **Motion** sets how far its pitch and time wander, and how much the pad's vowel and pan move.
 
-### Layer Generator Settings 2: the organism and its space
+### Layer Engine 2: the organism and its space
 
-Layer Generator Settings 2 has two banks; SEL switches them. The header still shows the selected organism.
+Layer Engine 2 has two banks; SEL switches them. The header still shows the selected organism.
 
-![Layer Generator Settings 2's Organism bank: EV SEND 100, EVOLUTION 100, ROUTE L+E+U C1, SEED off](img/screen-live2.png "Layer Generator Settings 2: the Organism bank")
+![Layer Engine 2's Organism bank: EV SEND 100, EVOLUTION 100, ROUTE L+E+U C1, SEED off](img/screen-live2.png "Layer Engine 2: the Organism bank")
 
 **Organism** (the first bank):
 
@@ -338,7 +338,7 @@ Layer Generator Settings 2 has two banks; SEL switches them. The header still sh
 - **Seed** makes the organism reproducible. Turn it to browse deterministic variations (0 clears);
   the header shows the seed's last four hex digits (`S-` means the shared stream).
 
-![Layer Generator Settings 2's Space bank: SPREAD 100, WANDER 40, USB CH 1, DIVISION 1x](img/screen-live2-space.png "Layer Generator Settings 2: the Space bank")
+![Layer Engine 2's Space bank: SPREAD 100, WANDER 40, USB CH 1, DIVISION 1x](img/screen-live2-space.png "Layer Engine 2: the Space bank")
 
 **Space** (SEL again):
 
@@ -374,7 +374,7 @@ layers keep the global transport.
 The event engine is a shared layer for notes routed to it from any organism. **Level** is its output;
 **Timbre** moves the pure sine toward hollow and glassy harmonics; **Shape** goes from a quick strike to
 a slow swell and longer decay; **Tone** is a low-pass from dark to open. At the defaults — Timbre 0,
-Shape 0, Tone 100 — it is the original sine sound. Event Level is also the first knob on Layer Generator Settings 2.
+Shape 0, Tone 100 — it is the original sine sound. Event Level is also the first knob on Layer Engine 2.
 
 Matrix replies are also sent to USB on the **listening** Organism’s channel when its Route includes `U`; they follow with a short note-off.
 
@@ -386,7 +386,7 @@ MIDI comes in over USB and the TRS jack, and goes out over USB.
 - When MIDI clock comes in, Aspen Breeze follows its beat, and start and stop start and stop the garden.
   The screen shows EXT for the tempo.
 - MIDI out is on by default. The pad plays on channel 1, the bells on 2, the bass on 3 and the
-  pulse on 10, and each organism's channel can be changed on Layer Generator Settings 2's Space bank. When Aspen Breeze runs on its own
+  pulse on 10, and each organism's channel can be changed on Layer Engine 2's Space bank. When Aspen Breeze runs on its own
   tempo, it also sends clock, start and stop. Turning MIDI out off sends all notes off.
 - Each organism's Route decides whether its events go to the legacy layer, the additive event
   engine, USB, or a combination. The Clock page's division and transport apply only to the event
@@ -508,18 +508,18 @@ The defaults are Garden's; each piece has its own.
 | Setup | Tune | −50 – +50 cents | 0 |
 | Setup | MIDI out | Off, On | On |
 | Setup | Lights | Off, On, Keys | On |
-| Layer Generator Settings | Activity | 0–100 | 100 |
-| Layer Generator Settings | Probability | 0–100 | 100 |
-| Layer Generator Settings | Density | 0–100 | 100 |
-| Layer Generator Settings | Motion | 0–100 | 100 |
-| Layer Generator Settings 2 | Ev Send | 0–100 | 100 |
-| Layer Generator Settings 2 | Evolution | 0–100 | 100 |
-| Layer Generator Settings 2 | Route | Legacy, event, USB, or any union | Pad/Bells: all; Bass/Pulse: legacy + USB |
-| Layer Generator Settings 2 | Seed | 0 clears; 1–100 variations | clear |
-| Layer Generator Settings 2 Space | Spread | 0–100 | Pad 100, Bells 85, Bass 30, Pulse 70 |
-| Layer Generator Settings 2 Space | Wander | 0–100 | Pad 40, Bells 60, Bass 25, Pulse 50 |
-| Layer Generator Settings 2 Space | USB ch | 1–16 | Pad 1, Bells 2, Bass 3, Pulse 10 |
-| Layer Generator Settings 2 Space | Division | 1x, 1/2, 1/4, 1/8 | 1x |
+| Layer Engine | Activity | 0–100 | 100 |
+| Layer Engine | Probability | 0–100 | 100 |
+| Layer Engine | Density | 0–100 | 100 |
+| Layer Engine | Motion | 0–100 | 100 |
+| Layer Engine 2 | Ev Send | 0–100 | 100 |
+| Layer Engine 2 | Evolution | 0–100 | 100 |
+| Layer Engine 2 | Route | Legacy, event, USB, or any union | Pad/Bells: all; Bass/Pulse: legacy + USB |
+| Layer Engine 2 | Seed | 0 clears; 1–100 variations | clear |
+| Layer Engine 2 Space | Spread | 0–100 | Pad 100, Bells 85, Bass 30, Pulse 70 |
+| Layer Engine 2 Space | Wander | 0–100 | Pad 40, Bells 60, Bass 25, Pulse 50 |
+| Layer Engine 2 Space | USB ch | 1–16 | Pad 1, Bells 2, Bass 3, Pulse 10 |
+| Layer Engine 2 Space | Division | 1x, 1/2, 1/4, 1/8 | 1x |
 | Matrix | Mode | None, Imitate, Complement, Avoid, Reinforce, Compete, Synchronize, Respond | as the old fixed relationships |
 | Matrix | Strength | 0–100 | 25, 20, 15, 20 on those pairs |
 | Matrix | Timing | 1x, 1/2, 1/4, 1/8 | 1x |

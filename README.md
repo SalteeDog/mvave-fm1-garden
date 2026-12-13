@@ -11,7 +11,7 @@ or wind with bird whistles that follow the chord.
 Aspen Breeze is the new name for **AMB-1**, the generative ambient instrument created by
 **Charles Vestal**. The repository and Pages URL still say `fm1-amb`.
 
-![Aspen Breeze's startup screen](docs/img/screen-splash.png) ![The garden](docs/img/screen-garden.png) ![Layer Generator Settings 2's Space bank](docs/img/screen-live2-space.png) ![The piece Voices](docs/img/screen-voices.png)
+![Aspen Breeze's startup screen](docs/img/screen-splash.png) ![The garden](docs/img/screen-garden.png) ![Layer Engine 2's Space bank](docs/img/screen-live2-space.png) ![The piece Voices](docs/img/screen-voices.png)
 
 - **Try it in your browser** (no FM-1 needed): <https://charlesvestal.github.io/fm1-amb/emu/>
 - **Install it** (Chrome or Edge, with the FM-1 plugged in): <https://charlesvestal.github.io/fm1-amb/install/>
@@ -29,9 +29,9 @@ installer can reach.
 | Keys | The scale: each key adds its note or takes it out |
 | PLAY · REC · EDIT | Grow / rest · freeze · the next chord |
 | HOME · ENV · ARP · LFO · SEQ · FX · GLO | The pages: Garden, Drone, Pad, Bells, Bass, Pulse, Space, Setup, Event Tones; KNOB 1–4 set their values (a layer's level on the seven sound pages) |
-| SELECT | The previous or next page (wraps); with HOME held, the tempo or the organism on Layer Generator Settings/Layer Generator Settings 2/Matrix; with SEL held, a page menu |
-| ALGORITHM · PRESETS | The mode (route on Layer Generator Settings) · the piece (or organism on Layer Generator Settings/Layer Generator Settings 2/Matrix) |
-| SEL | Opens the Layer Generator Settings pages from a sound page (except Drone); on Layer Generator Settings 2, Drone and Bells switches knob banks; on Matrix/Clock toggles the field |
+| SELECT | The previous or next page (wraps); with HOME held, the tempo or the organism on Layer Engine/Layer Engine 2/Matrix; with SEL held, a page menu |
+| ALGORITHM · PRESETS | The mode (route on Layer Engine) · the piece (or organism on Layer Engine/Layer Engine 2/Matrix) |
+| SEL | Opens the Layer Engine pages from a sound page (except Drone); on Layer Engine 2, Drone and Bells switches knob banks; on Matrix/Clock toggles the field |
 | OCT− / OCT+ | The bells' octave |
 | SAVE | Saves; held, puts the piece back to its recipe |
 

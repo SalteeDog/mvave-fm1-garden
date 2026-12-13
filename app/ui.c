@@ -24,7 +24,7 @@
  * (on Drone it switches the banks), and PRESETS or SELECT-held picks the organism Live, Live 2 and Matrix edit. */
 enum { V_GARDEN, V_DRONE, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_LIVE, V_LIVE2, V_MATRIX, V_CLOCK, V_EVTONE, NVIEWS };
 static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Drone", "Pad", "Bells", "Bass", "Pulse", "Space",
-                                               "Setup", "Layer Generator Settings", "Layer Generator Settings 2",
+                                               "Setup", "Layer Engine", "Layer Engine 2",
                                                "Matrix", "Clock", "Event Tones"};
 static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, 0xFF, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
