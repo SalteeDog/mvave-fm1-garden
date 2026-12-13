@@ -910,6 +910,10 @@ static drone_t drone[N_DRONE];
 static float drone_vol, drone_tex, drone_move, drone_tone, drone_gate;
 static float drone_lfo_ph, drone_lfo_inc, drone_alpha;
 static const float DRONE_PAN[N_DRONE] = {-0.5f, -0.15f, 0.15f, 0.5f};
+/* the surf: two decorrelated pink-noise streams under the bed, swelled slowly by Movement */
+static uint32_t surf_rng[2] = {0x1A2B3C4Du, 0x5E6F7A8Bu};
+static float surf_pink[2][3], surf_hp[2], surf_lp[2];
+static float surf_ph, surf_inc, surf_amp, surf_hp_a, surf_lp_a;
 
 /* ----------------------------------------------------------------- pulse --- */
 typedef struct {
@@ -1712,6 +1716,10 @@ void en_init(void)
     }
     drone_gate = 0.0f;
     drone_lfo_ph = 0.0f;
+    surf_ph = 0.0f;
+    surf_hp[0] = surf_hp[1] = surf_lp[0] = surf_lp[1] = 0.0f;
+    surf_pink[0][0] = surf_pink[0][1] = surf_pink[0][2] = 0.0f;
+    surf_pink[1][0] = surf_pink[1][1] = surf_pink[1][2] = 0.0f;
     for (i = 0; i < N_ORG; i++) {
         ev_div[i] = 0;
         legacy_gain[i] = 1.0f;
@@ -1927,6 +1935,10 @@ static void drone_control(uint32_t n)
     }
     drone_lfo_inc = (0.015f + 0.0025f * drone_move) * (1.0f / EN_SR);
     drone_alpha = 1.0f - fm_expf(-FM_TWO_PI * (300.0f * fm_exp2f(4.5f * drone_tone)) * (1.0f / EN_SR));
+    surf_inc = (0.025f + 0.008f * drone_move) * (1.0f / EN_SR);
+    surf_amp = 0.22f * drone_tex * drone_tex;
+    surf_hp_a = 1.0f - fm_expf(-FM_TWO_PI * 260.0f * (1.0f / EN_SR));
+    surf_lp_a = drone_alpha;
     for (i = 0; i < N_DRONE; i++) {
         int ci = i % gen_env.chord_n;
         int target = 36 + gen_env.chord[ci] + (i >= gen_env.chord_n ? 12 : 0);   /* chord[] is pitch classes */
@@ -1950,12 +1962,46 @@ static void drone_control(uint32_t n)
     drone_lfo_ph -= (float)(int)drone_lfo_ph;
 }
 
+static float surf_pink_at(int i)
+{
+    uint32_t r = (surf_rng[i] = surf_rng[i] * 1664525u + 1013904223u);
+    float w = (float)(int32_t)r * (1.0f / 2147483648.0f), *p = surf_pink[i];
+    p[0] = 0.99765f * p[0] + w * 0.0990460f;
+    p[1] = 0.96300f * p[1] + w * 0.2965164f;
+    p[2] = 0.57000f * p[2] + w * 1.0526913f;
+    return p[0] + p[1] + p[2] + w * 0.1848f;
+}
+
 static void render_drone(uint32_t n)
 {
     int i;
     const float g = drone_vol * drone_gate * 0.16f;
     if (g < 1e-6f)
         return;
+    if (surf_amp > 1e-6f) {
+        const float base = drone_vol * drone_gate;
+        uint32_t j;
+        for (j = 0; j < n; j++) {
+            float swell;
+            surf_ph += surf_inc;
+            if (surf_ph >= 1.0f)
+                surf_ph -= 1.0f;
+            swell = 0.5f + 0.5f * sine(surf_ph);
+            swell = 0.25f + 0.75f * swell * swell;      /* peaks: a wave breaking, then drawing back */
+            for (i = 0; i < 2; i++) {
+                float w = surf_pink_at(i);
+                surf_hp[i] += (w - surf_hp[i]) * surf_hp_a;
+                w -= surf_hp[i];                       /* take the rumble out of the surf */
+                surf_lp[i] += (w - surf_lp[i]) * surf_lp_a;
+                w = surf_lp[i] * swell * surf_amp * base;
+                if (i == 0)
+                    mixl[j] += w;
+                else
+                    mixr[j] += w;
+                rsend[j] += w * 0.35f;
+            }
+        }
+    }
     for (i = 0; i < N_DRONE; i++) {
         drone_t *v = &drone[i];
         float ph0 = v->ph[0], ph1 = v->ph[1], lp = v->lp;

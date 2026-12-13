@@ -225,9 +225,9 @@ SEL + SELECT opens a page menu for any page if you'd rather jump than step.
 ![The Drone page: DRONE 35, TEXTURE 45, MOVEMENT 40, TONE 50](img/screen-drone.png "The Drone page")
 
 The drone is a sustained chord layer that follows the pad. At **Drone 0** it is silent. Raise it to
-bring in a low bed; **Texture** detunes its second partial and thickens it, **Movement** sets how
-slowly it drifts, and **Tone** darkens or brightens its low-pass. It is internal only and feeds the
-same echo and reverb as the rest.
+bring in a low bed; **Texture** detunes its second partial, thickens it and adds a pink-noise surf,
+**Movement** sets how slowly it drifts and how quickly the surf rises and falls, and **Tone** darkens
+or brightens its low-pass. It is internal only and feeds the same echo and reverb as the rest.
 
 ---
 
@@ -516,6 +516,8 @@ The defaults are Garden's; each piece has its own.
 | Drone | Movement | 0–100 | 40 |
 | Drone | Tone | 0–100 | 50 |
 | ALGORITHM | Mode | 8 modes, or Custom | Dorian |
+
+Drone Texture: 0 is a clean bed; 100 is strong detune plus pink-noise surf.
 
 ---
 
