@@ -125,7 +125,7 @@ Release 1 and release 2 of the controls/routing/clock plan are implemented on `g
 - **Event engine**: a 12-voice additive sine bank fed by the routed events, with its own level
   (`P_EVENT`, default 50). The legacy pad/bells/bass/pulse render paths are unchanged and fade out when
   their `DEST_LEGACY` bit is cleared; generation continues so the event engine and USB still receive.
-- **UI**: Live A keeps Activity/Probability/Density/Motion; Live B adds Evolution, Event level, Route and
+- **UI**: Layer Generator Settings keeps Activity/Probability/Density/Motion; Layer Generator Settings 2 adds Evolution, Event level, Route and
   Seed; the Matrix page edits the selected listener's four source relationships (mode/strength/timing);
   the Clock page sets each organism's event-engine division and transport.
 - **Interactions**: all seven modes are present. Imitate/complement/avoid/reinforce/compete act at control
@@ -142,12 +142,12 @@ Release 1 and release 2 of the controls/routing/clock plan are implemented on `g
 - **Stereo space**: every organism has a saved Spread and Wander. Spread sets how wide its base place is;
   Wander sets how far its own seeded, slow walk crosses the field, and Evolution sets how quickly the
   destination changes. The walk uses a separate RNG, so panning never changes a piece's notes. Pads, bells,
-  bass, pulse and the event-engine voices all move; Live 2's Space bank edits the selected organism's
+  bass, pulse and the event-engine voices all move; Layer Generator Settings 2's Space bank edits the selected organism's
   Spread, Wander, USB channel and event-clock division.
 - **Pieces**: eight factory recipes are saved in the project. Additional user-defined pieces are
   deferred to Phase 4; the flash store has room for roughly 40 format-10 slots.
-- **Controls pass**: SELECT wraps at both ends, so every page is one turn away; SEL jumps to Live from the
-  sound pages other than Drone; SEL + SELECT opens a page menu for any page; SEL switches Live 2's
+- **Controls pass**: SELECT wraps at both ends, so every page is one turn away; SEL jumps to Layer Generator Settings from the
+  sound pages other than Drone; SEL + SELECT opens a page menu for any page; SEL switches Layer Generator Settings 2's
   Organism/Space banks (Space carries Spread, Wander, USB channel and event-clock division) and the
   Drone's two banks; the Matrix grid shows the field
   being edited; the Route knob steps a musical order so a turn away from "everything" never lands on

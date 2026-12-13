@@ -24,7 +24,8 @@
  * (on Drone it switches the banks), and PRESETS or SELECT-held picks the organism Live, Live 2 and Matrix edit. */
 enum { V_GARDEN, V_DRONE, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_LIVE, V_LIVE2, V_MATRIX, V_CLOCK, V_EVTONE, NVIEWS };
 static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Drone", "Pad", "Bells", "Bass", "Pulse", "Space",
-                                               "Setup", "Live", "Live 2", "Matrix", "Clock", "Event Tones"};
+                                               "Setup", "Layer Generator Settings", "Layer Generator Settings 2",
+                                               "Matrix", "Clock", "Event Tones"};
 static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, 0xFF, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
 enum { K_LEDS = 100, K_CPU, K_NONE, K_ORGACT, K_ORGPROB, K_ORGDENS, K_ORGMOT,
@@ -1408,8 +1409,9 @@ static void draw_matrix(void)
     char t[12];
     bg_begin(MAIN_Y, MAIN_H);
     caps(t, gen_org_name((org_id_t)sel), sizeof t);
-    cv_text(10, 6, &FONT_XS, "PAIR", K_DIM);
-    cv_text(44, 6, &FONT_XS, t, K_ACC);
+    cv_text(10, 6, &FONT_XS, "LISTENER", K_DIM);
+    cv_text(62, 6, &FONT_XS, t, K_ACC);
+    cv_text(160, 6, &FONT_XS, "EMITTERS", K_LINE);
     cv_text(10, 20, &FONT_XS, "FIELD", K_DIM);
     cv_text(50, 20, &FONT_XS, ix_field_name(), K_TEXT);
     for (r = 0; r < N_ORG; r++) {
@@ -1583,13 +1585,15 @@ static void draw_knobs(void)
     ui.sig[2] = h;
     bg_begin(KNB_Y, KNB_H);
     {   /* the rule; at its right end, where you are: the page, then the dots */
-        char t[12];
-        int k;
+        char t[40];
+        int k, small;
         int32_t xd = 237 - NVIEWS * 6, xt;
         caps(t, VIEW_NAME[ui.view], sizeof t);
-        xt = xd - 5 - text_w(&FONT_XS, t);
-        cv_rect(4, 5, xt - 9, 1, K_LINE);
-        cv_text(xt, -1, &FONT_XS, t, K_ACC);
+        small = text_w(&FONT_XS, t) > xd - 15;
+        xt = xd - 5 - text_w(small ? &FONT_T : &FONT_XS, t);
+        if (xt > 20)
+            cv_rect(4, 5, xt - 9, 1, K_LINE);
+        cv_text(xt, small ? 0 : -1, small ? &FONT_T : &FONT_XS, t, K_ACC);
         for (k = 0; k < NVIEWS; k++)
             cv_round(xd + k * 6, 3, 4, 4, 2, k == ui.view ? K_ACC : K_LINE);
     }
@@ -1777,9 +1781,9 @@ static void sp_page(int all)
             sp_int((uint32_t)gen_usb_channel[org_sel()] + 1u);
         }
     } else if (ui.view == V_MATRIX) {
-        sp_cat(". Pair ");
+        sp_cat(". Listener ");
         sp_cat(gen_org_name((org_id_t)org_sel()));
-        sp_cat(" as listener, field ");
+        sp_cat(", emitters, field ");
         sp_cat(ix_field_name());
     } else if (ui.view == V_DRONE) {
         sp_cat(ui.drone_bank ? ". Sound bank" : ". Drone bank");

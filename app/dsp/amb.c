@@ -487,7 +487,9 @@ static void gen_usb_deliver_hook(uint8_t org, uint8_t ch, uint8_t pitch, uint8_t
  * directly (bells, drums) by the generators themselves; the event engine is the additive destination, a
  * small polyphonic voice bank fed by the same routed events. DEST_EVENT is the event engine; DEST_LEGACY is
  * the layer's own sound, gated in the renders below. */
-static void ev_note(uint8_t org, uint8_t pitch, uint8_t vel);
+static int ev_note(uint8_t org, uint8_t pitch, uint8_t vel);
+static void reply_midi_all_off(uint8_t org);
+static void reply_midi_reset(void);
 static void ev_all_off(uint8_t org);
 
 static void gen_internal_note_hook(uint8_t org, uint8_t pitch, uint8_t vel)
@@ -565,29 +567,29 @@ static void ev_off(uint8_t org, uint8_t pitch)
             evv[i].on = 0;             /* a delayed off: let a struck drum's immediate off through */
 }
 
-static void ev_note(uint8_t org, uint8_t pitch, uint8_t vel)
+static int ev_note(uint8_t org, uint8_t pitch, uint8_t vel)
 {
     org_param_t *p;
     ev_voice_t *v = 0;
     int i, best = 0;
     float lo = 2.0f;
     if (org >= N_ORG)
-        return;
+        return 0;
     p = gen_org_param((org_id_t)org);
     if (!p)
-        return;
+        return 0;
     if (!vel) {
         ev_off(org, pitch);            /* an off closes a voice even as the routing changes */
-        return;
+        return 0;
     }
     if (!(p->dest & DEST_EVENT) || !p->activity || !p->event_send)
-        return;                        /* Event Send: this organism's event-layer output only */
+        return 0;                      /* Event Send: this organism's event-layer output only */
     if (!en_playing && p->transport != TR_ALWAYS)
-        return;                        /* follow the global transport, or always run */
+        return 0;                      /* follow the global transport, or always run */
     if (p->clock_div) {                /* the per-organism clock division: 1/2, 1/4, 1/8 */
         uint8_t d = (uint8_t)(1u << p->clock_div);
         if (ev_div[org]++ % d)
-            return;
+            return 0;
     }
     for (i = 0; i < EV_NVOICE; i++) {  /* a free voice, or the quietest */
         if (!evv[i].on) {
@@ -613,6 +615,7 @@ static void ev_note(uint8_t org, uint8_t pitch, uint8_t vel)
     v->lp = 0.0f;
     v->att_rate = 0.0025f * (1.0f - 0.9f * event_shape);
     v->dec = fm_expf(-6.9f / (ev_t60(org) * (1.0f + 2.0f * event_shape) * EN_SR));
+    return 1;
 }
 
 static void ev_all_off(uint8_t org)
@@ -621,6 +624,7 @@ static void ev_all_off(uint8_t org)
     for (i = 0; i < EV_NVOICE; i++)
         if (evv[i].on && (org == 0xffu || evv[i].org == org))
             evv[i].on = 0;
+    reply_midi_all_off(org);
 }
 
 
@@ -1740,6 +1744,7 @@ void en_init(void)
     gen_usb_channels_load();
     for (i = 0; i < EV_NVOICE; i++)
         evv[i].on = 0;
+    reply_midi_reset();
     for (i = 0; i < N_DRONE; i++) {
         drone[i].ph[0] = drone[i].ph[1] = 0.0f;
         drone[i].inc[0] = drone[i].inc[1] = 0.0f;
@@ -2700,6 +2705,30 @@ typedef struct {
     uint8_t on, org, pitch, vel;
 } ev_reply_t;
 static ev_reply_t reply[EV_REPLY_N];
+/* replies sent to USB: their note-offs are timed separately from the internal decay */
+#define EV_MIDI_OFF 8
+typedef struct {
+    uint32_t left;
+    uint8_t on, org, ch, pitch;
+} ev_midi_off_t;
+static ev_midi_off_t midi_off[EV_MIDI_OFF];
+
+static void reply_midi_reset(void)
+{
+    int i;
+    for (i = 0; i < EV_MIDI_OFF; i++)
+        midi_off[i].on = 0;
+}
+
+static void reply_midi_all_off(uint8_t org)
+{
+    int i;
+    for (i = 0; i < EV_MIDI_OFF; i++)
+        if (midi_off[i].on && (org == 0xffu || midi_off[i].org == org)) {
+            midi(0x80u | midi_off[i].ch, midi_off[i].pitch, 0);
+            midi_off[i].on = 0;
+        }
+}
 
 static uint32_t ev_delay(int timing)
 {
@@ -2768,14 +2797,45 @@ static void event_bus(void)
         ix_on_event(&e);
 }
 
+static void reply_midi_off_step(uint32_t n)
+{
+    int i;
+    for (i = 0; i < EV_MIDI_OFF; i++)
+        if (midi_off[i].on && (midi_off[i].left <= n || (midi_off[i].left -= n) == 0)) {
+            midi(0x80u | midi_off[i].ch, midi_off[i].pitch, 0);
+            midi_off[i].on = 0;
+        }
+}
+
+static void reply_midi_on(uint8_t org, uint8_t pitch, uint8_t vel)
+{
+    org_param_t *p = gen_org_param((org_id_t)org);
+    int i, best = 0;
+    if (!p || !(p->dest & DEST_EVENT) || !(p->dest & DEST_USB) || !p->event_send)
+        return;
+    midi(0x90u | gen_usb_channel[org], pitch, vel);
+    for (i = 0; i < EV_MIDI_OFF; i++)
+        if (!midi_off[i].on) {
+            best = i;
+            break;
+        }
+    midi_off[best].on = 1;
+    midi_off[best].org = org;
+    midi_off[best].ch = gen_usb_channel[org];
+    midi_off[best].pitch = pitch;
+    midi_off[best].left = (uint32_t)(0.45f * EN_SR);
+}
+
 static void reply_step(uint32_t n)
 {
+    reply_midi_off_step(n);
     int i;
     for (i = 0; i < EV_REPLY_N; i++)
         if (reply[i].on && (reply[i].left <= n || (reply[i].left -= n) == 0)) {
             uint8_t org = reply[i].org;
             reply[i].on = 0;
-            ev_note(org, reply[i].pitch, reply[i].vel);
+            if (ev_note(org, reply[i].pitch, reply[i].vel))
+                reply_midi_on(org, reply[i].pitch, reply[i].vel);
             gen_event_post(GEN_EV_REPLY, org, reply[i].pitch, reply[i].vel, 0, DEST_EVENT);
         }
 }

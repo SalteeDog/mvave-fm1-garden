@@ -19,12 +19,14 @@ static int fails;
         }                                                                                                          \
     } while (0)
 
-static uint32_t midi_count;
+static uint32_t midi_count, midi_on, midi_off;
 void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
 {
-    (void)st;
     (void)d1;
-    (void)d2;
+    if ((st & 0xF0u) == 0x90u && d2)
+        midi_on++;
+    else if ((st & 0xF0u) == 0x80u)
+        midi_off++;
     midi_count++;
 }
 
@@ -532,7 +534,7 @@ int main(void)
         p = *gen_org_param(ORG_PAD);
         p.transport = TR_ALWAYS;
         gen_org_set(ORG_PAD, &p);
-        gen_set_dest(ORG_PAD, DEST_EVENT);
+        gen_set_dest(ORG_PAD, DEST_EVENT | DEST_USB);
         p = *gen_org_param(ORG_BELLS);
         p.transport = TR_ALWAYS;
         gen_org_set(ORG_BELLS, &p);
@@ -542,11 +544,13 @@ int main(void)
         ix->strength = 100;
         ix->timing = CLK_1X;
         gen_org_seed_set(ORG_PAD, 0x12345678u);   /* a fixed roll: a reply is certain at strength 100 */
+        midi_on = midi_off = 0;
         gen_route_note(ORG_BELLS, 72, 100);
         run(0.02f);
         before = en_ev_voices();
         run(1.0f);                                /* past the reply's one-sixteenth delay */
         CHECK(before >= 1 && en_ev_voices() > before, "respond scheduled a reply (%d -> %d)", before, en_ev_voices());
+        CHECK(midi_on > 0 && midi_off > 0, "reply MIDI out sends on/off (%u/%u)", midi_on, midi_off);
         en_init();
         en_play(1);
     }
