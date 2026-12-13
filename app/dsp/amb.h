@@ -61,6 +61,7 @@ enum {
     P_EVENT,                                          /* the additive event engine's level (GARDEN) */
     P_DRONE, P_DRTEXT, P_DRMOVE, P_DRTONE,            /* the evolving drone layer: level, texture, movement, tone */
     P_DRSOUND,                                        /* the drone's noise texture: surf or trees */
+    P_EVTTIM, P_EVTSHP, P_EVTTONE,                    /* the event layer: timbre, shape, tone */
     P_NPARAMS
 };
 typedef struct {

@@ -482,6 +482,13 @@ int main(void)
         run(20.0f);
         CHECK(!bad, "NaN from the event engine");
         CHECK(peak > 0.005f && peak < 0.99f, "the event engine sounds alone (peak %f)", (double)peak);
+        en_set(P_EVTTIM, 100);
+        en_set(P_EVTSHP, 60);
+        en_set(P_EVTTONE, 45);
+        gen_route_note(ORG_PAD, 67, 100);
+        peak = 0.0f;
+        run(5.0f);
+        CHECK(!bad && peak > 0.003f && peak < 0.99f, "event Timbre/Shape/Tone sounds (peak %f)", (double)peak);
         gen_set_dest(ORG_PAD, 0);
         gen_set_dest(ORG_BELLS, 0);
         run(1.0f);

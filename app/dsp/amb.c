@@ -32,7 +32,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Bass oct", -1, 1, 0},   {"Glide", 0, 100, 20},    {"Fifth", 0, 100, 35},
     {"Swing", 0, 100, 0},     {"Hats", 0, 100, 50},     {"Event", 0, 100, 50},
     {"Drone", 0, 100, 0},     {"Texture", 0, 100, 45},  {"Movement", 0, 100, 40}, {"Tone", 0, 100, 50},
-    {"Sound", 0, 2, 0},
+    {"Sound", 0, 2, 0},      {"Timbre", 0, 100, 0},     {"Shape", 0, 100, 0},     {"ETone", 0, 100, 100},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -44,14 +44,14 @@ static const struct {
     const char *name;
     int8_t v[P_NPARAMS];
 } PIECES[EN_NPIECES] = {
-    {"Garden",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 50, 50, 0, 45, 40, 50, 0}},
-    {"Departures",   {35, 75, 0, 0, 35, 30, 40, 0, 30, 3, 70, 85, 20, 55, 5, 40, 0, 1, 60, 1, 0, -1, 0, 0, 30, 25, 0, 40, 50, 0, 45, 40, 50, 0}},
-    {"Voices",       {85, 0, 25, 0, 30, 30, 50, 0, 20, 5, 80, 90, 67, 70, 30, 55, 0, 1, 56, 5, 5, 0, 1, -1, 45, 30, 0, 40, 50, 0, 45, 40, 50, 0}},
-    {"Afternoon",    {50, 65, 35, 25, 55, 45, 20, 30, 50, 2, 60, 75, 60, 50, 60, 55, 0, 1, 84, 7, 3, 0, 0, 0, 15, 40, 15, 65, 50, 0, 45, 40, 50, 0}},
-    {"Night Bus",    {45, 55, 55, 60, 45, 50, 15, 55, 55, 1, 55, 70, 35, 40, 75, 70, 0, 1, 96, 9, 5, 0, 0, 0, 10, 45, 30, 70, 50, 0, 45, 40, 50, 0}},
-    {"Shoreline",    {40, 60, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 0, 0, 40, 20, 0, 30, 50, 0, 45, 40, 50, 0}},
-    {"Glass",        {35, 80, 30, 20, 60, 55, 25, 25, 45, 2, 65, 80, 55, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 1, 10, 30, 10, 85, 50, 0, 45, 40, 50, 0}},
-    {"Drone",        {45, 30, 30, 0, 40, 55, 25, 0, 55, 4, 85, 90, 35, 70, 40, 60, 0, 1, 80, 4, 7, -1, 1, -1, 45, 20, 0, 50, 50, 60, 60, 55, 45, 0}},
+    {"Garden",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 50, 50, 0, 45, 40, 50, 0, 0, 0, 100}},
+    {"Departures",   {35, 75, 0, 0, 35, 30, 40, 0, 30, 3, 70, 85, 20, 55, 5, 40, 0, 1, 60, 1, 0, -1, 0, 0, 30, 25, 0, 40, 50, 0, 45, 40, 50, 0, 0, 0, 100}},
+    {"Voices",       {85, 0, 25, 0, 30, 30, 50, 0, 20, 5, 80, 90, 67, 70, 30, 55, 0, 1, 56, 5, 5, 0, 1, -1, 45, 30, 0, 40, 50, 0, 45, 40, 50, 0, 0, 0, 100}},
+    {"Afternoon",    {50, 65, 35, 25, 55, 45, 20, 30, 50, 2, 60, 75, 60, 50, 60, 55, 0, 1, 84, 7, 3, 0, 0, 0, 15, 40, 15, 65, 50, 0, 45, 40, 50, 0, 0, 0, 100}},
+    {"Night Bus",    {45, 55, 55, 60, 45, 50, 15, 55, 55, 1, 55, 70, 35, 40, 75, 70, 0, 1, 96, 9, 5, 0, 0, 0, 10, 45, 30, 70, 50, 0, 45, 40, 50, 0, 0, 0, 100}},
+    {"Shoreline",    {40, 60, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 0, 0, 40, 20, 0, 30, 50, 0, 45, 40, 50, 0, 0, 0, 100}},
+    {"Glass",        {35, 80, 30, 20, 60, 55, 25, 25, 45, 2, 65, 80, 55, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 1, 10, 30, 10, 85, 50, 0, 45, 40, 50, 0, 0, 0, 100}},
+    {"Drone",        {45, 30, 30, 0, 40, 55, 25, 0, 55, 4, 85, 90, 35, 70, 40, 60, 0, 1, 80, 4, 7, -1, 1, -1, 45, 20, 0, 50, 50, 60, 60, 55, 45, 0, 0, 0, 100}},
 };
 
 const char *en_piece_name(int i) { return PIECES[(unsigned)i < EN_NPIECES ? i : 0].name; }
@@ -539,12 +539,12 @@ static inline float sine(float ph)              /* ph in turns, any value >= 0 *
  * still speaks; the others ring out on their envelopes. */
 #define EV_NVOICE 12
 typedef struct {
-    float ph, inc, amp, dec, att, pan;
+    float ph, inc, amp, dec, att, pan, lp, att_rate;
     uint32_t life;                    /* samples since it started */
     uint8_t on, org, note;
 } ev_voice_t;
 static ev_voice_t evv[EV_NVOICE];
-static float event_vol = 0.5f;
+static float event_vol = 0.5f, event_timbre, event_shape, event_tone = 1.0f, event_lp_a = 1.0f;
 static uint8_t ev_div[N_ORG];
 
 static float ev_t60(int org)
@@ -610,7 +610,9 @@ static void ev_note(uint8_t org, uint8_t pitch, uint8_t vel)
     v->amp = (float)vel * (1.0f / 127.0f) * 0.5f;
     v->att = 0.0f;
     v->life = 0;
-    v->dec = fm_expf(-6.9f / (ev_t60(org) * EN_SR));
+    v->lp = 0.0f;
+    v->att_rate = 0.0025f * (1.0f - 0.9f * event_shape);
+    v->dec = fm_expf(-6.9f / (ev_t60(org) * (1.0f + 2.0f * event_shape) * EN_SR));
 }
 
 static void ev_all_off(uint8_t org)
@@ -1618,6 +1620,13 @@ static void apply(int p, int v)
     case P_PADTONE: pad_handoff(); break;        /* the voices cross over as they did for a new key */
     case P_MOTION: motion = (float)v * 0.01f; break;
     case P_EVENT: event_vol = (float)v * 0.008f; break;
+    case P_EVTTIM: event_timbre = (float)v * 0.01f; break;
+    case P_EVTSHP: event_shape = (float)v * 0.01f; break;
+    case P_EVTTONE:
+        event_tone = (float)v * 0.01f;
+        event_lp_a = event_tone >= 0.99f ? 1.0f :
+                     1.0f - fm_expf(-FM_TWO_PI * (300.0f * fm_exp2f(4.5f * event_tone)) * (1.0f / EN_SR));
+        break;
     case P_DRONE: drone_vol = (float)v * 0.01f; break;
     case P_DRTEXT: drone_tex = (float)v * 0.01f; break;
     case P_DRMOVE: drone_move = (float)v * 0.01f; break;
@@ -1942,12 +1951,20 @@ static void render_events(uint32_t n)
     for (i = 0; i < EV_NVOICE; i++) {
         ev_voice_t *v = &evv[i];
         uint32_t j;
-        float ph = v->ph, amp = v->amp, att = v->att, gl, gr;
+        float ph = v->ph, amp = v->amp, att = v->att, lp = v->lp, gl, gr;
         if (!v->on)
             continue;
         pan_gains(pan_base((org_id_t)v->org, v->pan) + pan_wander((org_id_t)v->org), &gl, &gr);
         for (j = 0; j < n; j++) {
-            float x = sine(ph) * amp * att * g;
+            float x;
+            float p2 = 0.35f * event_timbre, p3 = 0.20f * event_timbre * event_timbre;
+            float p4 = 0.10f * event_timbre * event_timbre, norm = 1.0f / (1.0f + p2 + p3 + p4);
+            x = (sine(ph) + p2 * sine(ph * 2.0f) + p3 * sine(ph * 3.0f) + p4 * sine(ph * 4.0f)) * norm *
+                amp * att * g;
+            if (event_tone < 0.99f) {
+                lp += (x - lp) * event_lp_a;
+                x = lp;
+            }
             mixl[j] += x * gl;
             mixr[j] += x * gr;
             rsend[j] += x * 0.45f;
@@ -1956,11 +1973,12 @@ static void render_events(uint32_t n)
             if (ph >= 1.0f)
                 ph -= 1.0f;
             amp *= v->dec;
-            att += (1.0f - att) * 0.0025f;      /* ~10 ms strike */
+            att += (1.0f - att) * v->att_rate;  /* Shape: ~10 ms strike to a slow swell */
         }
         v->ph = ph;
         v->amp = amp;
         v->att = att;
+        v->lp = lp;
         v->life += n;
         if (amp < 0.0005f)
             v->on = 0;

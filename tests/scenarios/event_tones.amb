@@ -1,0 +1,26 @@
+# Event Tones: the shared event layer's Level, Timbre, Shape and Tone
+wait 3300
+turn SELECT 12 100
+expect view 12
+expect par28 50
+expect par34 0
+expect par35 0
+expect par36 100
+turn K1 20 60
+expect par28 70
+turn K2 60 60
+expect par34 60
+turn K3 50 60
+expect par35 50
+turn K4 -40 60
+expect par36 60
+tap SAVE
+reboot
+wait 3300
+expect format 11
+expect view 0
+expect par28 70
+expect par34 60
+expect par35 50
+expect par36 60
+shot event_tones.png

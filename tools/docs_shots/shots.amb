@@ -51,6 +51,9 @@ shot screen-matrix.png
 turn SELECT 1
 wait 200
 shot screen-clock.png
+turn SELECT 1
+wait 200
+shot screen-event-tones.png
 # a piece with the sung pad, for the manual's Voices example
 turn SELECT 1
 wait 200

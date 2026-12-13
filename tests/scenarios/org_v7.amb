@@ -6,7 +6,7 @@ expect piece 2
 storev7 44
 reboot
 wait 3300
-expect format 10
+expect format 11
 expect piece 2
 expect par0 44
 expect org 0
@@ -18,7 +18,7 @@ expect ixstr2 25
 tap SAVE
 reboot
 wait 3300
-expect format 10
+expect format 11
 expect par0 44
 expect orgspan 100
 shot org_v7.png

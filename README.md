@@ -28,7 +28,7 @@ installer can reach.
 |---|---|
 | Keys | The scale: each key adds its note or takes it out |
 | PLAY · REC · EDIT | Grow / rest · freeze · the next chord |
-| HOME · ENV · ARP · LFO · SEQ · FX · GLO | The pages: Garden, Drone, Pad, Bells, Bass, Pulse, Space, Setup; KNOB 1–4 set their values (a layer's level on the seven sound pages) |
+| HOME · ENV · ARP · LFO · SEQ · FX · GLO | The pages: Garden, Drone, Pad, Bells, Bass, Pulse, Space, Setup, Event Tones; KNOB 1–4 set their values (a layer's level on the seven sound pages) |
 | SELECT | The previous or next page (wraps); with HOME held, the tempo or the organism on Live/Live 2/Matrix; with SEL held, a page menu |
 | ALGORITHM · PRESETS | The mode (route on Live) · the piece (or organism on Live/Live 2/Matrix) |
 | SEL | Opens the Live pages from a sound page (except Drone); on Live 2, Drone and Bells switches knob banks; on Matrix/Clock toggles the field |

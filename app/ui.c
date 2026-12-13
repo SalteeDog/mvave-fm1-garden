@@ -22,10 +22,10 @@
 /* the pages, one a layer (a button each); SELECT steps through them in this order. The garden's Live,
  * Live 2, Matrix, Clock and Drone have no button: SEL opens Live from a sound page other than Drone
  * (on Drone it switches the banks), and PRESETS or SELECT-held picks the organism Live, Live 2 and Matrix edit. */
-enum { V_GARDEN, V_DRONE, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_LIVE, V_LIVE2, V_MATRIX, V_CLOCK, NVIEWS };
+enum { V_GARDEN, V_DRONE, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_LIVE, V_LIVE2, V_MATRIX, V_CLOCK, V_EVTONE, NVIEWS };
 static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Drone", "Pad", "Bells", "Bass", "Pulse", "Space",
-                                               "Setup", "Live", "Live 2", "Matrix", "Clock"};
-static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, 0xFF, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF, 0xFF, 0xFF, 0xFF};
+                                               "Setup", "Live", "Live 2", "Matrix", "Clock", "Event Tones"};
+static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, 0xFF, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
 enum { K_LEDS = 100, K_CPU, K_NONE, K_ORGACT, K_ORGPROB, K_ORGDENS, K_ORGMOT,
        K_IX0, K_CLK0 = K_IX0 + 4, K_L2_0 = K_CLK0 + 4, K_BELL0 = K_L2_0 + 4 };
@@ -42,6 +42,7 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {K_L2_0, K_L2_0 + 1, K_L2_0 + 2, K_L2_0 + 3},
     {K_IX0, K_IX0 + 1, K_IX0 + 2, K_IX0 + 3},
     {K_CLK0, K_CLK0 + 1, K_CLK0 + 2, K_CLK0 + 3},
+    {P_EVENT, P_EVTTIM, P_EVTSHP, P_EVTTONE},
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Evolve", "Motion", "Drift"},
@@ -56,6 +57,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Evolution", "Event", "Route", "Seed"},
     {"Pad", "Bells", "Bass", "Pulse"},
     {"Pad", "Bells", "Bass", "Pulse"},
+    {"Level", "Timbre", "Shape", "Tone"},
 };
 /* Live 2 has two banks: the organism's behaviour, and its place/channel/time */
 static const char *const L2_ORG[4] = {"Event", "Evolution", "Route", "Seed"};

@@ -135,7 +135,7 @@ A key, a knob or another button puts the card away, and letting go does nothing 
 - On the left are the five layers' levels as they sound: pad, bells, bass, pulse and drone.
 - On the right are the three pulse rings: the thump (16 steps), the closed hat (12) and the open
   hat (7). The hits fade while the pulse sits a few bars out.
-- At the bottom are the page's name and twelve dots, one for each page, then its four values, one
+- At the bottom are the page's name and thirteen dots, one for each page, then its four values, one
   for each knob. Each value has a dial (or, for a switch, its positions). The one you're turning
   lights up.
 
@@ -205,9 +205,9 @@ Tune, MIDI out and Lights are shared by all the pieces.
 Each layer has its own page and its own button, with four values on KNOB 1–4. On these seven sound
 pages KNOB 1 is the layer's level (the Drone's Sound bank puts its Sound selector there). Turn SELECT
 to step through the pages in this order: Garden, Drone, Pad, Bells,
-Bass, Pulse, Space, Setup, then the garden's Live, Live 2, Matrix and Clock pages. Drone and the last
-four have no button of their own: press SEL from a sound page other than Drone to jump to Live, or keep
-turning SELECT.
+Bass, Pulse, Space, Setup, then the garden's Live, Live 2, Matrix, Clock and Event Tones pages. Drone,
+Event Tones and the last four have no button of their own: press SEL from a sound page other than Drone
+to jump to Live, or keep turning SELECT.
 SEL + SELECT opens a page menu for any page if you'd rather jump than step.
 
 ### HOME: Garden
@@ -236,20 +236,6 @@ rise and fall; Tone darkens or brightens its low-pass. Surf is a pink-noise swel
 Birds is a band-passed wind with short, high whistles drawn from the chord. It is internal only and feeds the same echo and reverb as the rest.
 
 ---
-
-## 8. MIDI
-
-MIDI comes in over USB and the TRS jack, and goes out over USB.
-
-- A note on channel 1 adds its note to the scale or takes it out, like a key.
-- When MIDI clock comes in, Aspen Breeze follows its beat, and start and stop start and stop the garden.
-  The screen shows EXT for the tempo.
-- MIDI out is on by default. The pad plays on channel 1, the bells on 2, the bass on 3 and the
-  pulse on 10, and each organism's channel can be changed on Live 2's Space bank. When Aspen Breeze runs on its own
-  tempo, it also sends clock, start and stop. Turning MIDI out off sends all notes off.
-- Each organism's Route decides whether its events go to the legacy layer, the additive event
-  engine, USB, or a combination. The Clock page's division and transport apply only to the event
-  engine.
 
 ### ENV: Pad
 
@@ -379,6 +365,29 @@ Timing is the grid that Synchronize and Respond use.
 KNOB 1–4 are the four organisms. SEL toggles Division (1x, 1/2, 1/4, 1/8) and Transport (follow the
 global transport, always run, or only while playing). These apply to the event engine; the legacy
 layers keep the global transport.
+
+### Event Tones: the shared event layer
+
+![The Event Tones page: LEVEL 50, TIMBRE 0, SHAPE 0, TONE 100](img/screen-event-tones.png "Event Tones")
+
+The event engine is a shared layer for notes routed to it from any organism. **Level** is its output;
+**Timbre** moves the pure sine toward hollow and glassy harmonics; **Shape** goes from a quick strike to
+a slow swell and longer decay; **Tone** is a low-pass from dark to open. At the defaults — Timbre 0,
+Shape 0, Tone 100 — it is the original sine sound. Event Level is also the first knob on Live 2.
+
+## 8. MIDI
+
+MIDI comes in over USB and the TRS jack, and goes out over USB.
+
+- A note on channel 1 adds its note to the scale or takes it out, like a key.
+- When MIDI clock comes in, Aspen Breeze follows its beat, and start and stop start and stop the garden.
+  The screen shows EXT for the tempo.
+- MIDI out is on by default. The pad plays on channel 1, the bells on 2, the bass on 3 and the
+  pulse on 10, and each organism's channel can be changed on Live 2's Space bank. When Aspen Breeze runs on its own
+  tempo, it also sends clock, start and stop. Turning MIDI out off sends all notes off.
+- Each organism's Route decides whether its events go to the legacy layer, the additive event
+  engine, USB, or a combination. The Clock page's division and transport apply only to the event
+  engine.
 
 ### Screen reader
 
