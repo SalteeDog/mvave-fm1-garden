@@ -68,6 +68,8 @@ int app_expect(const char *what, int *got)
             g = -1;
     } else if (!strcmp(what, "orgroute"))        /* the selected organism's destinations (DEST_* bits) */
         g = (int)gen_dest_mask((org_id_t)ui.sel_org);
+    else if (!strcmp(what, "orgsend"))            /* its contribution to the event layer */
+        g = gen_org_param((org_id_t)ui.sel_org) ? gen_org_param((org_id_t)ui.sel_org)->event_send : -1;
     else if (!strcmp(what, "orgevo"))             /* the selected organism's Evolution */
         g = gen_org_param((org_id_t)ui.sel_org) ? gen_org_param((org_id_t)ui.sel_org)->evolution : -1;
     else if (!strcmp(what, "orgch"))              /* its USB channel (0-based) */
@@ -323,7 +325,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             for (k = 0; k < V9_NPARAMS; k++)
                 o.slot[i].par[k] = proj.slot[i].par[k];
             o.slot[i].pool = proj.slot[i].pool;
-            memcpy(o.slot[i].org, proj.slot[i].org, sizeof o.slot[i].org);
+            { int j; for (j = 0; j < N_ORG; j++) memcpy(&o.slot[i].org[j], &proj.slot[i].org[j], sizeof o.slot[i].org[j]); }
             memcpy(o.slot[i].org_seed, proj.slot[i].org_seed, sizeof o.slot[i].org_seed);
             memcpy(o.slot[i].ix, proj.slot[i].ix, sizeof o.slot[i].ix);
         }
@@ -347,7 +349,31 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             for (k = 0; k < V10_NPARAMS; k++)
                 o.slot[i].par[k] = proj.slot[i].par[k];
             o.slot[i].pool = proj.slot[i].pool;
-            memcpy(o.slot[i].org, proj.slot[i].org, sizeof o.slot[i].org);
+            { int j; for (j = 0; j < N_ORG; j++) memcpy(&o.slot[i].org[j], &proj.slot[i].org[j], sizeof o.slot[i].org[j]); }
+            memcpy(o.slot[i].org_seed, proj.slot[i].org_seed, sizeof o.slot[i].org_seed);
+            memcpy(o.slot[i].ix, proj.slot[i].ix, sizeof o.slot[i].ix);
+        }
+        o.slot[proj.piece].par[P_PAD] = o.par[P_PAD];
+        plat_store_save(OBJ_PROJ, &o, sizeof o);
+        return 1;
+    }
+    if (!strcmp(cmd, "storev11")) {              /* the project before Event Send, format 11 */
+        static project_v11_t o;
+        int i, k;
+        memset(&o, 0, sizeof o);
+        o.magic = PROJ_MAGIC;
+        o.format = 11u;
+        for (k = 0; k < V11_NPARAMS; k++)
+            o.par[k] = proj.par[k];
+        o.par[P_PAD] = (int16_t)atoi(a);
+        o.pool = proj.pool;
+        o.leds = proj.leds;
+        o.piece = proj.piece;
+        for (i = 0; i < NPIECES; i++) {
+            for (k = 0; k < V11_NPARAMS; k++)
+                o.slot[i].par[k] = proj.slot[i].par[k];
+            o.slot[i].pool = proj.slot[i].pool;
+            { int j; for (j = 0; j < N_ORG; j++) memcpy(&o.slot[i].org[j], &proj.slot[i].org[j], sizeof o.slot[i].org[j]); }
             memcpy(o.slot[i].org_seed, proj.slot[i].org_seed, sizeof o.slot[i].org_seed);
             memcpy(o.slot[i].ix, proj.slot[i].ix, sizeof o.slot[i].ix);
         }

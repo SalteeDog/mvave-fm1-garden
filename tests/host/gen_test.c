@@ -102,6 +102,7 @@ int main(void)
     p.bell_strike = 200;
     p.bell_air = 200;
     p.bell_body = 200;
+    p.event_send = 200;
     gen_org_set(ORG_PAD, &p);
     CHECK(gen_org_param(ORG_PAD)->activity == 100, "activity clamped high");
     CHECK(gen_org_param(ORG_PAD)->probability == 100, "probability clamped high");
@@ -115,12 +116,13 @@ int main(void)
     CHECK(gen_org_param(ORG_PAD)->bell_voice == N_BELLVOICE - 1 &&
           gen_org_param(ORG_PAD)->bell_strike == 100 && gen_org_param(ORG_PAD)->bell_air == 100 &&
           gen_org_param(ORG_PAD)->bell_body == 100, "bell character clamped");
+    CHECK(gen_org_param(ORG_PAD)->event_send == 100, "event send clamped");
     CHECK(!strcmp(gen_bell_voice_name(BELL_VIBES), "Vibes") && !strcmp(gen_bell_voice_name(0), "Bell"),
           "bell voice names");
 
     /* routing to both: one note on reaches internal and USB on the organism's channel */
     reset();
-    gen_org_set(ORG_PAD, &(org_param_t){100, 50, 50, 50, 50, DEST_INTERNAL | DEST_USB, 0, CLK_1X, TR_FOLLOW, 60, 45, BELL_FM, 50, 0, 50});
+    gen_org_set(ORG_PAD, &(org_param_t){100, 50, 50, 50, 50, DEST_INTERNAL | DEST_USB, 0, CLK_1X, TR_FOLLOW, 60, 45, BELL_FM, 50, 0, 50, 100});
     gen_route_note(ORG_PAD, 60, 100);
     CHECK(internal_on == 1 && usb_on == 1, "note-on to both destinations (i=%d u=%d)", internal_on, usb_on);
     CHECK(last_ch == 0, "pad channel 0 (MIDI 1)");

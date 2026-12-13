@@ -18,7 +18,7 @@ expect dronebank 0
 tap SAVE
 reboot
 wait 3300
-expect format 11
+expect format 12
 expect view 0
 expect drone 25
 expect drtext 60

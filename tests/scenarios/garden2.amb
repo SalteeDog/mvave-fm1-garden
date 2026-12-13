@@ -10,9 +10,9 @@ expect org 0
 # Live 2: four new controls
 turn SELECT 1
 expect view 9
-expect par28 50
+expect orgsend 100
 turn K1 -20 60
-expect par28 30
+expect orgsend 80
 turn K2 -40 60
 expect orgevo 60
 # Route: the destination mask (default pad = legacy + event + USB)
@@ -59,8 +59,8 @@ expect orgtrans 1
 tap SAVE
 reboot
 wait 300
-expect format 11
-expect par28 30
+expect format 12
+expect orgsend 80
 expect orgroute 7
 expect orgch 2
 expect orgclock 2

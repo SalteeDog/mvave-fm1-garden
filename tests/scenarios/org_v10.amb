@@ -5,7 +5,7 @@ expect piece 2
 storev10 66
 reboot
 wait 3300
-expect format 11
+expect format 12
 expect piece 2
 expect par0 66
 expect par34 0
@@ -15,6 +15,6 @@ expect drone 0
 tap SAVE
 reboot
 wait 3300
-expect format 11
+expect format 12
 expect par0 66
 shot org_v10.png

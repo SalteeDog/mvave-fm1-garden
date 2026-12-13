@@ -60,7 +60,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Level", "Timbre", "Shape", "Tone"},
 };
 /* Live 2 has two banks: the organism's behaviour, and its place/channel/time */
-static const char *const L2_ORG[4] = {"Event", "Evolution", "Route", "Seed"};
+static const char *const L2_ORG[4] = {"Ev Send", "Evolution", "Route", "Seed"};
 static const char *const L2_SPACE[4] = {"Spread", "Wander", "USB ch", "Division"};
 static const char *const BELL_SOUND[4] = {"Level", "Density", "Tone", "Octave"};
 static const char *const BELL_VOICE[4] = {"Voice", "Strike", "Air", "Body"};
@@ -298,7 +298,7 @@ static int knob_get(int k)
         if (!o)
             return 0;
         if (!ui.l2_bank)
-            return i == 0 ? proj.par[P_EVENT] : i == 1 ? o->evolution : i == 2 ? route_index(o->dest) :
+            return i == 0 ? o->event_send : i == 1 ? o->evolution : i == 2 ? route_index(o->dest) :
                    (sd = gen_org_seed((org_id_t)org_sel())) ? 1 + (int)(sd % 100u) : 0;
         return i == 0 ? o->pan_spread : i == 1 ? o->pan_wander : i == 2 ? o->usb_ch : o->clock_div;
     }
@@ -336,7 +336,7 @@ static void knob_range(int k, int *lo, int *hi)
         int i = k - K_L2_0;
         *lo = 0;
         if (!ui.l2_bank)
-            *hi = i == 0 ? en_param_info(P_EVENT)->hi : i == 2 ? DEST_ALL : 100;
+            *hi = i == 2 ? DEST_ALL : 100;
         else
             *hi = i == 2 ? 15 : i == 3 ? N_CLK - 1 : 100;
     } else if (k >= K_BELL0 && k < K_BELL0 + 4) {
@@ -410,9 +410,7 @@ static void knob_text(int k, char *b)
     } else if (k >= K_L2_0 && k < K_L2_0 + 4) {
         int i = k - K_L2_0;
         if (!ui.l2_bank) {
-            if (i == 0) {
-                en_param_text(P_EVENT, v, b);
-            } else if (i == 1) {
+            if (i == 0 || i == 1) {
                 itoa_u((uint32_t)v, b);
             } else if (i == 2) {
                 const char *n = route_text();
@@ -504,8 +502,8 @@ static void knob_set(int k, int v)
         org_param_t c = *gen_org_param((org_id_t)org_sel());
         if (!ui.l2_bank) {
             if (i == 0) {
-                proj.par[P_EVENT] = (int16_t)v;
-                en_set(P_EVENT, v);
+                c.event_send = (uint8_t)v;
+                gen_org_set((org_id_t)org_sel(), &c);
             } else if (i == 1) {
                 c.evolution = (uint8_t)v;
                 gen_org_set((org_id_t)org_sel(), &c);

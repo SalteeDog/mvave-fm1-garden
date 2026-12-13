@@ -100,6 +100,7 @@ typedef struct {
     uint8_t bell_strike; /* 0..100: bell attack, hard .. soft (bells only) */
     uint8_t bell_air;    /* 0..100: bell noise transient / breath (bells only) */
     uint8_t bell_body;   /* 0..100: bell FM index / body (bells only) */
+    uint8_t event_send;  /* 0..100: this organism's contribution to the shared event layer */
 } org_param_t;
 
 typedef struct {

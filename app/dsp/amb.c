@@ -580,8 +580,8 @@ static void ev_note(uint8_t org, uint8_t pitch, uint8_t vel)
         ev_off(org, pitch);            /* an off closes a voice even as the routing changes */
         return;
     }
-    if (!(p->dest & DEST_EVENT) || !p->activity)
-        return;
+    if (!(p->dest & DEST_EVENT) || !p->activity || !p->event_send)
+        return;                        /* Event Send: this organism's event-layer output only */
     if (!en_playing && p->transport != TR_ALWAYS)
         return;                        /* follow the global transport, or always run */
     if (p->clock_div) {                /* the per-organism clock division: 1/2, 1/4, 1/8 */
@@ -607,7 +607,7 @@ static void ev_note(uint8_t org, uint8_t pitch, uint8_t vel)
     v->ph = 0.0f;
     v->inc = mtof((float)pitch) * (1.0f / EN_SR);
     v->pan = ((float)((pitch * 37u) % 101u) * 0.02f - 1.0f) * 0.6f;   /* a place per voice, not all centre */
-    v->amp = (float)vel * (1.0f / 127.0f) * 0.5f;
+    v->amp = (float)vel * (1.0f / 127.0f) * 0.5f * ((float)p->event_send * 0.01f);
     v->att = 0.0f;
     v->life = 0;
     v->lp = 0.0f;

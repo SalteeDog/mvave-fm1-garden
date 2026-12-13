@@ -495,6 +495,19 @@ int main(void)
         peak = 0.0f;
         run(1.0f);
         CHECK(peak < 0.01f, "no stuck event voices after a reroute (%f)", (double)peak);
+        /* Event Send 0 silences the event-layer voice but the event is still published: the Matrix
+         * and the event bus do not depend on it. */
+        p = *gen_org_param(ORG_PAD);
+        p.event_send = 0;
+        gen_org_set(ORG_PAD, &p);
+        gen_set_dest(ORG_PAD, DEST_EVENT);
+        gen_event_init();
+        gen_route_note(ORG_PAD, 64, 100);
+        CHECK(gen_event_count() == 1, "Event Send 0 still publishes its event (%d)", gen_event_count());
+        run(0.02f);
+        CHECK(en_ev_voices() == 0, "Event Send 0 makes no event voice (%d)", en_ev_voices());
+        p.event_send = 100;
+        gen_org_set(ORG_PAD, &p);
         en_init();
         en_play(1);
     }

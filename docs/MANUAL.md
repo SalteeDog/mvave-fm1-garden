@@ -329,8 +329,9 @@ Live 2 has two banks; SEL switches them. The header still shows the selected org
 
 **Organism** (the first bank):
 
-- **Event** sets the level of the additive event engine. Each organism's Route decides whether it
-  goes there.
+- **Ev Send** sets how much this organism contributes to the shared event layer (0–100). The layer's
+  master **Level** is on the Event Tones page. Each organism's Route decides whether it goes there at
+  all.
 - **Evolution** sets how quickly the organism's habits change.
 - **Route** cycles the organism's destinations: the legacy layer, the event engine, USB, or any
   combination. The knob shows the mask and the USB channel.
@@ -509,7 +510,7 @@ The defaults are Garden's; each piece has its own.
 | Live | Probability | 0–100 | 100 |
 | Live | Density | 0–100 | 100 |
 | Live | Motion | 0–100 | 100 |
-| Live 2 | Event | 0–100 | 50 |
+| Live 2 | Ev Send | 0–100 | 100 |
 | Live 2 | Evolution | 0–100 | 100 |
 | Live 2 | Route | Legacy, event, USB, or any union | Pad/Bells: all; Bass/Pulse: legacy + USB |
 | Live 2 | Seed | 0 clears; 1–100 variations | clear |

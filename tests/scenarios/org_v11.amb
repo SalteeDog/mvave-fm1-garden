@@ -1,0 +1,18 @@
+# a format-11 project loads with Event Send defaulting to 100 and saves as format 12
+wait 3300
+turn PRESET 2
+expect piece 2
+storev11 77
+reboot
+wait 3300
+expect format 12
+expect piece 2
+expect par0 77
+expect orgsend 100
+tap SAVE
+reboot
+wait 3300
+expect format 12
+expect par0 77
+expect orgsend 100
+shot org_v11.png

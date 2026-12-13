@@ -118,7 +118,7 @@ Release 1 and release 2 of the controls/routing/clock plan are implemented on `g
 
 - **Project format 11** saves each piece's five organism controls, destination mask, USB channel, clock
   division, transport mode, 32-bit seed, stereo spread/wander, bell character, drone and Event Tones
-  settings, and the 4 x 4 interaction matrix. Formats 3-10 migrate; the old parameters and pools are kept.
+  settings, and the 4 x 4 interaction matrix. Formats 3-11 migrate; the old parameters and pools are kept.
 - **Routing** is a destination mask: the legacy layer (`DEST_LEGACY`), the additive event engine
   (`DEST_EVENT`) and USB (`DEST_USB`). `DEST_INTERNAL` remains an alias for legacy + event. USB channels
   are 1-16 and saved per organism.
@@ -131,7 +131,8 @@ Release 1 and release 2 of the controls/routing/clock plan are implemented on `g
 - **Interactions**: all seven modes are present. Imitate/complement/avoid/reinforce/compete act at control
   rate through the interaction weights; synchronize/respond schedule listener replies on the event bus.
 - **Event Tones**: the shared event layer has Level, Timbre, Shape and Tone; defaults preserve the
-  original sine voice. A dedicated Event Tones page edits it.
+  original sine voice. A dedicated Event Tones page edits it, while each organism's **Ev Send** sets
+  its contribution without affecting generation or Matrix relationships.
 - **Bells and drone**: the bells have five saved instruments (Bell, Glass, Wood, Pluck, Vibes) and a
   SEL second bank for Strike, Air and Body; a piece-level Drone page adds an optional evolving low bed
   that follows the chord, feeds the echo and reverb, and has a SEL second bank with a Surf/Wind/Birds noise

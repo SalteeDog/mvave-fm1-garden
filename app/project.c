@@ -87,7 +87,8 @@ static int org_ok(const org_param_t *o)          /* in range and a known routing
         return 0;
     if (o->pan_spread > 100 || o->pan_wander > 100)
         return 0;
-    if (o->bell_voice >= N_BELLVOICE || o->bell_strike > 100 || o->bell_air > 100 || o->bell_body > 100)
+    if (o->bell_voice >= N_BELLVOICE || o->bell_strike > 100 || o->bell_air > 100 || o->bell_body > 100 ||
+        o->event_send > 100)
         return 0;
     return 1;
 }
@@ -438,12 +439,19 @@ static void from_v8(const project_v8_t *o)
     take(&proj.slot[proj.piece]);
 }
 
+/* formats 9-11: the organism record before Event Send */
+typedef struct {
+    uint8_t activity, probability, density, evolution, motion, dest;
+    uint8_t usb_ch, clock_div, transport, pan_spread, pan_wander;
+    uint8_t bell_voice, bell_strike, bell_air, bell_body;
+} org_param_v11_t;
+
 /* format 9: before the drone's noise texture */
 #define V9_NPARAMS 33
 typedef struct {
     int16_t par[V9_NPARAMS];
     uint16_t pool;
-    org_param_t org[N_ORG];
+    org_param_v11_t org[N_ORG];
     uint32_t org_seed[N_ORG];
     gen_pair_t ix[N_ORG][N_ORG];
 } slot_v9_t;
@@ -455,6 +463,15 @@ typedef struct {
     slot_v9_t slot[NPIECES];
     uint8_t rsv[16];
 } project_v9_t;
+
+static void orgs_from_v11(slot_t *s, const org_param_v11_t *old)
+{
+    int j;
+    for (j = 0; j < N_ORG; j++) {
+        memcpy(&s->org[j], &old[j], sizeof(org_param_v11_t));
+        s->org[j].event_send = 100;
+    }
+}
 
 static void from_v9(const project_v9_t *o)
 {
@@ -471,7 +488,7 @@ static void from_v9(const project_v9_t *o)
         for (p = 0; p < P_NPARAMS; p++)
             s->par[p] = p < V9_NPARAMS ? o->slot[i].par[p] : en_param_info(p)->def;
         s->pool = o->slot[i].pool;
-        memcpy(s->org, o->slot[i].org, sizeof s->org);
+        orgs_from_v11(s, o->slot[i].org);
         memcpy(s->org_seed, o->slot[i].org_seed, sizeof s->org_seed);
         memcpy(s->ix, o->slot[i].ix, sizeof s->ix);
     }
@@ -483,7 +500,7 @@ static void from_v9(const project_v9_t *o)
 typedef struct {
     int16_t par[V10_NPARAMS];
     uint16_t pool;
-    org_param_t org[N_ORG];
+    org_param_v11_t org[N_ORG];
     uint32_t org_seed[N_ORG];
     gen_pair_t ix[N_ORG][N_ORG];
 } slot_v10_t;
@@ -511,7 +528,47 @@ static void from_v10(const project_v10_t *o)
         for (p = 0; p < P_NPARAMS; p++)
             s->par[p] = p < V10_NPARAMS ? o->slot[i].par[p] : en_param_info(p)->def;
         s->pool = o->slot[i].pool;
-        memcpy(s->org, o->slot[i].org, sizeof s->org);
+        orgs_from_v11(s, o->slot[i].org);
+        memcpy(s->org_seed, o->slot[i].org_seed, sizeof s->org_seed);
+        memcpy(s->ix, o->slot[i].ix, sizeof s->ix);
+    }
+    take(&proj.slot[proj.piece]);
+}
+
+/* format 11: before Event Send */
+#define V11_NPARAMS 37
+typedef struct {
+    int16_t par[V11_NPARAMS];
+    uint16_t pool;
+    org_param_v11_t org[N_ORG];
+    uint32_t org_seed[N_ORG];
+    gen_pair_t ix[N_ORG][N_ORG];
+} slot_v11_t;
+typedef struct {
+    uint32_t magic, format;
+    int16_t par[V11_NPARAMS];
+    uint16_t pool;
+    uint8_t leds, piece, rsv0[2];
+    slot_v11_t slot[NPIECES];
+    uint8_t rsv[16];
+} project_v11_t;
+
+static void from_v11(const project_v11_t *o)
+{
+    int i, p;
+    proj.magic = PROJ_MAGIC;
+    proj.format = PROJ_FORMAT;
+    proj.pool = o->pool;
+    proj.leds = o->leds;
+    proj.piece = o->piece < NPIECES ? o->piece : 0;
+    for (p = 0; p < P_NPARAMS; p++)
+        proj.par[p] = p < V11_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    for (i = 0; i < NPIECES; i++) {
+        slot_t *s = &proj.slot[i];
+        for (p = 0; p < P_NPARAMS; p++)
+            s->par[p] = p < V11_NPARAMS ? o->slot[i].par[p] : en_param_info(p)->def;
+        s->pool = o->slot[i].pool;
+        orgs_from_v11(s, o->slot[i].org);
         memcpy(s->org_seed, o->slot[i].org_seed, sizeof s->org_seed);
         memcpy(s->ix, o->slot[i].ix, sizeof s->ix);
     }
@@ -530,6 +587,7 @@ int project_load(void)
         project_v8_t v8;
         project_v9_t v9;
         project_v10_t v10;
+        project_v11_t v11;
     } buf;
     int n;
     memset(&buf, 0, sizeof buf);
@@ -550,6 +608,8 @@ int project_load(void)
         from_v9(&buf.v9);
     else if (n >= 8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 10u)
         from_v10(&buf.v10);
+    else if (n >= 8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 11u)
+        from_v11(&buf.v11);
     else
         proj = buf.now;
     if (n >= 8 && project_valid())

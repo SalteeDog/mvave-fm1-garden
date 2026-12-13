@@ -10,10 +10,10 @@
  * legacy layer, the event engine and USB MIDI out for the pad and bells; the legacy layer and USB for the
  * bass and pulse. USB channels are AMB-1's own (pad 1, bells 2, bass 3, pulse 10). */
 static const org_param_t ORG_DEFAULT[N_ORG] = {
-    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_EVENT | DEST_USB, 0, CLK_1X, TR_FOLLOW, 100, 40, BELL_FM, 50, 0, 50 },  /* pad */
-    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_EVENT | DEST_USB, 1, CLK_1X, TR_FOLLOW, 85, 60, BELL_FM, 50, 0, 50 },  /* bells */
-    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_USB,              2, CLK_1X, TR_FOLLOW, 30, 25, BELL_FM, 50, 0, 50 },  /* bass */
-    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_USB,              9, CLK_1X, TR_FOLLOW, 70, 50, BELL_FM, 50, 0, 50 },  /* pulse */
+    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_EVENT | DEST_USB, 0, CLK_1X, TR_FOLLOW, 100, 40, BELL_FM, 50, 0, 50, 100 },  /* pad */
+    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_EVENT | DEST_USB, 1, CLK_1X, TR_FOLLOW, 85, 60, BELL_FM, 50, 0, 50, 100 },  /* bells */
+    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_USB,              2, CLK_1X, TR_FOLLOW, 30, 25, BELL_FM, 50, 0, 50, 100 },  /* bass */
+    { 100, 100, 100, 100, 100, DEST_LEGACY | DEST_USB,              9, CLK_1X, TR_FOLLOW, 70, 50, BELL_FM, 50, 0, 50, 100 },  /* pulse */
 };
 static org_state_t orgs;
 
@@ -85,6 +85,7 @@ static org_param_t org_clamped(const org_param_t *p)
     u8_clamp(&c.bell_strike, 0, 100);
     u8_clamp(&c.bell_air, 0, 100);
     u8_clamp(&c.bell_body, 0, 100);
+    u8_clamp(&c.event_send, 0, 100);
     return c;
 }
 

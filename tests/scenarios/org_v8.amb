@@ -5,7 +5,7 @@ expect piece 2
 storev8 55
 reboot
 wait 3300
-expect format 11
+expect format 12
 expect piece 2
 expect par0 55
 expect bellvoice 0
@@ -19,6 +19,6 @@ expect drtone 50
 tap SAVE
 reboot
 wait 3300
-expect format 11
+expect format 12
 expect par0 55
 shot org_v8.png

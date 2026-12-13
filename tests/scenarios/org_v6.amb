@@ -6,7 +6,7 @@ expect piece 3
 storev6 33
 reboot
 wait 300
-expect format 11
+expect format 12
 expect piece 3
 expect par0 33
 expect par28 50
@@ -28,7 +28,7 @@ expect ixmode0 0
 tap SAVE
 reboot
 wait 300
-expect format 11
+expect format 12
 expect par0 33
 expect orgroute 7
 expect ixmode2 4
