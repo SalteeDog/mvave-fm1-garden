@@ -1935,7 +1935,7 @@ static void drone_control(uint32_t n)
     }
     drone_lfo_inc = (0.015f + 0.0025f * drone_move) * (1.0f / EN_SR);
     drone_alpha = 1.0f - fm_expf(-FM_TWO_PI * (300.0f * fm_exp2f(4.5f * drone_tone)) * (1.0f / EN_SR));
-    surf_inc = (0.025f + 0.008f * drone_move) * (1.0f / EN_SR);
+    surf_inc = (0.045f + 0.045f * drone_move) * (1.0f / EN_SR);
     surf_amp = 0.22f * drone_tex * drone_tex;
     surf_hp_a = 1.0f - fm_expf(-FM_TWO_PI * 260.0f * (1.0f / EN_SR));
     surf_lp_a = drone_alpha;
