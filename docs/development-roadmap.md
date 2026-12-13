@@ -89,8 +89,8 @@ Possible feature:
   recipes, while keeping the factory pieces available.
 
 Constraints and design questions to settle before implementation:
-- The project store object is fixed at 8,192 B; the current format-9 slot is about 192 B, so the
-  practical ceiling is roughly 40 pieces. A project-format bump is required, and formats 3-9 must
+- The project store object is fixed at 8,192 B; the current format-10 slot is about 194 B, so the
+  practical ceiling is roughly 40 pieces. A project-format bump is required, and formats 3-10 must
   freeze their eight-slot layouts while new empty slots are appended.
 - The UI needs a Piece Manager or an extended PRESETS gesture for create/duplicate/rename/delete/reorder;
   naming and destructive actions need confirmation and screen-reader speech.
@@ -132,7 +132,8 @@ Release 1 and release 2 of the controls/routing/clock plan are implemented on `g
   rate through the interaction weights; synchronize/respond schedule listener replies on the event bus.
 - **Bells and drone**: the bells have five saved instruments (Bell, Glass, Wood, Pluck, Vibes) and a
   SEL second bank for Strike, Air and Body; a piece-level Drone page adds an optional evolving low bed
-  that follows the chord, adds a pink-noise surf, and feeds the echo and reverb.
+  that follows the chord, feeds the echo and reverb, and has a SEL second bank with a Surf/Trees noise
+  texture, saved as `P_DRSOUND`.
 - **Seeds**: a per-organism seed is saved with the piece; changing it resets that organism's RNG, note
   memory and tendency. Zero means the shared stream.
 - **Stereo space**: every organism has a saved Spread and Wander. Spread sets how wide its base place is;
@@ -141,14 +142,25 @@ Release 1 and release 2 of the controls/routing/clock plan are implemented on `g
   bass, pulse and the event-engine voices all move; Live 2's Space bank edits the selected organism's
   Spread, Wander, USB channel and event-clock division.
 - **Pieces**: eight factory recipes are saved in the project. Additional user-defined pieces are
-  deferred to Phase 4; the flash store has room for roughly 40 format-9 slots.
+  deferred to Phase 4; the flash store has room for roughly 40 format-10 slots.
 - **Controls pass**: SELECT wraps at both ends, so every page is one turn away; SEL jumps to Live from the
-  sound pages; SEL + SELECT opens a page menu for any page; SEL switches Live 2's Organism/Space banks
-  (Space carries Spread, Wander, USB channel and event-clock division); the Matrix grid shows the field
+  sound pages other than Drone; SEL + SELECT opens a page menu for any page; SEL switches Live 2's
+  Organism/Space banks (Space carries Spread, Wander, USB channel and event-clock division) and the
+  Drone's two banks; the Matrix grid shows the field
   being edited; the Route knob steps a musical order so a turn away from "everything" never lands on
   "off"; and the pan movement field is called Wander so it does not collide with the Garden's chord Drift.
 
 **Compatibility note:** the new defaults add the event engine to the pad and bells and stereo movement,
-and change the out-of-box sound. Projects from formats 3-6 keep their parameters and pools, but gain the new routing,
-clock, seed and interaction defaults, so they may sound different after migration. Per-organism clock
-division and transport apply only to the event engine; the legacy layers keep the global transport.
+and change the out-of-box sound. Projects from formats 3-9 keep their parameters and pools, but gain the new
+routing, clock, seed, interaction and drone-sound defaults, so they may sound different after migration.
+Per-organism clock division and transport apply only to the event engine; the legacy layers keep the global
+transport.
+
+## Follow-ups
+
+- **Remove the redundant Clock transport mode.** `Global` (`TR_FOLLOW`) and `Playing` (`TR_PLAYING`)
+  both reduce to the single `en_playing` gate in `ev_note()` (`app/dsp/amb.c:578-585`); only `Always`
+  is distinct, so one of the two is redundant. Collapse the enum to two modes, choose the clearer label,
+  map the removed saved value to the survivor during project migration, and update validation, the
+  Clock UI/help/screen-reader words, `docs/MANUAL.md`, and the transport tests
+  (`tests/host/amb_test.c:425-436`).

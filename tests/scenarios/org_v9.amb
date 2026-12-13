@@ -1,0 +1,22 @@
+# a format-9 project loads with the new drone sound default and saves as format 10
+wait 3300
+turn PRESET 2
+expect piece 2
+storev9 55
+reboot
+wait 3300
+expect format 10
+expect piece 2
+expect par0 55
+expect drone 0
+expect drtext 45
+expect drmove 40
+expect drtone 50
+expect drsound 0
+tap SAVE
+reboot
+wait 3300
+expect format 10
+expect par0 55
+expect drsound 0
+shot org_v9.png

@@ -49,7 +49,7 @@ static int popcount(uint32_t m)
 }
 
 static int32_t buf[2 * 256];
-static float peak, sum2, stereodiff;
+static float peak, sum2, stereodiff, hf2, hf_last[2];
 static int bad;
 static void run(float secs)
 {
@@ -63,10 +63,25 @@ static void run(float secs)
             if (fabsf(x) > peak)
                 peak = fabsf(x);
             sum2 += x * x;
+            {
+                int ch = j & 1;
+                float d = x - hf_last[ch];
+                hf2 += d * d;
+                hf_last[ch] = x;
+            }
             if (!(j & 1))
                 stereodiff += fabsf((float)(buf[j + 1] - buf[j]) * (1.0f / 8388608.0f));
         }
     }
+}
+
+static float hf_run(float secs)
+{
+    int blocks = (int)(secs * 44100.0f / 256.0f);
+    hf2 = 0.0f;
+    hf_last[0] = hf_last[1] = 0.0f;
+    run(secs);
+    return sqrtf(hf2 / (float)(blocks * 512));
 }
 
 /* GARDEN Phase 2: a fresh instrument, a fixed shared seed drained, the organisms seeded, the garden
@@ -616,6 +631,54 @@ int main(void)
         peak = 0.0f;
         run(2.0f);
         CHECK(peak < 0.01f, "the drone fades at rest (%f)", (double)peak);
+        en_init();
+        en_play(1);
+    }
+
+    /* the drone's trees texture adds noise energy, and switching back to surf is clean */
+    {
+        char nm[10];
+        float hf_bed, hf_trees, hf_surf;
+        en_init();
+        en_set(P_PAD, 0);
+        en_set(P_BELLS, 0);
+        en_set(P_BASS, 0);
+        en_set(P_PULSE, 0);
+        en_set(P_ECHO, 0);
+        en_set(P_REVERB, 0);
+        en_set(P_EVENT, 0);
+        en_set(P_DRONE, 70);
+        en_set(P_DRTEXT, 0);
+        en_set(P_DRMOVE, 70);
+        en_set(P_DRTONE, 55);
+        en_set(P_DRIFT, 100);
+        en_set(P_DRSOUND, 1);
+        en_param_text(P_DRSOUND, 0, nm);
+        CHECK(!strcmp(nm, "Surf"), "the drone sound's first name is Surf (%s)", nm);
+        en_param_text(P_DRSOUND, 1, nm);
+        CHECK(!strcmp(nm, "Trees"), "the drone sound's second name is Trees (%s)", nm);
+        en_play(1);
+        bad = 0;
+        run(0.2f);
+        hf_bed = hf_run(3.0f);
+        en_set(P_DRTEXT, 65);
+        run(0.2f);
+        peak = 0.0f;
+        hf_trees = hf_run(3.0f);
+        CHECK(hf_trees > hf_bed * 2.0f, "the trees texture adds high-frequency energy (%f > %f)", (double)hf_trees,
+              (double)(hf_bed * 2.0f));
+        en_set(P_DRSOUND, 0);
+        run(0.2f);
+        hf_surf = hf_run(3.0f);
+        CHECK(hf_surf > hf_bed * 2.0f, "the surf texture adds high-frequency energy (%f > %f)", (double)hf_surf,
+              (double)(hf_bed * 2.0f));
+        CHECK(!bad, "NaN from the drone textures");
+        CHECK(peak < 0.99f, "the drone textures stay bounded (peak %f)", (double)peak);
+        en_play(0);
+        run(2.0f);
+        peak = 0.0f;
+        run(2.0f);
+        CHECK(peak < 0.01f, "the drone fades at rest after the texture switch (%f)", (double)peak);
         en_init();
         en_play(1);
     }

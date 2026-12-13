@@ -8,6 +8,22 @@ said Garden page: Tempo 72, Evolve 35, Motion 50, Drift 39 seconds. Piece Garden
 listen
 where
 said Scale D, E, F, G, A, B, C
+# the Drone page's two banks and its Sound value
+turn SELECT 1
+wait 300
+said Drone page: Drone 0, Texture 45, Movement 40, Tone 50. Drone bank
+tap SEL
+wait 300
+said DRONE SOUND
+spin K1 1
+wait 300
+said Sound Trees
+tap SEL
+wait 300
+said DRONE
+turn SELECT -1
+wait 300
+said Garden page
 # a page settles before it is said
 tap ENV
 wait 300

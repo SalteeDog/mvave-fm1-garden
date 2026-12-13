@@ -41,7 +41,7 @@ expect view 11
 tap SAVE
 reboot
 wait 3300
-expect format 9
+expect format 10
 expect view 0
 expect org 0
 expect orgspan 90

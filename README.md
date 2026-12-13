@@ -5,7 +5,8 @@ Aspen Breeze turns the M-VAVE FM-1 into a generative ambient machine, inspired b
 bells on tape loops of unequal length, a gliding bass and quiet Euclidean percussion, all through
 a tape echo, a long tape loop and a plate reverb. You don't perform it, you tend it: pick a piece
 and a scale, take notes out, put them back, and let it grow. The bells have five instruments, and the
-optional Drone page adds an evolving low bed and pink-noise surf that follow the chord.
+optional Drone page adds an evolving low bed and a choice of pink-noise surf or rustling
+trees that follow the chord.
 
 Aspen Breeze is the new name for **AMB-1**, the generative ambient instrument created by
 **Charles Vestal**. The repository and Pages URL still say `fm1-amb`.
@@ -30,7 +31,7 @@ installer can reach.
 | HOME · ENV · ARP · LFO · SEQ · FX · GLO | The pages: Garden, Drone, Pad, Bells, Bass, Pulse, Space, Setup; KNOB 1–4 set their values (a layer's level on the seven sound pages) |
 | SELECT | The previous or next page (wraps); with HOME held, the tempo or the organism on Live/Live 2/Matrix; with SEL held, a page menu |
 | ALGORITHM · PRESETS | The mode (route on Live) · the piece (or organism on Live/Live 2/Matrix) |
-| SEL | Opens the Live pages from a sound page; on Live 2 and Bells switches knob banks; on Matrix/Clock toggles the field |
+| SEL | Opens the Live pages from a sound page (except Drone); on Live 2, Drone and Bells switches knob banks; on Matrix/Clock toggles the field |
 | OCT− / OCT+ | The bells' octave |
 | SAVE | Saves; held, puts the piece back to its recipe |
 

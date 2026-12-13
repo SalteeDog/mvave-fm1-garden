@@ -32,6 +32,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Bass oct", -1, 1, 0},   {"Glide", 0, 100, 20},    {"Fifth", 0, 100, 35},
     {"Swing", 0, 100, 0},     {"Hats", 0, 100, 50},     {"Event", 0, 100, 50},
     {"Drone", 0, 100, 0},     {"Texture", 0, 100, 45},  {"Movement", 0, 100, 40}, {"Tone", 0, 100, 50},
+    {"Sound", 0, 1, 0},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -43,14 +44,14 @@ static const struct {
     const char *name;
     int8_t v[P_NPARAMS];
 } PIECES[EN_NPIECES] = {
-    {"Garden",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 50, 50, 0, 45, 40, 50}},
-    {"Departures",   {35, 75, 0, 0, 35, 30, 40, 0, 30, 3, 70, 85, 20, 55, 5, 40, 0, 1, 60, 1, 0, -1, 0, 0, 30, 25, 0, 40, 50, 0, 45, 40, 50}},
-    {"Voices",       {85, 0, 25, 0, 30, 30, 50, 0, 20, 5, 80, 90, 67, 70, 30, 55, 0, 1, 56, 5, 5, 0, 1, -1, 45, 30, 0, 40, 50, 0, 45, 40, 50}},
-    {"Afternoon",    {50, 65, 35, 25, 55, 45, 20, 30, 50, 2, 60, 75, 60, 50, 60, 55, 0, 1, 84, 7, 3, 0, 0, 0, 15, 40, 15, 65, 50, 0, 45, 40, 50}},
-    {"Night Bus",    {45, 55, 55, 60, 45, 50, 15, 55, 55, 1, 55, 70, 35, 40, 75, 70, 0, 1, 96, 9, 5, 0, 0, 0, 10, 45, 30, 70, 50, 0, 45, 40, 50}},
-    {"Shoreline",    {40, 60, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 0, 0, 40, 20, 0, 30, 50, 0, 45, 40, 50}},
-    {"Glass",        {35, 80, 30, 20, 60, 55, 25, 25, 45, 2, 65, 80, 55, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 1, 10, 30, 10, 85, 50, 0, 45, 40, 50}},
-    {"Drone",        {45, 30, 30, 0, 40, 55, 25, 0, 55, 4, 85, 90, 35, 70, 40, 60, 0, 1, 80, 4, 7, -1, 1, -1, 45, 20, 0, 50, 50, 60, 60, 55, 45}},
+    {"Garden",       {60, 65, 45, 40, 40, 35, 25, 35, 45, 3, 65, 80, 40, 60, 50, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 50, 50, 0, 45, 40, 50, 0}},
+    {"Departures",   {35, 75, 0, 0, 35, 30, 40, 0, 30, 3, 70, 85, 20, 55, 5, 40, 0, 1, 60, 1, 0, -1, 0, 0, 30, 25, 0, 40, 50, 0, 45, 40, 50, 0}},
+    {"Voices",       {85, 0, 25, 0, 30, 30, 50, 0, 20, 5, 80, 90, 67, 70, 30, 55, 0, 1, 56, 5, 5, 0, 1, -1, 45, 30, 0, 40, 50, 0, 45, 40, 50, 0}},
+    {"Afternoon",    {50, 65, 35, 25, 55, 45, 20, 30, 50, 2, 60, 75, 60, 50, 60, 55, 0, 1, 84, 7, 3, 0, 0, 0, 15, 40, 15, 65, 50, 0, 45, 40, 50, 0}},
+    {"Night Bus",    {45, 55, 55, 60, 45, 50, 15, 55, 55, 1, 55, 70, 35, 40, 75, 70, 0, 1, 96, 9, 5, 0, 0, 0, 10, 45, 30, 70, 50, 0, 45, 40, 50, 0}},
+    {"Shoreline",    {40, 60, 30, 0, 30, 40, 40, 0, 85, 4, 55, 95, 30, 80, 0, 85, 0, 1, 64, 4, 6, 0, 0, 0, 40, 20, 0, 30, 50, 0, 45, 40, 50, 0}},
+    {"Glass",        {35, 80, 30, 20, 60, 55, 25, 25, 45, 2, 65, 80, 55, 45, 90, 50, 0, 1, 76, 3, 7, 1, 0, 1, 10, 30, 10, 85, 50, 0, 45, 40, 50, 0}},
+    {"Drone",        {45, 30, 30, 0, 40, 55, 25, 0, 55, 4, 85, 90, 35, 70, 40, 60, 0, 1, 80, 4, 7, -1, 1, -1, 45, 20, 0, 50, 50, 60, 60, 55, 45, 0}},
 };
 
 const char *en_piece_name(int i) { return PIECES[(unsigned)i < EN_NPIECES ? i : 0].name; }
@@ -96,6 +97,8 @@ void en_param_text(int i, int v, char *b)
         s = ONOFF[v ? 1 : 0];
     else if (i == P_PADTONE)
         s = v ? "Voices" : "Rhodes";
+    else if (i == P_DRSOUND)
+        s = v ? "Trees" : "Surf";
     else if (i == P_MODE)
         s = EN_MODE_NAME[(unsigned)v < EN_NMODES ? v : 0];
     else if (i == P_ROOT)
@@ -907,8 +910,14 @@ typedef struct {
     float lp, gl, gr, a0, a1, lfo_amp;
 } drone_t;
 static drone_t drone[N_DRONE];
+enum { DRONE_SURF, DRONE_TREES };
 static float drone_vol, drone_tex, drone_move, drone_tone, drone_gate;
 static float drone_lfo_ph, drone_lfo_inc, drone_alpha;
+static uint8_t drone_sound, drone_sound_cur;
+static float drone_tex_fade = 1.0f;
+static float tree_hp[2], tree_lp[2], tree_hp_a, tree_lp_a, tree_amp;
+static float leaf_gust = 1.0f, leaf_gust_tgt = 1.0f, leaf_env, leaf_dec, leaf_gl = 1.0f, leaf_gr = 1.0f;
+static uint32_t leaf_gust_left, leaf_wait, leaf_rng = 0x9E3779B9u;
 static const float DRONE_PAN[N_DRONE] = {-0.5f, -0.15f, 0.15f, 0.5f};
 /* the surf: two decorrelated pink-noise streams under the bed, swelled slowly by Movement */
 static uint32_t surf_rng[2] = {0x1A2B3C4Du, 0x5E6F7A8Bu};
@@ -1601,6 +1610,7 @@ static void apply(int p, int v)
     case P_DRTEXT: drone_tex = (float)v * 0.01f; break;
     case P_DRMOVE: drone_move = (float)v * 0.01f; break;
     case P_DRTONE: drone_tone = (float)v * 0.01f; break;
+    case P_DRSOUND: drone_sound = (uint8_t)v; break;
     case P_BOCT:                                 /* let it be heard now: a bell from the first loop */
         if (en_playing && nsteps) {
             int l, k;
@@ -1689,6 +1699,8 @@ static void quiet(void)
         pad[i].amp = 0.0f;
     bass.amp = 0.0f;
     drone_gate = 0.0f;
+    leaf_env = 0.0f;
+    leaf_wait = 0;
     ev_all_off(0xffu);                   /* the event engine, too */
     notes_off();
 }
@@ -1720,6 +1732,15 @@ void en_init(void)
     surf_hp[0] = surf_hp[1] = surf_lp[0] = surf_lp[1] = 0.0f;
     surf_pink[0][0] = surf_pink[0][1] = surf_pink[0][2] = 0.0f;
     surf_pink[1][0] = surf_pink[1][1] = surf_pink[1][2] = 0.0f;
+    drone_sound = DRONE_SURF;
+    drone_sound_cur = DRONE_SURF;
+    drone_tex_fade = 1.0f;
+    tree_hp[0] = tree_hp[1] = tree_lp[0] = tree_lp[1] = 0.0f;
+    leaf_gust = leaf_gust_tgt = 1.0f;
+    leaf_gust_left = leaf_wait = 0;
+    leaf_env = leaf_dec = 0.0f;
+    leaf_gl = leaf_gr = 1.0f;
+    leaf_rng = 0x9E3779B9u;
     for (i = 0; i < N_ORG; i++) {
         ev_div[i] = 0;
         legacy_gain[i] = 1.0f;
@@ -1923,11 +1944,68 @@ static void render_events(uint32_t n)
     }
 }
 
+static uint32_t leaf_rand(void)
+{
+    leaf_rng = leaf_rng * 1664525u + 1013904223u;
+    return leaf_rng;
+}
+
+static float leaf_frand(void) { return (float)(leaf_rand() >> 8) * (1.0f / 16777216.0f); }
+
+static void drone_texture_reset(void)
+{
+    tree_hp[0] = tree_hp[1] = tree_lp[0] = tree_lp[1] = 0.0f;
+    surf_hp[0] = surf_hp[1] = surf_lp[0] = surf_lp[1] = 0.0f;
+    leaf_env = 0.0f;
+    leaf_gust = 1.0f;
+    leaf_gust_tgt = 1.0f;
+    leaf_gust_left = 0;
+    leaf_wait = 0;
+    leaf_gl = leaf_gr = 1.0f;
+}
+
+static void drone_texture_step(uint32_t n)
+{
+    float d = (float)n / (0.03f * EN_SR);
+    if (drone_sound != drone_sound_cur) {
+        drone_tex_fade -= d;
+        if (drone_tex_fade <= 0.0f) {
+            drone_tex_fade = 0.0f;
+            drone_sound_cur = drone_sound;
+            drone_texture_reset();
+        }
+    } else if (drone_tex_fade < 1.0f) {
+        drone_tex_fade += d;
+        if (drone_tex_fade > 1.0f)
+            drone_tex_fade = 1.0f;
+    }
+    if (drone_sound_cur != DRONE_TREES)
+        return;
+    if (leaf_gust_left <= n) {
+        leaf_gust_tgt = 0.35f + 0.65f * leaf_frand();
+        leaf_gust_left = (uint32_t)((0.25f + 1.25f * leaf_frand()) * EN_SR);
+    } else {
+        leaf_gust_left -= n;
+    }
+    leaf_gust += (leaf_gust_tgt - leaf_gust) * fm_minf((float)n / (0.35f * EN_SR), 1.0f);
+    if (leaf_wait <= n) {
+        float iv = 0.06f + 0.40f * (1.0f - drone_move);
+        float p = 2.0f * leaf_frand() - 1.0f;
+        leaf_wait = (uint32_t)((iv + 0.20f * leaf_frand()) * EN_SR);
+        leaf_env = 0.35f + 0.65f * leaf_frand();
+        leaf_dec = fm_expf(-6.9f / ((0.02f + 0.05f * leaf_frand()) * EN_SR));
+        pan_gains(p, &leaf_gl, &leaf_gr);
+    } else {
+        leaf_wait -= n;
+    }
+}
+
 static void drone_control(uint32_t n)
 {
     float tgt = (drone_vol > 0.0f && (en_playing || en_frozen)) ? 1.0f : 0.0f;
     int i;
     drone_gate += (tgt - drone_gate) * fm_minf((float)n / (0.06f * EN_SR), 1.0f);
+    drone_texture_step(n);
     if (!gen_env.chord_n) {
         drone_lfo_ph += (float)n * drone_lfo_inc;
         drone_lfo_ph -= (float)(int)drone_lfo_ph;
@@ -1939,6 +2017,11 @@ static void drone_control(uint32_t n)
     surf_amp = 0.22f * drone_tex * drone_tex;
     surf_hp_a = 1.0f - fm_expf(-FM_TWO_PI * 260.0f * (1.0f / EN_SR));
     surf_lp_a = drone_alpha;
+    tree_hp_a = 1.0f - fm_expf(-FM_TWO_PI * 700.0f * (1.0f / EN_SR));
+    tree_lp_a = 1.0f - fm_expf(-FM_TWO_PI *
+                                fm_clampf(1200.0f * fm_exp2f(4.0f * drone_tone), 1200.0f, 12000.0f) *
+                                (1.0f / EN_SR));
+    tree_amp = 0.24f * drone_tex * drone_tex;
     for (i = 0; i < N_DRONE; i++) {
         int ci = i % gen_env.chord_n;
         int target = 36 + gen_env.chord[ci] + (i >= gen_env.chord_n ? 12 : 0);   /* chord[] is pitch classes */
@@ -1978,22 +2061,39 @@ static void render_drone(uint32_t n)
     const float g = drone_vol * drone_gate * 0.16f;
     if (g < 1e-6f)
         return;
-    if (surf_amp > 1e-6f) {
-        const float base = drone_vol * drone_gate;
+    if (drone_tex_fade > 1e-6f && drone_tex > 0.0f) {
+        const float base = drone_vol * drone_gate * drone_tex_fade;
+        const int trees = drone_sound_cur == DRONE_TREES;
+        float *hp = trees ? tree_hp : surf_hp;
+        float *lp = trees ? tree_lp : surf_lp;
+        const float hp_a = trees ? tree_hp_a : surf_hp_a;
+        const float lp_a = trees ? tree_lp_a : surf_lp_a;
+        const float amp = trees ? tree_amp : surf_amp;
         uint32_t j;
         for (j = 0; j < n; j++) {
-            float swell;
+            float swell, leaf = 0.0f, shape0, shape1;
             surf_ph += surf_inc;
             if (surf_ph >= 1.0f)
                 surf_ph -= 1.0f;
             swell = 0.5f + 0.5f * sine(surf_ph);
-            swell = 0.25f + 0.75f * swell * swell;      /* peaks: a wave breaking, then drawing back */
+            if (trees) {
+                swell = (0.30f + 0.70f * swell) * leaf_gust;
+                leaf = leaf_env;
+                leaf_env *= leaf_dec;
+                if (leaf_env < 1e-5f)
+                    leaf_env = 0.0f;
+                shape0 = swell + 1.4f * leaf * leaf_gl;
+                shape1 = swell + 1.4f * leaf * leaf_gr;
+            } else {
+                swell = 0.25f + 0.75f * swell * swell;      /* peaks: a wave breaking, then drawing back */
+                shape0 = shape1 = swell;
+            }
             for (i = 0; i < 2; i++) {
                 float w = surf_pink_at(i);
-                surf_hp[i] += (w - surf_hp[i]) * surf_hp_a;
-                w -= surf_hp[i];                       /* take the rumble out of the surf */
-                surf_lp[i] += (w - surf_lp[i]) * surf_lp_a;
-                w = surf_lp[i] * swell * surf_amp * base;
+                hp[i] += (w - hp[i]) * hp_a;
+                w -= hp[i];
+                lp[i] += (w - lp[i]) * lp_a;
+                w = lp[i] * amp * base * (i == 0 ? shape0 : shape1);
                 if (i == 0)
                     mixl[j] += w;
                 else

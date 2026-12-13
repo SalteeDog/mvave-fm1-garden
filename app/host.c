@@ -4,9 +4,10 @@
  * "expect", its command, a reboot and the screen reader's dump.
  *
  * AMB-1's checks: playing frozen view piece pool dirty sixteenths ext pad_level bass_level chordroot chordN loopnotes
- * parN battery (fm1-base's own: store_writes clocks_out midi_out peak_db_max peak_db_min). Its commands: storev3 N
- * (the project as AMB-1 0.9 before the layer pages wrote it, format 3, the playing piece's Pad at N); battery N (the
- * battery read as N, plat.h's plat_battery: -1..4; "battery off" the simulator's own, full). */
+ * parN battery drone drtext drmove drtone drsound dronebank bellvoice bellstrike bellair bellbody (fm1-base's own:
+ * store_writes clocks_out midi_out peak_db_max peak_db_min). Its commands: storev3 N..storev9 N (the project as
+ * older formats wrote it, the playing piece's Pad at N); battery N (the battery read as N, plat.h's plat_battery:
+ * -1..4; "battery off" the simulator's own, full). */
 
 int app_expect(const char *what, int *got)
 {
@@ -101,6 +102,10 @@ int app_expect(const char *what, int *got)
         g = proj.par[P_DRMOVE];
     else if (!strcmp(what, "drtone"))
         g = proj.par[P_DRTONE];
+    else if (!strcmp(what, "drsound"))
+        g = proj.par[P_DRSOUND];
+    else if (!strcmp(what, "dronebank"))
+        g = ui.drone_bank;
     else if (!strncmp(what, "ixmode", 6) || !strncmp(what, "ixstr", 5) || !strncmp(what, "ixtime", 6)) {
         int at = atoi(what + (!strncmp(what, "ixmode", 6) ? 6 : !strncmp(what, "ixstr", 5) ? 5 : 6));
         int r = at / N_ORG, c = at % N_ORG;
@@ -292,6 +297,30 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                 o.slot[i].org[j].pan_wander = g->pan_wander;
                 o.slot[i].org_seed[j] = proj.slot[i].org_seed[j];
             }
+            memcpy(o.slot[i].ix, proj.slot[i].ix, sizeof o.slot[i].ix);
+        }
+        o.slot[proj.piece].par[P_PAD] = o.par[P_PAD];
+        plat_store_save(OBJ_PROJ, &o, sizeof o);
+        return 1;
+    }
+    if (!strcmp(cmd, "storev9")) {               /* the project before the drone's noise texture, format 9 */
+        static project_v9_t o;
+        int i, k;
+        memset(&o, 0, sizeof o);
+        o.magic = PROJ_MAGIC;
+        o.format = 9u;
+        for (k = 0; k < V9_NPARAMS; k++)
+            o.par[k] = proj.par[k];
+        o.par[P_PAD] = (int16_t)atoi(a);
+        o.pool = proj.pool;
+        o.leds = proj.leds;
+        o.piece = proj.piece;
+        for (i = 0; i < NPIECES; i++) {
+            for (k = 0; k < V9_NPARAMS; k++)
+                o.slot[i].par[k] = proj.slot[i].par[k];
+            o.slot[i].pool = proj.slot[i].pool;
+            memcpy(o.slot[i].org, proj.slot[i].org, sizeof o.slot[i].org);
+            memcpy(o.slot[i].org_seed, proj.slot[i].org_seed, sizeof o.slot[i].org_seed);
             memcpy(o.slot[i].ix, proj.slot[i].ix, sizeof o.slot[i].ix);
         }
         o.slot[proj.piece].par[P_PAD] = o.par[P_PAD];

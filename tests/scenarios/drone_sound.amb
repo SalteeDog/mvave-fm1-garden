@@ -1,0 +1,34 @@
+# the Drone's Sound bank: SEL switches banks, Sound selects Surf or Trees, and it is saved with the piece
+wait 3300
+turn SELECT 1 100
+expect view 1
+expect dronebank 0
+turn K1 25 60
+expect drone 25
+tap SEL
+expect dronebank 1
+expect drsound 0
+turn K1 1 60
+expect drsound 1
+turn K2 -10 60
+expect drtext 35
+turn K3 10 60
+expect drmove 50
+turn K4 -20 60
+expect drtone 30
+tap SEL
+expect dronebank 0
+expect drone 25
+tap SAVE
+reboot
+wait 3300
+expect format 10
+expect view 0
+expect drone 25
+expect drtext 35
+expect drmove 50
+expect drtone 30
+expect drsound 1
+wait 800
+expect dronelevel >20
+shot drone_sound.png

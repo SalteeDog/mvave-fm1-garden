@@ -1,11 +1,11 @@
-# a format-8 project loads with the new bell and drone defaults and saves as format 9
+# a format-8 project loads with the new bell and drone defaults and saves as format 10
 wait 3300
 turn PRESET 2
 expect piece 2
 storev8 55
 reboot
 wait 3300
-expect format 9
+expect format 10
 expect piece 2
 expect par0 55
 expect bellvoice 0
@@ -19,6 +19,6 @@ expect drtone 50
 tap SAVE
 reboot
 wait 3300
-expect format 9
+expect format 10
 expect par0 55
 shot org_v8.png

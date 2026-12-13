@@ -60,6 +60,7 @@ enum {
     P_SWING, P_HATS,                                  /* pulse: swing, the hats' colour */
     P_EVENT,                                          /* the additive event engine's level (GARDEN) */
     P_DRONE, P_DRTEXT, P_DRMOVE, P_DRTONE,            /* the evolving drone layer: level, texture, movement, tone */
+    P_DRSOUND,                                        /* the drone's noise texture: surf or trees */
     P_NPARAMS
 };
 typedef struct {

@@ -74,9 +74,10 @@ Aspen Breeze starts playing as soon as you switch it on. Try this:
    pulse go on above it. Press REC again to let it go.
 6. **Shape a layer.** Each layer has its own button: ENV for the pad, ARP for the bells, LFO for
    the bass and SEQ for the pulse. FX opens the space, HOME the garden as a whole, and GLO the
-   setup. Turn KNOB 1–4 to set the four values at the bottom of the screen. KNOB 1 is always the
-   layer's level. The garden's four organisms have their own pages after Setup: press SEL from any
-   sound page to jump to Live, or keep turning SELECT.
+   setup. Turn KNOB 1–4 to set the four values at the bottom of the screen. KNOB 1 is the
+   layer's level (the Drone's Sound bank selects its texture on KNOB 1). The garden's four
+   organisms have their own pages after Setup: press SEL from a sound page other than Drone
+   to jump to Live, or keep turning SELECT.
 7. **Rest.** Press PLAY, and the garden stops growing while its sounds slowly fade out. Press PLAY
    again and it grows back.
 
@@ -102,7 +103,7 @@ The drawing at the top shows every control. Here they are in more detail.
 | SELECT | Turns to the previous or next page; the ends wrap. Hold HOME and turn SELECT for the tempo, or on Live, Live 2 and Matrix for the selected organism. With SEL held, SELECT is a page menu: turn to any page and let go. |
 | ALGORITHM | Picks the mode: Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, or pentatonic major or minor. On Live it cycles the selected organism's routing. |
 | PRESETS | Picks the piece (see [The pieces](#s6)); on Live, Live 2 and Matrix it picks the selected organism instead. |
-| SEL | On a sound page, opens the Live pages. On Live 2 and Bells it switches the knob bank; on Matrix and Clock it changes the page's field. |
+| SEL | On a sound page other than Drone, opens the Live pages. On Live 2, Drone and Bells it switches the knob bank; on Matrix and Clock it changes the page's field. |
 | KNOB 1–4 | Set the four values on the screen. A few clicks always move one step at a time, and a quick turn speeds up, so half a turn sweeps the whole range. |
 | OCT− / OCT+ | Move the bells down or up an octave, up to two either way, from any page. |
 | MASTER | Sets the volume. |
@@ -202,9 +203,11 @@ Tune, MIDI out and Lights are shared by all the pieces.
 ## 7. The pages
 
 Each layer has its own page and its own button, with four values on KNOB 1–4. On these seven sound
-pages KNOB 1 is always the layer's level. Turn SELECT to step through the pages in this order: Garden, Drone, Pad, Bells,
+pages KNOB 1 is the layer's level (the Drone's Sound bank puts its Sound selector there). Turn SELECT
+to step through the pages in this order: Garden, Drone, Pad, Bells,
 Bass, Pulse, Space, Setup, then the garden's Live, Live 2, Matrix and Clock pages. Drone and the last
-four have no button of their own: press SEL from a sound page to jump to Live, or keep turning SELECT.
+four have no button of their own: press SEL from a sound page other than Drone to jump to Live, or keep
+turning SELECT.
 SEL + SELECT opens a page menu for any page if you'd rather jump than step.
 
 ### HOME: Garden
@@ -225,9 +228,12 @@ SEL + SELECT opens a page menu for any page if you'd rather jump than step.
 ![The Drone page: DRONE 35, TEXTURE 45, MOVEMENT 40, TONE 50](img/screen-drone.png "The Drone page")
 
 The drone is a sustained chord layer that follows the pad. At **Drone 0** it is silent. Raise it to
-bring in a low bed; **Texture** detunes its second partial, thickens it and adds a pink-noise surf,
-**Movement** sets how slowly it drifts and how quickly the surf rises and falls, and **Tone** darkens
-or brightens its low-pass. It is internal only and feeds the same echo and reverb as the rest.
+bring in a low bed. The page has two banks; SEL switches them. The **Drone** bank has its level,
+**Texture**, **Movement** and **Tone**. The **Sound** bank puts **Sound** on KNOB 1, choosing **Surf**
+or **Trees**, followed by the same Texture, Movement and Tone controls. Texture detunes its second
+partial and thickens the bed; Movement sets how slowly it drifts and how quickly the surf or gusts
+rise and fall; Tone darkens or brightens its low-pass. Surf is a pink-noise swell; Trees is a higher,
+rustling wind-through-leaves texture. It is internal only and feeds the same echo and reverb as the rest.
 
 ---
 
@@ -319,9 +325,9 @@ The top right of this page shows how much of the FM-1's time the sound takes (CP
 
 ![The Live page: Pad active and routed to the legacy layer, the event engine and USB; ACTIVITY 100, PROBABILITY 100, DENSITY 100, MOTION 100](img/screen-live.png "Live: the organisms")
 
-Press SEL from a sound page, or turn SELECT past Setup. The header shows the selected organism,
-whether it is active, and its routing. PRESETS picks the organism (on this page and Live 2 and
-Matrix); holding SELECT and turning does the same.
+Press SEL from a sound page other than Drone, or turn SELECT past Setup. The header shows the selected
+organism, whether it is active, and its routing. PRESETS picks the organism (on this page and Live 2 and
+Matrix); holding HOME and turning SELECT does the same.
 
 - **Activity** rests the organism at 0 and wakes it at 100. A resting organism still hears the
   others, but makes nothing of its own.
@@ -515,9 +521,10 @@ The defaults are Garden's; each piece has its own.
 | Drone | Texture | 0–100 | 45 |
 | Drone | Movement | 0–100 | 40 |
 | Drone | Tone | 0–100 | 50 |
+| Drone | Sound | Surf, Trees | Surf |
 | ALGORITHM | Mode | 8 modes, or Custom | Dorian |
 
-Drone Texture: 0 is a clean bed; 100 is strong detune plus pink-noise surf.
+Drone Texture: 0 is a clean bed; 100 is strong detune plus the selected noise texture (Surf or Trees).
 
 ---
 

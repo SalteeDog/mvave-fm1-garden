@@ -59,7 +59,7 @@ expect orgtrans 1
 tap SAVE
 reboot
 wait 300
-expect format 9
+expect format 10
 expect par28 30
 expect orgroute 7
 expect orgch 2
