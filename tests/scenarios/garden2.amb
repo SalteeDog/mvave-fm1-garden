@@ -11,9 +11,9 @@ expect org 0
 turn SELECT 1
 expect view 9
 expect par28 50
-turn K2 -20 60
+turn K1 -20 60
 expect par28 30
-turn K1 -40 60
+turn K2 -40 60
 expect orgevo 60
 # Route: the destination mask (default pad = legacy + event + USB)
 expect orgroute 7

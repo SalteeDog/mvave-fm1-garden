@@ -1,0 +1,31 @@
+# the Drone's third sound: wind with bird whistles, saved with the piece
+wait 3300
+turn SELECT 1 100
+expect view 1
+turn K1 25 60
+tap SEL
+expect dronebank 1
+spin K1 2
+expect drsound 2
+spin K2 15
+expect drtext 60
+spin K3 60
+expect drmove 100
+spin K4 5
+expect drtone 55
+tap SEL
+expect dronebank 0
+tap SAVE
+reboot
+wait 3300
+expect format 10
+expect view 0
+expect drone 25
+expect drtext 60
+expect drmove 100
+expect drtone 55
+expect drsound 2
+wait 1500
+expect birdcalls >0
+expect dronelevel >20
+shot drone_birds.png

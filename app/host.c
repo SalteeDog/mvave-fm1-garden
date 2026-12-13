@@ -4,7 +4,7 @@
  * "expect", its command, a reboot and the screen reader's dump.
  *
  * AMB-1's checks: playing frozen view piece pool dirty sixteenths ext pad_level bass_level chordroot chordN loopnotes
- * parN battery drone drtext drmove drtone drsound dronebank bellvoice bellstrike bellair bellbody (fm1-base's own:
+ * parN battery drone drtext drmove drtone drsound dronebank birdvoices birdcalls bellvoice bellstrike bellair bellbody (fm1-base's own:
  * store_writes clocks_out midi_out peak_db_max peak_db_min). Its commands: storev3 N..storev9 N (the project as
  * older formats wrote it, the playing piece's Pad at N); battery N (the battery read as N, plat.h's plat_battery:
  * -1..4; "battery off" the simulator's own, full). */
@@ -106,6 +106,10 @@ int app_expect(const char *what, int *got)
         g = proj.par[P_DRSOUND];
     else if (!strcmp(what, "dronebank"))
         g = ui.drone_bank;
+    else if (!strcmp(what, "birdvoices"))
+        g = en_drone_bird_voices();
+    else if (!strcmp(what, "birdcalls"))
+        g = en_drone_bird_calls();
     else if (!strncmp(what, "ixmode", 6) || !strncmp(what, "ixstr", 5) || !strncmp(what, "ixtime", 6)) {
         int at = atoi(what + (!strncmp(what, "ixmode", 6) ? 6 : !strncmp(what, "ixstr", 5) ? 5 : 6));
         int r = at / N_ORG, c = at % N_ORG;

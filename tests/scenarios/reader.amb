@@ -18,6 +18,9 @@ said DRONE SOUND
 spin K1 1
 wait 300
 said Sound Trees
+spin K1 1
+wait 300
+said Sound Birds
 tap SEL
 wait 300
 said DRONE

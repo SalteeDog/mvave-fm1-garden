@@ -20,7 +20,7 @@ turn K4 2 60
 expect orgclock 2
 # back to the organism bank
 tap SEL
-turn K1 -40 60
+turn K2 -40 60
 expect orgevo 60
 # the page menu: Live 2 -> Matrix -> Clock
 press SEL

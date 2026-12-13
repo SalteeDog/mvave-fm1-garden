@@ -84,6 +84,8 @@ float en_infl_sig(org_id_t org);               /* the activity it broadcasts (it
 int en_ev_voices(void);                        /* voices sounding in the event engine (for tests) */
 float en_drone_level(void);                    /* the drone's audible level, 0..1 */
 float en_drone_note(int i);                    /* a drone voice's MIDI note (for tests) */
+int en_drone_bird_voices(void);                /* bird whistles sounding (for tests) */
+int en_drone_bird_calls(void);                 /* bird calls started (for tests) */
 float en_pan(org_id_t org);                    /* its slow stereo walk, -1..1 (for tests) */
 void en_panic(void);                           /* everything quiet, now */
 void en_regrow(void);                          /* a new piece: fresh loops, the home chord */

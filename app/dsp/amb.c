@@ -32,7 +32,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Bass oct", -1, 1, 0},   {"Glide", 0, 100, 20},    {"Fifth", 0, 100, 35},
     {"Swing", 0, 100, 0},     {"Hats", 0, 100, 50},     {"Event", 0, 100, 50},
     {"Drone", 0, 100, 0},     {"Texture", 0, 100, 45},  {"Movement", 0, 100, 40}, {"Tone", 0, 100, 50},
-    {"Sound", 0, 1, 0},
+    {"Sound", 0, 2, 0},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -97,8 +97,10 @@ void en_param_text(int i, int v, char *b)
         s = ONOFF[v ? 1 : 0];
     else if (i == P_PADTONE)
         s = v ? "Voices" : "Rhodes";
-    else if (i == P_DRSOUND)
-        s = v ? "Trees" : "Surf";
+    else if (i == P_DRSOUND) {
+        static const char *const n[3] = {"Surf", "Trees", "Birds"};
+        s = n[(unsigned)v < 3u ? (unsigned)v : 0u];
+    }
     else if (i == P_MODE)
         s = EN_MODE_NAME[(unsigned)v < EN_NMODES ? v : 0];
     else if (i == P_ROOT)
@@ -910,14 +912,24 @@ typedef struct {
     float lp, gl, gr, a0, a1, lfo_amp;
 } drone_t;
 static drone_t drone[N_DRONE];
-enum { DRONE_SURF, DRONE_TREES };
+enum { DRONE_SURF, DRONE_TREES, DRONE_BIRDS };
 static float drone_vol, drone_tex, drone_move, drone_tone, drone_gate;
 static float drone_lfo_ph, drone_lfo_inc, drone_alpha;
 static uint8_t drone_sound, drone_sound_cur;
 static float drone_tex_fade = 1.0f;
 static float tree_hp[2], tree_lp[2], tree_hp_a, tree_lp_a, tree_amp;
-static float leaf_gust = 1.0f, leaf_gust_tgt = 1.0f, leaf_env, leaf_dec, leaf_gl = 1.0f, leaf_gr = 1.0f;
-static uint32_t leaf_gust_left, leaf_wait, leaf_rng = 0x9E3779B9u;
+static float leaf_gust = 1.0f, leaf_gust_tgt = 1.0f, leaf_env, leaf_peak, leaf_dec, leaf_att_inc;
+static float leaf_gl = 1.0f, leaf_gr = 1.0f;
+static uint32_t leaf_gust_left, leaf_wait, leaf_att_left, leaf_rng = 0x9E3779B9u;
+static float bird_hp[2], bird_lp[2], bird_hp_a, bird_lp_a, bird_wind_amp, bird_level;
+typedef struct {
+    float ph, inc, inc_step, env, env_inc, dec, amp, gl, gr;
+    uint32_t slope_left, att_left;
+    uint8_t on;
+} bird_t;
+enum { N_BIRD = 2 };
+static bird_t bird[N_BIRD];
+static uint32_t bird_next, bird_wait, bird_calls, bird_rng = 0x6D2B79F5u;
 static const float DRONE_PAN[N_DRONE] = {-0.5f, -0.15f, 0.15f, 0.5f};
 /* the surf: two decorrelated pink-noise streams under the bed, swelled slowly by Movement */
 static uint32_t surf_rng[2] = {0x1A2B3C4Du, 0x5E6F7A8Bu};
@@ -1700,7 +1712,10 @@ static void quiet(void)
     bass.amp = 0.0f;
     drone_gate = 0.0f;
     leaf_env = 0.0f;
+    leaf_att_left = 0;
     leaf_wait = 0;
+    for (i = 0; i < N_BIRD; i++)
+        bird[i].on = 0;
     ev_all_off(0xffu);                   /* the event engine, too */
     notes_off();
 }
@@ -1738,9 +1753,17 @@ void en_init(void)
     tree_hp[0] = tree_hp[1] = tree_lp[0] = tree_lp[1] = 0.0f;
     leaf_gust = leaf_gust_tgt = 1.0f;
     leaf_gust_left = leaf_wait = 0;
-    leaf_env = leaf_dec = 0.0f;
+    leaf_env = leaf_peak = leaf_dec = leaf_att_inc = 0.0f;
+    leaf_att_left = 0;
     leaf_gl = leaf_gr = 1.0f;
     leaf_rng = 0x9E3779B9u;
+    bird_hp[0] = bird_hp[1] = bird_lp[0] = bird_lp[1] = 0.0f;
+    for (i = 0; i < N_BIRD; i++)
+        bird[i].on = 0;
+    bird_next = 0;
+    bird_wait = (uint32_t)(0.35f * EN_SR);
+    bird_calls = 0;
+    bird_rng = 0x6D2B79F5u;
     for (i = 0; i < N_ORG; i++) {
         ev_div[i] = 0;
         legacy_gain[i] = 1.0f;
@@ -1952,16 +1975,69 @@ static uint32_t leaf_rand(void)
 
 static float leaf_frand(void) { return (float)(leaf_rand() >> 8) * (1.0f / 16777216.0f); }
 
+static uint32_t bird_rand(void)
+{
+    bird_rng = bird_rng * 1664525u + 1013904223u;
+    return bird_rng;
+}
+
+static float bird_frand(void) { return (float)(bird_rand() >> 8) * (1.0f / 16777216.0f); }
+
+static void bird_call(void)
+{
+    static const int STEP[6] = {-7, -2, 0, 2, 5, 7};
+    bird_t *v;
+    int ci, note0, note1, k;
+    float f0, f1, dur, p;
+    if (!gen_env.chord_n)
+        return;
+    ci = (int)(bird_frand() * (float)gen_env.chord_n);
+    note0 = 84 + gen_env.chord[ci] + (bird_frand() < 0.5f ? 0 : 12);
+    k = (int)(bird_frand() * 6.0f);
+    if (k > 5)
+        k = 5;
+    note1 = note0 + STEP[k];
+    if (note1 < 84)
+        note1 += 12;
+    if (note1 > 108)
+        note1 -= 12;
+    f0 = mtof((float)note0);
+    f1 = mtof((float)note1);
+    dur = 0.09f + 0.16f * bird_frand();
+    p = 1.6f * bird_frand() - 0.8f;
+    v = &bird[bird_next];
+    bird_next = (bird_next + 1u) % N_BIRD;
+    v->ph = 0.0f;
+    v->inc = f0 * (1.0f / EN_SR);
+    v->inc_step = ((f1 - f0) * (1.0f / EN_SR)) / (dur * EN_SR);
+    v->slope_left = (uint32_t)(dur * EN_SR);
+    v->env = 0.0f;
+    v->att_left = (uint32_t)(0.006f * EN_SR);
+    v->env_inc = 1.0f / (float)v->att_left;
+    v->dec = fm_expf(-6.9f / (dur * EN_SR));
+    v->amp = 0.8f + 0.2f * bird_frand();
+    v->on = 1;
+    bird_calls++;
+    pan_gains(p, &v->gl, &v->gr);
+}
+
 static void drone_texture_reset(void)
 {
+    int i;
     tree_hp[0] = tree_hp[1] = tree_lp[0] = tree_lp[1] = 0.0f;
     surf_hp[0] = surf_hp[1] = surf_lp[0] = surf_lp[1] = 0.0f;
-    leaf_env = 0.0f;
+    bird_hp[0] = bird_hp[1] = bird_lp[0] = bird_lp[1] = 0.0f;
+    leaf_env = leaf_peak = leaf_att_inc = 0.0f;
+    leaf_att_left = 0;
     leaf_gust = 1.0f;
     leaf_gust_tgt = 1.0f;
     leaf_gust_left = 0;
     leaf_wait = 0;
     leaf_gl = leaf_gr = 1.0f;
+    for (i = 0; i < N_BIRD; i++)
+        bird[i].on = 0;
+    bird_next = 0;
+    bird_wait = (uint32_t)(0.35f * EN_SR);
 }
 
 static void drone_texture_step(uint32_t n)
@@ -1979,24 +2055,36 @@ static void drone_texture_step(uint32_t n)
         if (drone_tex_fade > 1.0f)
             drone_tex_fade = 1.0f;
     }
-    if (drone_sound_cur != DRONE_TREES)
+    if (drone_sound_cur != DRONE_TREES && drone_sound_cur != DRONE_BIRDS)
         return;
     if (leaf_gust_left <= n) {
-        leaf_gust_tgt = 0.35f + 0.65f * leaf_frand();
-        leaf_gust_left = (uint32_t)((0.25f + 1.25f * leaf_frand()) * EN_SR);
+        leaf_gust_tgt = 0.50f + 0.50f * leaf_frand();
+        leaf_gust_left = (uint32_t)((0.40f + 1.40f * leaf_frand()) * EN_SR);
     } else {
         leaf_gust_left -= n;
     }
-    leaf_gust += (leaf_gust_tgt - leaf_gust) * fm_minf((float)n / (0.35f * EN_SR), 1.0f);
-    if (leaf_wait <= n) {
-        float iv = 0.06f + 0.40f * (1.0f - drone_move);
-        float p = 2.0f * leaf_frand() - 1.0f;
-        leaf_wait = (uint32_t)((iv + 0.20f * leaf_frand()) * EN_SR);
-        leaf_env = 0.35f + 0.65f * leaf_frand();
-        leaf_dec = fm_expf(-6.9f / ((0.02f + 0.05f * leaf_frand()) * EN_SR));
-        pan_gains(p, &leaf_gl, &leaf_gr);
+    leaf_gust += (leaf_gust_tgt - leaf_gust) * fm_minf((float)n / (0.50f * EN_SR), 1.0f);
+    if (drone_sound_cur == DRONE_TREES) {
+        if (leaf_wait <= n) {
+            float iv = 0.12f + 0.55f * (1.0f - drone_move);
+            float p = leaf_frand() - 0.5f;
+            leaf_wait = (uint32_t)((iv + 0.25f * leaf_frand()) * EN_SR);
+            leaf_peak = 0.20f + 0.45f * leaf_frand();
+            leaf_env = 0.0f;
+            leaf_att_left = (uint32_t)(0.010f * EN_SR);
+            leaf_att_inc = leaf_peak / (float)leaf_att_left;
+            leaf_dec = fm_expf(-6.9f / ((0.025f + 0.055f * leaf_frand()) * EN_SR));
+            pan_gains(p, &leaf_gl, &leaf_gr);
+        } else {
+            leaf_wait -= n;
+        }
     } else {
-        leaf_wait -= n;
+        if (bird_wait <= n) {
+            bird_call();
+            bird_wait = (uint32_t)((0.50f + 2.00f * (1.0f - 0.5f * drone_move) + 1.00f * bird_frand()) * EN_SR);
+        } else {
+            bird_wait -= n;
+        }
     }
 }
 
@@ -2022,6 +2110,12 @@ static void drone_control(uint32_t n)
                                 fm_clampf(1200.0f * fm_exp2f(4.0f * drone_tone), 1200.0f, 12000.0f) *
                                 (1.0f / EN_SR));
     tree_amp = 0.24f * drone_tex * drone_tex;
+    bird_hp_a = 1.0f - fm_expf(-FM_TWO_PI * 400.0f * (1.0f / EN_SR));
+    bird_lp_a = 1.0f - fm_expf(-FM_TWO_PI *
+                               fm_clampf(1500.0f * fm_exp2f(3.0f * drone_tone), 1200.0f, 8000.0f) *
+                               (1.0f / EN_SR));
+    bird_wind_amp = 0.14f * drone_tex * drone_tex;
+    bird_level = 0.24f * drone_tex;
     for (i = 0; i < N_DRONE; i++) {
         int ci = i % gen_env.chord_n;
         int target = 36 + gen_env.chord[ci] + (i >= gen_env.chord_n ? 12 : 0);   /* chord[] is pitch classes */
@@ -2064,12 +2158,17 @@ static void render_drone(uint32_t n)
     if (drone_tex_fade > 1e-6f && drone_tex > 0.0f) {
         const float base = drone_vol * drone_gate * drone_tex_fade;
         const int trees = drone_sound_cur == DRONE_TREES;
-        float *hp = trees ? tree_hp : surf_hp;
-        float *lp = trees ? tree_lp : surf_lp;
-        const float hp_a = trees ? tree_hp_a : surf_hp_a;
-        const float lp_a = trees ? tree_lp_a : surf_lp_a;
-        const float amp = trees ? tree_amp : surf_amp;
+        const int birds = drone_sound_cur == DRONE_BIRDS;
+        float *hp, *lp;
+        float hp_a, lp_a, amp;
         uint32_t j;
+        if (trees) {
+            hp = tree_hp, lp = tree_lp, hp_a = tree_hp_a, lp_a = tree_lp_a, amp = tree_amp;
+        } else if (birds) {
+            hp = bird_hp, lp = bird_lp, hp_a = bird_hp_a, lp_a = bird_lp_a, amp = bird_wind_amp;
+        } else {
+            hp = surf_hp, lp = surf_lp, hp_a = surf_hp_a, lp_a = surf_lp_a, amp = surf_amp;
+        }
         for (j = 0; j < n; j++) {
             float swell, leaf = 0.0f, shape0, shape1;
             surf_ph += surf_inc;
@@ -2077,13 +2176,21 @@ static void render_drone(uint32_t n)
                 surf_ph -= 1.0f;
             swell = 0.5f + 0.5f * sine(surf_ph);
             if (trees) {
-                swell = (0.30f + 0.70f * swell) * leaf_gust;
+                swell = (0.45f + 0.55f * swell) * leaf_gust;
                 leaf = leaf_env;
-                leaf_env *= leaf_dec;
-                if (leaf_env < 1e-5f)
-                    leaf_env = 0.0f;
-                shape0 = swell + 1.4f * leaf * leaf_gl;
-                shape1 = swell + 1.4f * leaf * leaf_gr;
+                if (leaf_att_left) {
+                    leaf_env += leaf_att_inc;
+                    if (--leaf_att_left == 0)
+                        leaf_env = leaf_peak;
+                } else {
+                    leaf_env *= leaf_dec;
+                    if (leaf_env < 1e-5f)
+                        leaf_env = 0.0f;
+                }
+                shape0 = swell + 0.8f * leaf * leaf_gl;
+                shape1 = swell + 0.8f * leaf * leaf_gr;
+            } else if (birds) {
+                shape0 = shape1 = (0.45f + 0.55f * swell) * leaf_gust;
             } else {
                 swell = 0.25f + 0.75f * swell * swell;      /* peaks: a wave breaking, then drawing back */
                 shape0 = shape1 = swell;
@@ -2099,6 +2206,41 @@ static void render_drone(uint32_t n)
                 else
                     mixr[j] += w;
                 rsend[j] += w * 0.35f;
+            }
+        }
+    }
+    if (drone_sound_cur == DRONE_BIRDS && drone_tex > 0.0f && drone_tex_fade > 1e-6f) {
+        const float bbase = drone_vol * drone_gate * drone_tex_fade * bird_level;
+        int b;
+        for (b = 0; b < N_BIRD; b++) {
+            bird_t *v = &bird[b];
+            uint32_t j;
+            if (!v->on)
+                continue;
+            for (j = 0; j < n; j++) {
+                float x = sine(v->ph) * v->env * v->amp * bbase;
+                mixl[j] += x * v->gl;
+                mixr[j] += x * v->gr;
+                rsend[j] += x * 0.35f;
+                esend[j] += x * 0.15f;
+                v->ph += v->inc;
+                if (v->ph >= 1.0f)
+                    v->ph -= 1.0f;
+                if (v->slope_left) {
+                    v->inc += v->inc_step;
+                    v->slope_left--;
+                }
+                if (v->att_left) {
+                    v->env += v->env_inc;
+                    if (--v->att_left == 0)
+                        v->env = 1.0f;
+                } else {
+                    v->env *= v->dec;
+                    if (v->env < 1e-4f) {
+                        v->on = 0;
+                        break;
+                    }
+                }
             }
         }
     }
@@ -2470,6 +2612,14 @@ float en_infl_sig(org_id_t og) { return (og < N_ORG) ? infl_sig[og] : 0.0f; }
 float en_pan(org_id_t og) { return (og < N_ORG) ? pans[og].v : 0.0f; }
 float en_drone_level(void) { return drone_vol * drone_gate; }
 float en_drone_note(int i) { return (i >= 0 && i < N_DRONE) ? drone[i].note : 0.0f; }
+int en_drone_bird_voices(void)
+{
+    int i, n = 0;
+    for (i = 0; i < N_BIRD; i++)
+        n += bird[i].on ? 1 : 0;
+    return n;
+}
+int en_drone_bird_calls(void) { return (int)bird_calls; }
 int en_ev_voices(void)
 {
     int i, n = 0;

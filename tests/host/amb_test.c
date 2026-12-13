@@ -638,7 +638,8 @@ int main(void)
     /* the drone's trees texture adds noise energy, and switching back to surf is clean */
     {
         char nm[10];
-        float hf_bed, hf_trees, hf_surf;
+        float hf_bed, hf_trees, hf_surf, hf_birds;
+        int calls0;
         en_init();
         en_set(P_PAD, 0);
         en_set(P_BELLS, 0);
@@ -657,6 +658,8 @@ int main(void)
         CHECK(!strcmp(nm, "Surf"), "the drone sound's first name is Surf (%s)", nm);
         en_param_text(P_DRSOUND, 1, nm);
         CHECK(!strcmp(nm, "Trees"), "the drone sound's second name is Trees (%s)", nm);
+        en_param_text(P_DRSOUND, 2, nm);
+        CHECK(!strcmp(nm, "Birds"), "the drone sound's third name is Birds (%s)", nm);
         en_play(1);
         bad = 0;
         run(0.2f);
@@ -671,6 +674,15 @@ int main(void)
         run(0.2f);
         hf_surf = hf_run(3.0f);
         CHECK(hf_surf > hf_bed * 2.0f, "the surf texture adds high-frequency energy (%f > %f)", (double)hf_surf,
+              (double)(hf_bed * 2.0f));
+        en_set(P_DRSOUND, 2);
+        en_set(P_DRMOVE, 100);
+        run(0.2f);
+        calls0 = en_drone_bird_calls();
+        hf_birds = hf_run(4.0f);
+        CHECK(en_drone_bird_calls() > calls0, "the birds texture schedules calls (%d -> %d)", calls0,
+              en_drone_bird_calls());
+        CHECK(hf_birds > hf_bed * 2.0f, "the birds texture adds high-frequency energy (%f > %f)", (double)hf_birds,
               (double)(hf_bed * 2.0f));
         CHECK(!bad, "NaN from the drone textures");
         CHECK(peak < 0.99f, "the drone textures stay bounded (peak %f)", (double)peak);

@@ -229,11 +229,11 @@ SEL + SELECT opens a page menu for any page if you'd rather jump than step.
 
 The drone is a sustained chord layer that follows the pad. At **Drone 0** it is silent. Raise it to
 bring in a low bed. The page has two banks; SEL switches them. The **Drone** bank has its level,
-**Texture**, **Movement** and **Tone**. The **Sound** bank puts **Sound** on KNOB 1, choosing **Surf**
-or **Trees**, followed by the same Texture, Movement and Tone controls. Texture detunes its second
+**Texture**, **Movement** and **Tone**. The **Sound** bank puts **Sound** on KNOB 1, choosing **Surf**,
+**Trees** or **Birds**, followed by the same Texture, Movement and Tone controls. Texture detunes its second
 partial and thickens the bed; Movement sets how slowly it drifts and how quickly the surf or gusts
-rise and fall; Tone darkens or brightens its low-pass. Surf is a pink-noise swell; Trees is a higher,
-rustling wind-through-leaves texture. It is internal only and feeds the same echo and reverb as the rest.
+rise and fall; Tone darkens or brightens its low-pass. Surf is a pink-noise swell; Trees is a higher, rustling wind-through-leaves texture;
+Birds is a band-passed wind with short, high whistles drawn from the chord. It is internal only and feeds the same echo and reverb as the rest.
 
 ---
 
@@ -343,9 +343,9 @@ Live 2 has two banks; SEL switches them. The header still shows the selected org
 
 **Organism** (the first bank):
 
-- **Evolution** sets how quickly the organism's habits change.
 - **Event** sets the level of the additive event engine. Each organism's Route decides whether it
   goes there.
+- **Evolution** sets how quickly the organism's habits change.
 - **Route** cycles the organism's destinations: the legacy layer, the event engine, USB, or any
   combination. The knob shows the mask and the USB channel.
 - **Seed** makes the organism reproducible. Turn it to browse deterministic variations (0 clears);
@@ -500,8 +500,8 @@ The defaults are Garden's; each piece has its own.
 | Live | Probability | 0–100 | 100 |
 | Live | Density | 0–100 | 100 |
 | Live | Motion | 0–100 | 100 |
-| Live 2 | Evolution | 0–100 | 100 |
 | Live 2 | Event | 0–100 | 50 |
+| Live 2 | Evolution | 0–100 | 100 |
 | Live 2 | Route | Legacy, event, USB, or any union | Pad/Bells: all; Bass/Pulse: legacy + USB |
 | Live 2 | Seed | 0 clears; 1–100 variations | clear |
 | Live 2 Space | Spread | 0–100 | Pad 100, Bells 85, Bass 30, Pulse 70 |
@@ -521,7 +521,7 @@ The defaults are Garden's; each piece has its own.
 | Drone | Texture | 0–100 | 45 |
 | Drone | Movement | 0–100 | 40 |
 | Drone | Tone | 0–100 | 50 |
-| Drone | Sound | Surf, Trees | Surf |
+| Drone | Sound | Surf, Trees, Birds | Surf |
 | ALGORITHM | Mode | 8 modes, or Custom | Dorian |
 
 Drone Texture: 0 is a clean bed; 100 is strong detune plus the selected noise texture (Surf or Trees).
