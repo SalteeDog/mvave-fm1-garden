@@ -1,7 +1,8 @@
 # Aspen Breeze's build settings (fm1-base's tools/build.py: ./build.sh)
 name = "Aspen"                 # the build's files: aspen.fwsc, aspen-X.Y.fwsc
 title = "Aspen Breeze"          # the name people see (the emulator page, firmware hubs)
-id_prefix = "FM-1_726"         # package identity: dev FM-1_72600, releases FM-1_726XXYYZZ (as Aspen Breeze 0.9)
+id_prefix = "FM-1_726"         # package identity prefix: dev FM-1_72600
+identity = "FM-1_7260908"      # release identity (FM-1_ and 3 to 8 digits); 0.9.8
 usb_manufacturer = "Aspen Breeze"
 usb_product = "Aspen Breeze FM-1"
 ble = false                    # Aspen Breeze never uses the radio

@@ -1,0 +1,10 @@
+{
+  "what": "A generative ambient instrument for the M-VAVE FM-1. Four independent organisms - Pad, Bells, Bass and Pulse - follow a chord and scale, listen to each other through a Matrix, and send events to a shared Event Engine. A drone and tape-like echo broaden the landscape.",
+  "author": "Kieran Walsh",
+  "kinds": ["synth"],
+  "devices": ["m-vave-fm-1"],
+  "play": "https://salteedog.github.io/mvave-fm1-garden/emu/",
+  "image": "docs/img/screen-garden.png",
+  "color": "#E0AD55",
+  "sounds": "none – all synthesised"
+}
