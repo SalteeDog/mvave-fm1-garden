@@ -1,8 +1,8 @@
 # Aspen Breeze's build settings (fm1-base's tools/build.py: ./build.sh)
 name = "Aspen"                 # the build's files: aspen.fwsc, aspen-X.Y.fwsc
 title = "Aspen Breeze"          # the name people see (the emulator page, firmware hubs)
-id_prefix = "FM-1_726"         # package identity prefix: dev FM-1_72600
-identity = "FM-1_7260908"      # release identity (FM-1_ and 3 to 8 digits); 0.9.8
+id_prefix = "FM-1_726"         # package identity prefix: dev FM-1_726
+identity = "FM-1_7260909"      # release identity (FM-1_ and 3 to 8 digits); 0.9.9
 usb_manufacturer = "Aspen Breeze"
 usb_product = "Aspen Breeze FM-1"
 ble = false                    # Aspen Breeze never uses the radio
@@ -15,7 +15,7 @@ o2 = ["dsp/amb.c"]             # the engine, at -O2
 tagline = "A generative ambient garden for the FM-1"
 repo = "https://github.com/SalteeDog/mvave-fm1-garden"
 licence = "MPL-2.0"
-credits = "AMB-1 was created by Charles Vestal; Aspen Breeze is developed by Kieran Walsh. Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
+credits = "Aspen Breeze is a fork of AMB-1. AMB-1 was created by Charles Vestal; Aspen Breeze is developed by Kieran Walsh. Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
 
 # firmware.json, for firmware hubs (fm1-base docs/FIRMWARE-JSON.md)
 author = "Kieran Walsh"
