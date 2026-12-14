@@ -7,9 +7,9 @@ developed by **Kieran Walsh**. It is built on
 [fm1-base](https://github.com/charlesvestal/fm1-base) and [felucca-bsp](https://github.com/hugelton/felucca-bsp)
 (`base/`, a git submodule), both MPL-2.0.
 
-Until 0.9, Aspen Breeze (formerly AMB-1) was GPL-3.0-only, built on Felucca's platform layer. That code is gone from this tree: the platform
-is fm1-base's now, and Aspen Breeze's own code (the engine, the UI, the pieces) is relicensed by its author. Aspen Breeze 0.9 (formerly AMB-1) and
-earlier stay under the GPL.
+AMB-1 releases through 1.2 (tags v0.9, v1.1 and v1.2) remain GPL-3.0-only. AMB-1 1.3 and later moved to
+fm1-base and are MPL-2.0; Aspen Breeze, forked from AMB-1 1.3.3, is MPL-2.0. The old GPL platform code is
+not in this tree.
 
 ## Where the code comes from
 

@@ -73,7 +73,7 @@ browser (the emulator); `web/app/build.sh` builds the engine alone into a web ap
   rhythms are Godfried Toussaint's reading of Bjorklund's algorithm. Aspen Breeze is built on
   [fm1-base](https://github.com/charlesvestal/fm1-base) and [felucca-bsp](https://github.com/hugelton/felucca-bsp),
   from [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita (Hügelton Instruments). The idea of running
-  FM-1 firmware in the browser comes from [Groove OS](https://www.groove-os.com/). MPL-2.0 (0.9 and earlier:
+  FM-1 firmware in the browser comes from [Groove OS](https://www.groove-os.com/). MPL-2.0 (AMB-1 through 1.2:
   GPL-3.0-only); see [LICENSING.md](LICENSING.md).
 
 M-VAVE and FM-1 are trademarks of their owners. Aspen Breeze is not affiliated with M-VAVE, Brian Eno or
