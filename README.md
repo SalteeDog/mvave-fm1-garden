@@ -9,7 +9,7 @@ the factory pieces each choose one. The optional Drone page adds an evolving low
 pink-noise surf, wind, or wind with bird whistles that follow the chord.
 
 Aspen Breeze is a fork of **AMB-1**, the generative ambient instrument created by **Charles Vestal**.
-It is maintained at [SalteeDog/mvave-fm1-garden](https://github.com/SalteeDog/mvave-fm1-garden).
+It is maintained on the [`generative-instrument` branch](https://github.com/SalteeDog/mvave-fm1-garden/tree/generative-instrument).
 
 Compared with AMB-1, Aspen Breeze adds the four-organism Layer Engine pages, a shared Event Tones
 engine, the Matrix interactions, per-organism routing, seeds and stereo placement, the Clock page
@@ -51,7 +51,7 @@ The [manual](https://salteedog.github.io/mvave-fm1-garden/manual/) has the rest.
 ## Building and testing
 
 Aspen Breeze is an app on [fm1-base](https://github.com/charlesvestal/fm1-base) (`base/`, a git submodule); clone with
-`--recursive`. The toolchain and prerequisites are in [BUILDING.md](BUILDING.md):
+`--recursive --branch generative-instrument`. The toolchain and prerequisites are in [BUILDING.md](BUILDING.md):
 
 ```
 sh tests/run_tests.sh                                  # the instrument, the app in a simulator, the web builds

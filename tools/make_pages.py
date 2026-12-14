@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Charles Vestal
 """Make the Aspen Breeze site for GitHub Pages (https://salteedog.github.io/mvave-fm1-garden/):
 
+Links to the source point at the generative-instrument branch.
+
   index.html                  what Aspen Breeze is, and the ways in: try, install, manual, download, source
   img/                        screenshots (docs/img)
   emu/                        Aspen Breeze in the browser (app/build/emu, from ./build.sh --web)
@@ -14,7 +16,7 @@
 
   tools/make_pages.py app/build/aspen-0.9.8.fwsc 0.9.8 OUT_DIR
 
-The package must be a release build (./build.sh --release X.Y): its identity, FM-1_7XXYYZZ, is what
+The package must be a release build (./build.sh --release X.Y): its identity, FM-1_726XXYYZZ, is what
 the installer checks the download against and what the FM-1 reports after the install."""
 import hashlib
 import html
@@ -30,7 +32,7 @@ BASE = SRC / "base"
 sys.path.insert(0, str(BASE / "tools"))
 from make_site import MBOOT_VERSION, product_of, read_conf, strip_module  # noqa: E402  (fm1-base's: the package format)
 
-REPO = "https://github.com/SalteeDog/mvave-fm1-garden"
+REPO = "https://github.com/SalteeDog/mvave-fm1-garden/tree/generative-instrument"
 
 LANDING = """<!doctype html>
 <html lang="en">
@@ -185,8 +187,9 @@ h2 { border-top-color: var(--hot); }
 def main(pkg, version, out):
     pkg, out = Path(pkg), Path(out)
     raw = pkg.read_bytes()
+    conf = read_conf(SRC / "app" / "fm1.toml")
     product = product_of(raw)
-    if not re.fullmatch(r"FM-1_7\d{6}", product):
+    if not re.fullmatch(re.escape(conf.get("id_prefix", "FM-1_0")) + r"\d{6}", product):
         raise SystemExit(f"{pkg}: identity {product!r}: make a release build (./build.sh --release X.Y)")
     if b"FELUCCA-LOADER-1" not in raw:
         raise SystemExit(f"{pkg}: no update loader in it")
@@ -197,7 +200,6 @@ def main(pkg, version, out):
         (out / d).mkdir(parents=True)
     shutil.copy(pkg, out / "firmware" / name)
     # the installer: fm1-base's page, filled in from app/fm1.toml
-    conf = read_conf(SRC / "app" / "fm1.toml")
     page = (BASE / "web" / "installer.html").read_text(encoding="utf-8")
     lib = "\n".join(strip_module((BASE / "web" / f).read_text(encoding="utf-8"))   # (fm1ota.js asks fm1ports.js's)
                     for f in ("fm1ports.js", "fm1pkg.js", "fm1ota.js"))

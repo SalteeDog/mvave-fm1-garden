@@ -39,7 +39,7 @@ On Linux x86-64 the toolchain runs natively and no container is needed.
 
 ```
 ./build.sh                    # app/build/aspen.fwsc
-./build.sh --release X.Y      # app/build/aspen-X.Y.fwsc, identity FM-1_7XXYYZZ
+./build.sh --release X.Y      # app/build/aspen-X.Y.fwsc, identity FM-1_726XXYYZZ
 ./build.sh --host             # the simulator: app/build/host/aspen_host
 ./build.sh --web              # the browser emulator: app/build/emu/
 web/app/build.sh              # the web app (the engine alone, for phone and desktop): app/build/app/
@@ -112,5 +112,5 @@ gh attestation verify "build/verify/aspen-${tag#v}.fwsc" --repo "$repo" \
 The same checks the `-app.bin`. `SHA256SUMS` comes with the downloads; a checksum alone proves nothing about where a
 package was built.
 
-A local release build (`./build.sh --release X.Y`, package `app/build/aspen-X.Y.fwsc`; its identity FM-1_7XXYYZZ is
+A local release build (`./build.sh --release X.Y`, package `app/build/aspen-X.Y.fwsc`; its identity FM-1_726XXYYZZ is
 what the installer checks) is still how to try one on the FM-1 before tagging.

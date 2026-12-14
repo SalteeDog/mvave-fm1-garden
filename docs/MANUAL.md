@@ -54,7 +54,7 @@ updater, M-UPGRADE, works too.
 
 Download the firmware file (for example `aspen-0.9.8.fwsc`) from the
 [releases page](https://github.com/SalteeDog/mvave-fm1-garden/releases), get the Aspen Breeze source from GitHub
-(`git clone --recursive https://github.com/SalteeDog/mvave-fm1-garden`), install Python 3 with
+(`git clone --recursive --branch generative-instrument https://github.com/SalteeDog/mvave-fm1-garden`), install Python 3 with
 `pip3 install mido python-rtmidi`, and run:
 
 ```
