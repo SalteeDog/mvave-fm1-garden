@@ -16,5 +16,5 @@
     "flash": ["856014", "B36014"],
     "features": ["usb-audio-in", "screen-reader"]
   },
-  "credits": "AMB-1 was created by Charles Vestal; Aspen Breeze is developed by Kieran Walsh. Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
+  "credits": "Aspen Breeze is a fork of AMB-1. AMB-1 was created by Charles Vestal; Aspen Breeze is developed by Kieran Walsh. Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
 }
