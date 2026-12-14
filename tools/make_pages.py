@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Charles Vestal
-"""Make the Aspen Breeze site for GitHub Pages (https://charlesvestal.github.io/fm1-amb/):
+"""Make the Aspen Breeze site for GitHub Pages (https://salteedog.github.io/mvave-fm1-garden/):
 
   index.html                  what Aspen Breeze is, and the ways in: try, install, manual, download, source
   img/                        screenshots (docs/img)
@@ -12,7 +12,7 @@
   manual/index.html, img/     the manual (fm1-base's tools/manual_html.py, from docs/MANUAL.md)
   firmware/aspen-VERSION.fwsc the package the installer writes; also the download
 
-  tools/make_pages.py app/build/aspen-1.0.fwsc 1.0 OUT_DIR
+  tools/make_pages.py app/build/aspen-0.9.8.fwsc 0.9.8 OUT_DIR
 
 The package must be a release build (./build.sh --release X.Y): its identity, FM-1_7XXYYZZ, is what
 the installer checks the download against and what the FM-1 reports after the install."""
@@ -30,7 +30,7 @@ BASE = SRC / "base"
 sys.path.insert(0, str(BASE / "tools"))
 from make_site import MBOOT_VERSION, product_of, read_conf, strip_module  # noqa: E402  (fm1-base's: the package format)
 
-REPO = "https://github.com/charlesvestal/fm1-amb"
+REPO = "https://github.com/SalteeDog/mvave-fm1-garden"
 
 LANDING = """<!doctype html>
 <html lang="en">
@@ -39,13 +39,13 @@ LANDING = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aspen Breeze · An ambient garden for the FM-1</title>
 <meta name="description" content="A generative ambient machine for the M-VAVE FM-1, inspired by Brian Eno's Music for Airports: breathing voices, bells on tape loops of unequal length, a slow tide.">
-<meta name="theme-color" content="#fdf9e4">
+<meta name="theme-color" content="#f7f2e8">
 <style>
-/* the colours of Ambient 1: Music for Airports (1978), as the manual: the page a shade lighter than the
-   cover's paper, so the screenshots (on that paper) stand out; the cover's paper for the cards */
-:root { --paper: #fdf9e4; --sheet: #f6eeb5; --green-1: #d0dc92; --green-3: #9cb16f; --river: #85c3c1; --river-2: #3b7470;
-        --ink: #1d1b02; --muted: #49451f; --rule: #c2ce7f; color-scheme: light; }
-/* --river-2 and --muted a shade darker than the cover's, so text in them reads (4.5:1 on the paper and the cards) */
+/* Aspen Breeze's own palette: birch paper, aspen-leaf green, autumn amber and ink; distinct from AMB-1's
+   Ambient 1 paper, moss and river colours */
+:root { --paper: #f7f2e8; --sheet: #e8ddc8; --leaf: #cfe0b9; --amber: #e0ad55; --amber-2: #8a5418;
+        --ink: #20312a; --muted: #4f6256; --rule: #c9b99d; color-scheme: light; }
+/* --amber-2 and --muted are dark enough for text on the paper and the cards (4.5:1 or better) */
 body { background: var(--paper); color: var(--ink); margin: 0; padding-inline: 16px; padding-block: 48px 64px;
        font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; }
 main { max-width: 42rem; margin: 0 auto; }
@@ -58,18 +58,19 @@ h2 { font-size: 1.1rem; font-weight: 400; text-transform: uppercase; letter-spac
 .shots img { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--ink); }
 .ways { display: grid; gap: 10px; margin: 0 0 1rem; }
 .ways a { display: block; text-decoration: none; color: var(--ink); background: var(--sheet); border: 1px solid var(--ink); padding: 12px 16px; }
-.ways a:first-child { background: var(--river); }
-.ways a:hover, .ways a:focus-visible { background: var(--green-1); }
+.ways a:first-child { background: var(--amber); }
+.ways a:hover, .ways a:focus-visible { background: var(--leaf); }
 .ways a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .ways strong { font-weight: 400; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .05em; display: block; }
 .ways span { color: var(--muted); font-size: .95rem; }
+.ways a:first-child span { color: var(--ink); }
 .ways em.v { font-style: normal; text-transform: none; letter-spacing: 0; }
 ul.garden { padding-left: 1.2rem; margin: 0 0 1rem; }
 ul.garden li { margin: 0 0 .4rem; }
-ul.garden li::marker { color: var(--river-2); }
+ul.garden li::marker { color: var(--amber-2); }
 p.small { color: var(--muted); font-size: .9rem; }
-a { color: var(--ink); text-decoration-color: var(--river-2); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a { color: var(--ink); text-decoration-color: var(--amber-2); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 code { font-size: .9em; }
 </style>
 </head>
@@ -82,9 +83,9 @@ it on and it starts playing by itself. You don't perform it so much as tend it: 
 notes out, put them back, and let it grow.</p>
 <div class="shots">
   <img src="img/screen-splash.png" width="240" height="240" alt="Aspen Breeze's startup screen">
-  <img src="img/screen-garden.png" width="240" height="240" alt="Aspen Breeze's screen: the garden at dusk, the chord Dm7, the flock, the level bars and the pulse rings">
+  <img src="img/screen-garden.png" width="240" height="240" alt="Aspen Breeze's screen: Immortality on the Landscape page at dusk, the chord Dm7, the flock, the level bars and the pulse rings">
   <img src="img/screen-live2-space.png" width="240" height="240" alt="Aspen Breeze's Live 2 Space bank: Spread, Wander, USB channel and division">
-  <img src="img/screen-voices.png" width="240" height="240" alt="Aspen Breeze's screen: the piece Voices, F Aeolian, the chord Fm7">
+  <img src="img/screen-voices.png" width="240" height="240" alt="Aspen Breeze's screen: the piece Identity, F Lydian, the chord FM7, the sung Voices">
 </div>
 <nav class="ways" aria-label="Get Aspen Breeze">
   <a href="emu/"><strong>Try it in the browser</strong><span>Listen right here, and play it with a mouse, a touch screen or the keyboard. It runs the same code as the FM-1, so you don't need one.</span></a>
@@ -104,17 +105,31 @@ notes out, put them back, and let it grow.</p>
 </ul>
 <p>Choose from eight pieces, and each one remembers how you left it. The keys are the scale: press one to take
 its note out or put it back. A slow tide between sparse and full, with rests now and then, keeps it moving for
-hours. The bells have five instruments, and an optional drone layer grows a low bed under the chord.</p>
+hours. The bells have five instruments, and the factory pieces each choose one. An optional drone layer grows a low bed under the chord.</p>
+<p><b>New in Aspen Breeze:</b> four organisms with their own routings, seeds and stereo placement on the
+Layer Engine pages; a shared Event Tones engine; Matrix interactions; the Clock page; and the Drone layer.
+The <a href="manual/#s2">manual's What's new section</a> lists them all.</p>
 <p class="small">To go back to the official firmware, use "Back to the stock firmware" in the installer, or
 M-VAVE's own updater, M-UPGRADE, from <a href="https://www.m-vave.com/download">m-vave.com/download</a>.
 M-VAVE and FM-1 are trademarks of their owners. Aspen Breeze is not affiliated with M-VAVE or Brian Eno.
 AMB-1, the instrument Aspen Breeze grew from, was created by Charles Vestal; Aspen Breeze is developed by
-Charles Vestal and Kieran Walsh. Aspen Breeze is the new name for AMB-1; the repository and Pages URL still
-say fm1-amb.</p>
+Kieran Walsh. Aspen Breeze is a fork of AMB-1, maintained at SalteeDog/mvave-fm1-garden.</p>
 </main>
 </body>
 </html>
 """
+
+# The manual is fm1-base's page; this restyle gives Aspen Breeze its own palette, distinct from AMB-1's
+# Ambient 1 paper/moss/river scheme. The selectors are fm1-base's, only the colours change.
+MANUAL_THEME = """<meta name="theme-color" content="#f7f2e8">
+<style>
+:root {
+  --paper: #f7f2e8; --sheet: #e8ddc8; --rule: #c9b99d; --ink: #20312a; --muted: #4f6256;
+  --hot: #b3671c; --hot-t: #f2dfc2; --cool: #6d8b5a; --cool-t: #dfe7cf;
+  --hot-ink: #7c4918;
+}
+body { background: var(--paper); }
+</style>"""
 
 
 def main(pkg, version, out):
@@ -159,6 +174,11 @@ def main(pkg, version, out):
     subprocess.run([sys.executable, str(BASE / "tools" / "manual_html.py"), str(SRC / "docs" / "MANUAL.md"),
                     str(out / "manual" / "index.html"), "--name", "Aspen Breeze", "--repo", REPO,
                     "--tagline", conf.get("tagline", "")], check=True, capture_output=True)
+    manual = out / "manual" / "index.html"
+    page = manual.read_text(encoding="utf-8")
+    if "</head>" not in page:
+        raise SystemExit(f"{manual}: no </head>")
+    manual.write_text(page.replace("</head>", MANUAL_THEME + "</head>", 1), encoding="utf-8")
     shutil.copytree(SRC / "docs" / "img", out / "manual" / "img")
     # the landing page and its screenshots
     shutil.copytree(SRC / "docs" / "img", out / "img")

@@ -1,4 +1,4 @@
-# GARDEN — Hardware and Development Constraints
+# Aspen Breeze (GARDEN) — Hardware and Development Constraints
 
 ## Target
 

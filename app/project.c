@@ -14,10 +14,16 @@ static int global_par(int p) { return p == P_TUNE || p == P_MIDI; }
 /* the parameter count before the event-engine level (format 6 and earlier) */
 #define V45_NPARAMS 28
 
+/* the factory pieces' bell instrument, so the eight recipes do not all use Bell */
+static const uint8_t PIECE_BELL_VOICE[NPIECES] = {
+    BELL_FM, BELL_WOOD, BELL_GLASS, BELL_GLASS, BELL_WOOD, BELL_VIBES, BELL_PLUCK, BELL_VIBES
+};
+
 static void recipe(int i, slot_t *s)                           /* a piece's recipe: settings + its garden */
 {
     en_piece(i, s->par, &s->pool);
     gen_org_defaults_out(s->org, s->org_seed);
+    s->org[ORG_BELLS].bell_voice = PIECE_BELL_VOICE[i];        /* its Bells Voice, not the shared default */
     gen_ix_defaults_out(s->ix);
 }
 
@@ -635,6 +641,7 @@ void project_piece_reset(void)
 {
     slot_t s;
     recipe(proj.piece, &s);
+    proj.slot[proj.piece] = s;          /* the recipe is the piece from now on, not just its parameters */
     take(&s);
 }
 

@@ -1,4 +1,4 @@
-# GARDEN — Development Roadmap
+# Aspen Breeze (GARDEN) — Development Roadmap
 
 The roadmap is staged. Each phase requires inspection, a plan, explicit approval before source edits, and reported tests/results. Phase completion does not automatically authorize the next phase.
 
@@ -116,16 +116,17 @@ Acceptance criteria will be written and approved before work begins.
 
 Release 1 and release 2 of the controls/routing/clock plan are implemented on `generative-instrument`:
 
-- **Project format 11** saves each piece's five organism controls, destination mask, USB channel, clock
-  division, transport mode, 32-bit seed, stereo spread/wander, bell character, drone and Event Tones
-  settings, and the 4 x 4 interaction matrix. Formats 3-11 migrate; the old parameters and pools are kept.
+- **Project format 12** saves each piece's five organism controls, Event Send, destination mask, USB channel,
+  clock division, transport mode, 32-bit seed, stereo spread/wander, bell character, drone and Event Tones
+  settings, and the 4 x 4 interaction matrix. Formats 3-11 migrate; the old parameters and pools are kept,
+  and a format-11 piece gains Event Send at its default of 100.
 - **Routing** is a destination mask: the legacy layer (`DEST_LEGACY`), the additive event engine
   (`DEST_EVENT`) and USB (`DEST_USB`). `DEST_INTERNAL` remains an alias for legacy + event. USB channels
   are 1-16 and saved per organism.
 - **Event engine**: a 12-voice additive sine bank fed by the routed events, with its own level
   (`P_EVENT`, default 50). The legacy pad/bells/bass/pulse render paths are unchanged and fade out when
   their `DEST_LEGACY` bit is cleared; generation continues so the event engine and USB still receive.
-- **UI**: Layer Engine keeps Activity/Probability/Density/Motion; Layer Engine 2 adds Evolution, Event level, Route and
+- **UI**: Layer Engine keeps Activity/Probability/Density/Motion; Layer Engine 2 adds Ev Send, Evolution, Route and
   Seed; the Matrix page edits the selected listener's four source relationships (mode/strength/timing);
   the Clock page sets each organism's event-engine division and transport.
 - **Interactions**: all seven modes are present. Imitate/complement/avoid/reinforce/compete act at control
@@ -133,8 +134,8 @@ Release 1 and release 2 of the controls/routing/clock plan are implemented on `g
 - **Event Tones**: the shared event layer has Level, Timbre, Shape and Tone; defaults preserve the
   original sine voice. A dedicated Event Tones page edits it, while each organism's **Ev Send** sets
   its contribution without affecting generation or Matrix relationships.
-- **Bells and drone**: the bells have five saved instruments (Bell, Glass, Wood, Pluck, Vibes) and a
-  SEL second bank for Strike, Air and Body; a piece-level Drone page adds an optional evolving low bed
+- **Bells and drone**: the bells have five saved instruments (Bell, Glass, Wood, Pluck, Vibes), the factory
+  pieces each choose one, and a SEL second bank gives Strike, Air and Body; a piece-level Drone page adds an optional evolving low bed
   that follows the chord, feeds the echo and reverb, and has a SEL second bank with a Surf/Wind/Birds noise
   texture, saved as `P_DRSOUND`.
 - **Seeds**: a per-organism seed is saved with the piece; changing it resets that organism's RNG, note
@@ -145,13 +146,13 @@ Release 1 and release 2 of the controls/routing/clock plan are implemented on `g
   bass, pulse and the event-engine voices all move; Layer Engine 2's Space bank edits the selected organism's
   Spread, Wander, USB channel and event-clock division.
 - **Pieces**: eight factory recipes are saved in the project. Additional user-defined pieces are
-  deferred to Phase 4; the flash store has room for roughly 40 format-10 slots.
+  deferred to Phase 4; the flash store has room for roughly 40 format-12 slots.
 - **Controls pass**: SELECT wraps at both ends, so every page is one turn away; SEL jumps to Layer Engine from the
   sound pages other than Drone; SEL + SELECT opens a page menu for any page; SEL switches Layer Engine 2's
   Organism/Space banks (Space carries Spread, Wander, USB channel and event-clock division) and the
   Drone's two banks; the Matrix grid shows the field
   being edited; the Route knob steps a musical order so a turn away from "everything" never lands on
-  "off"; and the pan movement field is called Wander so it does not collide with the Garden's chord Drift.
+  "off"; and the pan movement field is called Wander so it does not collide with the Landscape's chord Drift.
 
 **Compatibility note:** the new defaults add the event engine to the pad and bells and stereo movement,
 and change the out-of-box sound. Projects from formats 3-9 keep their parameters and pools, but gain the new

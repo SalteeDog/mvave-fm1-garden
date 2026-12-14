@@ -13,27 +13,28 @@ it: pick a piece and a scale, take notes out, put them back, and let it grow.
 ## Contents
 
 1. Install
-2. Getting started
-3. Controls
-4. The screen
-5. The garden
-6. The pieces
-7. The pages
-8. MIDI
-9. Saving
-10. Troubleshooting
-11. Parameters
-12. Credits
+2. What's new in Aspen Breeze
+3. Getting started
+4. Controls
+5. The screen
+6. The garden
+7. The pieces
+8. The pages
+9. MIDI
+10. Saving
+11. Troubleshooting
+12. Parameters
+13. Credits
 
 ---
 
 ## 1. Install
 
-To try Aspen Breeze first, open the [Aspen Breeze emulator](https://charlesvestal.github.io/fm1-amb/emu/). It runs
+To try Aspen Breeze first, open the [Aspen Breeze emulator](https://salteedog.github.io/mvave-fm1-garden/emu/). It runs
 the same code in your browser, with sound, and you can play it with a mouse, a touch screen or the
 keyboard.
 
-To install it, open the [web installer](https://charlesvestal.github.io/fm1-amb/install/) in Chrome
+To install it, open the [web installer](https://salteedog.github.io/mvave-fm1-garden/install/) in Chrome
 or Edge. Connect the FM-1 with a USB data cable and press Install. Don't unplug it while it's
 writing. When it's done, the FM-1 restarts into Aspen Breeze.
 
@@ -46,24 +47,57 @@ updater, M-UPGRADE, works too.
 
 <details><summary>Install from the command line</summary>
 
-Download the firmware file (for example `aspen-1.0.fwsc`) from the
-[releases page](https://github.com/charlesvestal/fm1-amb/releases), get the Aspen Breeze source from GitHub
-(`git clone --recursive https://github.com/charlesvestal/fm1-amb`), install Python 3 with
+Download the firmware file (for example `aspen-0.9.8.fwsc`) from the
+[releases page](https://github.com/SalteeDog/mvave-fm1-garden/releases), get the Aspen Breeze source from GitHub
+(`git clone --recursive https://github.com/SalteeDog/mvave-fm1-garden`), install Python 3 with
 `pip3 install mido python-rtmidi`, and run:
 
 ```
-python3 base/tools/fm1_install.py aspen-1.0.fwsc
+python3 base/tools/fm1_install.py aspen-0.9.8.fwsc
 ```
 
 </details>
 
 ---
 
-## 2. Getting started
+## 2. What's new in Aspen Breeze
+
+Aspen Breeze starts from AMB-1's four layers, pieces, scale, effects and screen reader. It adds:
+
+- **Layer Engine pages.** Each of the four organisms (Pad, Bells, Bass and Pulse) has **Activity**,
+  **Probability**, **Density** and **Motion**. Layer Engine 2 adds **Ev Send**, **Evolution**,
+  **Route** and **Seed**, and its Space bank adds **Spread**, **Wander**, **USB ch** and an
+  event-clock **Division**. Reach them with SEL from a sound page, or turn SELECT past Setup.
+- **A shared event engine.** Organisms can send events to an additive layer with its own **Event
+  Tones** page: **Level**, **Timbre**, **Shape** and **Tone**. Each organism's **Ev Send** sets how
+  much it contributes, and its **Route** chooses the legacy layer, the event engine, USB, or any
+  combination.
+- **Organism interactions.** The **Matrix** page lets each organism listen to the other three, with
+  **Strength** and **Timing**. The modes are Imitate, Complement, Avoid, Reinforce, Compete,
+  Synchronize and Respond. Replies can also return over USB on the listening organism's channel.
+- **The Drone layer.** A fifth, sustained layer follows the chord, with **Texture**, **Movement** and
+  **Tone**, and a choice of **Surf**, **Wind** or **Birds**. It feeds the same echo and reverb as the
+  rest of the instrument.
+- **Five bell instruments.** The Bells Voice bank adds **Bell**, **Glass**, **Wood**, **Pluck** and
+  **Vibes**, with **Strike**, **Air** and **Body**, saved with the piece. The factory pieces each choose their
+  own voice.
+- **Seeds and stereo placement.** Each organism can be made reproducible with a **Seed**;
+  **Spread** and **Wander** place it in the stereo field.
+- **The Clock page.** It sets each organism's event-engine **Division** and **Transport** together.
+- **New pieces and the Landscape page.** The Garden page is now **Landscape**, and the eight factory
+  pieces are new: Immortality, Nostalgia, Identity, Mirror, Stalker, Coast, Slowness and 50 Miles,
+  ranging from dark to soothing to uplifting.
+- **Everything is saved.** A save includes the organisms' behaviour, routing, channels, clocks, seeds
+  and stereo places, the interaction matrix and the new layers, as well as the original knobs and
+  scale.
+
+---
+
+## 3. Getting started
 
 Aspen Breeze starts playing as soon as you switch it on. Try this:
 
-1. **Listen.** The first piece, Garden, is playing in D Dorian, with the pad, bells, bass and a
+1. **Listen.** The first piece, Immortality, is playing in D Dorian, with the pad, bells, bass and a
    soft pulse. Turn MASTER to set the volume.
 2. **Try another piece.** Turn PRESETS. Each of the eight pieces has its own key, tempo, sounds
    and amount of movement.
@@ -87,7 +121,7 @@ To find out what a button does, hold it for a second to see a card. Let go and n
 
 ---
 
-## 3. Controls
+## 4. Controls
 
 The drawing at the top shows every control. Here they are in more detail.
 
@@ -97,12 +131,12 @@ The drawing at the top shows every control. Here they are in more detail.
 | PLAY | Grows or rests the garden. Aspen Breeze starts growing by itself when you switch it on. When it rests, the sounds slowly fade out and the reverb rings away. PLAY is lit green while it grows. |
 | REC | Freezes the chord. The reverb rings on forever, while the bells and pulse go on dry above it. Press REC again to thaw. It's lit while frozen. |
 | EDIT | Moves to the next chord at the start of the next bar, or right away while resting. |
-| HOME | Opens the Garden page, for the whole garden. |
+| HOME | Opens the Landscape page, for the whole garden. |
 | ENV · ARP · LFO · SEQ | Open the layers' pages: Pad, Bells, Bass and Pulse. |
 | FX · GLO | Open the Space and Setup pages. The lit button shows which page you're on. |
 | SELECT | Turns to the previous or next page; the ends wrap. Hold HOME and turn SELECT for the tempo, or on Layer Engine, Layer Engine 2 and Matrix for the selected organism. With SEL held, SELECT is a page menu: turn to any page and let go. |
 | ALGORITHM | Picks the mode: Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, or pentatonic major or minor. On Layer Engine it cycles the selected organism's routing. |
-| PRESETS | Picks the piece (see [The pieces](#s6)); on Layer Engine, Layer Engine 2 and Matrix it picks the selected organism instead. |
+| PRESETS | Picks the piece (see [The pieces](#s7)); on Layer Engine, Layer Engine 2 and Matrix it picks the selected organism instead. |
 | SEL | On a sound page other than Drone, opens the Layer Engine pages. On Layer Engine 2, Drone and Bells it switches the knob bank; on Matrix and Clock it changes the page's field. |
 | KNOB 1–4 | Set the four values on the screen. A few clicks always move one step at a time, and a quick turn speeds up, so half a turn sweeps the whole range. |
 | OCT− / OCT+ | Move the bells down or up an octave, up to two either way, from any page. |
@@ -116,11 +150,11 @@ A key, a knob or another button puts the card away, and letting go does nothing 
 
 ---
 
-## 4. The screen
+## 5. The screen
 
 ![The startup screen: Aspen Breeze over the aspen trees](img/screen-splash.png "The startup screen")
-![The Garden page at dusk: Garden, D Dorian, tempo 72; the chord Dm7 in the middle of the flock, the five level bars on the left and the pulse rings on the right; TEMPO 72, EVOLVE 35, MOTION 50, DRIFT 39s](img/screen-garden.png "The Garden page (HOME)")
-![The Pad page of the piece Voices: F Aeolian, tempo 56, the chord Fm7; LEVEL 85, SWELL 70, BRIGHT 67, COLOUR Voices](img/screen-voices.png "Voices, a piece with only the sung pad and a bass")
+![The Landscape page at dusk: Immortality, D Dorian, tempo 72; the chord Dm7 in the middle of the flock, the five level bars on the left and the pulse rings on the right; TEMPO 72, EVOLVE 35, MOTION 50, DRIFT 39s](img/screen-garden.png "The Landscape page (HOME)")
+![The Pad page of the piece Identity: F Lydian, tempo 84, the chord FM7; LEVEL 85, SWELL 65, BRIGHT 60, COLOUR Voices](img/screen-voices.png "Identity, a piece with the sung pad")
 
 - The top line shows the piece, its root and its mode. On the right are a slow beat light (a play
   triangle while resting), the tempo (EXT when it follows MIDI clock), a dot when there are unsaved
@@ -139,13 +173,13 @@ A key, a knob or another button puts the card away, and letting go does nothing 
   for each knob. Each value has a dial (or, for a switch, its positions). The one you're turning
   lights up.
 
-![The Space page with ECHO TIME lit as it turns, set to 2 bars; ECHO 45, REVERB 65, SIZE 80](img/screen-turning.png "Turning Echo time on the Space page")
+![The Space page with ECHO TIME lit as it turns, set to 2 bars; ECHO 40, REVERB 75, SIZE 82](img/screen-turning.png "Turning Echo time on the Space page")
 
 ---
 
-## 5. The garden
+## 6. The garden
 
-Aspen Breeze grows four layers from one scale and one chord.
+Aspen Breeze grows four organisms from one scale and one chord, with the drone as an optional fifth layer.
 
 - The **pad** is four breathing voices. Each one swells in, hangs and fades on its own cycle. The
   cycles have different lengths, around 11 to 19 seconds at first, like the tape loops of "2/1".
@@ -180,39 +214,40 @@ Two things move over it all:
 
 ---
 
-## 6. The pieces
+## 7. The pieces
 
 Turn PRESETS to choose one of eight pieces. Each piece is a recipe for the whole garden: the
 layers, the sounds, the tempo, key and mode, how busy it is and how far it moves. Each one
 remembers how you left it. To put the piece you're on back to its recipe, hold SAVE for 1.5 s.
-Tune, MIDI out and Lights are shared by all the pieces.
+Tune, MIDI out and Lights are shared by all the pieces. The set ranges from dark to soothing to
+uplifting, and several pieces bring in the Drone and Event Tones layers.
 
 | Piece | What it is |
 |---|---|
-| **Garden** | D Dorian, 72: everything, gently. Rhodes. |
-| **Departures** | C# Ionian, 60: soft, slowed-piano bells an octave down over a quiet Rhodes, as "1/1". |
-| **Voices** | F Aeolian, 56: only the sung voices on unequal loops and a low bass, as "2/1". |
-| **Afternoon** | G Lydian, 84: a bright Rhodes, busier bells, a light pulse. |
-| **Night Bus** | A Aeolian, 96: the pulse forward, metallic bells, short echoes. |
-| **Shoreline** | E pentatonic major, 64: dark, round bells lost in long echoes, as "2/2". |
-| **Glass** | Eb pentatonic minor, 76: clangy bells an octave up, dense. |
-| **Drone** | E pentatonic minor, 80: a low, slowly moving drone under a quiet garden; Texture and Movement high. |
+| **Immortality** | D Dorian, 72: bright and hopeful. A warm Rhodes, Bell voices and a light pulse. |
+| **Nostalgia** | Bb Aeolian, 56: sad and distant. Wood bells, long echoes, a Wind drone and dark Event Tones. |
+| **Identity** | F Lydian, 84: Glass bells, the sung Voices, a busy pulse and a bright event layer. |
+| **Mirror** | G Mixolydian, 100: Glass bells an octave up and a shimmering event layer. |
+| **Stalker** | F# Phrygian, 64: dark and tense. Wood bells, a low bass, a slow Wind drone and dark Event Tones. |
+| **Coast** | A pentatonic major, 68: soothing. Vibes bells, a Surf drone, long echoes and sparse bells. |
+| **Slowness** | Eb pentatonic minor, 44: very slow. Pluck bells, long swells and bird whistles in the drone. |
+| **50 Miles** | E Ionian, 112: uplifting. Vibes bells, a forward pulse and a lively event layer. |
 
 ---
 
-## 7. The pages
+## 8. The pages
 
-Each layer has its own page and its own button, with four values on KNOB 1–4. On these seven sound
-pages KNOB 1 is the layer's level (the Drone's Sound bank puts its Sound selector there). Turn SELECT
-to step through the pages in this order: Garden, Drone, Pad, Bells,
-Bass, Pulse, Space, Setup, then the garden's Layer Engine, Layer Engine 2, Matrix, Clock and Event Tones pages. Drone,
-Event Tones and the last four have no button of their own: press SEL from a sound page other than Drone
-to jump to Layer Engine, or keep turning SELECT.
-SEL + SELECT opens a page menu for any page if you'd rather jump than step.
+Each of the four organisms has its own page and its own button, with four values on KNOB 1–4. On the
+layer pages KNOB 1 is the layer's level (the Drone's Sound bank puts its Sound selector there). Turn
+SELECT to step through the pages in this order: Landscape, Drone, Pad, Bells, Bass, Pulse, Space, Setup,
+then the garden's Layer Engine, Layer Engine 2, Matrix, Clock and Event Tones pages. Drone, Event Tones
+and the last four have no button of their own: press SEL from a sound page other than Drone to jump to
+Layer Engine, or keep turning SELECT. SEL + SELECT opens a page menu for any page if you'd rather jump
+than step.
 
-### HOME: Garden
+### HOME: Landscape
 
-![The Garden page: TEMPO 72, EVOLVE 35, MOTION 50, DRIFT 39s](img/screen-garden.png "The Garden page")
+![The Landscape page: TEMPO 72, EVOLVE 35, MOTION 50, DRIFT 39s](img/screen-garden.png "The Landscape page")
 
 - **Tempo** goes from 30 to 120. You can also hold HOME and turn SELECT from any page.
 - **Evolve** sets how restless the garden is. At 0, the loops repeat exactly. Turn it up, and now
@@ -239,7 +274,7 @@ Birds is a band-passed wind with short, high whistles drawn from the chord. It i
 
 ### ENV: Pad
 
-![The Pad page: LEVEL 60, SWELL 60, BRIGHT 40, COLOUR Rhodes](img/screen-pad.png "The Pad page")
+![The Pad page: LEVEL 60, SWELL 68, BRIGHT 55, COLOUR Rhodes](img/screen-pad.png "The Pad page")
 
 - **Level** sets the pad's volume.
 - **Swell** sets how long the voices breathe, from a few seconds to about half a minute.
@@ -249,7 +284,7 @@ Birds is a band-passed wind with short, high whistles drawn from the chord. It i
 
 ### ARP: Bells
 
-![The Bells page: LEVEL 65, DENSITY 40, TONE 50, OCTAVE 0](img/screen-bells.png "The Bells page")
+![The Bells page: LEVEL 70, DENSITY 45, TONE 65, OCTAVE 0](img/screen-bells.png "The Bells page")
 
 - **Level** sets the bells' volume.
 - **Density** sets how many notes each loop holds, from none at 0 to five at the top. You'll hear
@@ -274,7 +309,7 @@ Vibes; **Strike** goes from a hard strike to a soft one; **Air** adds a short no
 
 ### SEQ: Pulse
 
-![The Pulse page: LEVEL 40, HITS 35, SWING 50%, HATS 50](img/screen-pulse.png "The Pulse page")
+![The Pulse page: LEVEL 35, HITS 30, SWING 50%, HATS 45](img/screen-pulse.png "The Pulse page")
 
 - **Level** sets the pulse's volume.
 - **Hits** sets how many beats the three rings play. At 0, there's no pulse.
@@ -283,7 +318,7 @@ Vibes; **Strike** goes from a hard strike to a soft one; **Air** adds a short no
 
 ### FX: Space
 
-![The Space page: ECHO 45, ECHO TIME 1 bar, REVERB 65, SIZE 80](img/screen-space.png "The Space page")
+![The Space page: ECHO 40, ECHO TIME 1 bar, REVERB 75, SIZE 82](img/screen-space.png "The Space page")
 
 - **Echo** sets how much goes to the echoes.
 - **Echo time** sets the tape loop's length: a dotted quarter, a half, a dotted half, or 1, 2 or 4
@@ -378,7 +413,7 @@ Shape 0, Tone 100 — it is the original sine sound. Event Level is also the fir
 
 Matrix replies are also sent to USB on the **listening** Organism’s channel when its Route includes `U`; they follow with a short note-off.
 
-## 8. MIDI
+## 9. MIDI
 
 MIDI comes in over USB and the TRS jack, and goes out over USB.
 
@@ -408,7 +443,7 @@ never sees it.
 
 ---
 
-## 9. Saving
+## 10. Saving
 
 Aspen Breeze keeps all eight pieces in the FM-1's memory, each as you left it: the knobs, the scale,
 the tempo, the organisms' behaviour, routing, USB channels, clocks, seeds and stereo places, the
@@ -423,7 +458,7 @@ interaction matrix, the pad's sound and the bells' octave, plus Tune, MIDI out a
 
 ---
 
-## 10. Troubleshooting
+## 11. Troubleshooting
 
 To put the FM-1 in update mode, hold REC while you switch it on. If you installed m-bootloader
 with the web installer, the installer can reach the FM-1 from there, and holding PLAY instead
@@ -468,42 +503,42 @@ The script downloads M-VAVE's FM-1 firmware (V16 and V15) and JieLi's flash load
 against known fingerprints. It writes only the firmware area of the memory, never the bootloader or
 the FM-1's own settings, and checks everything it writes. Running it again is always safe. If it
 fails, copy everything in the Terminal window and
-[open an issue](https://github.com/charlesvestal/fm1-amb/issues). If the FM-1 never shows up at all,
+[open an issue](https://github.com/SalteeDog/mvave-fm1-garden/issues). If the FM-1 never shows up at all,
 Felucca's [FM-1-transporter](https://github.com/kurogedelic/FM-1-transporter) (a small RP2040 board
 wired to the USB lines) can still reach it.
 
 ---
 
-## 11. Parameters
+## 12. Parameters
 
-The defaults are Garden's; each piece has its own.
+The defaults are Immortality's; each piece has its own.
 
-| Page | Value | Range | Garden |
+| Page | Value | Range | Immortality |
 |---|---|---|---|
-| Garden | Tempo | 30–120 | 72 |
-| Garden | Evolve | 0–100 | 35 |
-| Garden | Motion | 0–100 | 50 |
-| Garden | Drift | 20 s – 5:00 | 25 (about 40 s) |
+| Landscape | Tempo | 30–120 | 72 |
+| Landscape | Evolve | 0–100 | 35 |
+| Landscape | Motion | 0–100 | 50 |
+| Landscape | Drift | 20 s – 5:00 | 25 (about 40 s) |
 | Pad | Level | 0–100 | 60 |
-| Pad | Swell | 0–100 | 60 |
-| Pad | Bright | 0–100 | 40 |
+| Pad | Swell | 0–100 | 68 |
+| Pad | Bright | 0–100 | 55 |
 | Pad | Colour | Rhodes, Voices | Rhodes |
-| Bells | Level | 0–100 | 65 |
-| Bells | Density | 0–100 (0 to 5 notes a loop) | 40 |
-| Bells | Tone | 0–100 | 50 |
+| Bells | Level | 0–100 | 70 |
+| Bells | Density | 0–100 (0 to 5 notes a loop) | 45 |
+| Bells | Tone | 0–100 | 65 |
 | Bells | Octave | −2 – +2 | 0 |
 | Bass | Level | 0–100 | 45 |
 | Bass | Octave | −1 – +1 | 0 |
 | Bass | Glide | 0–100 (20 ms – 1.2 s) | 20 |
 | Bass | Fifth | 0–100 | 35 |
-| Pulse | Level | 0–100 | 40 |
-| Pulse | Hits | 0–100 | 35 |
+| Pulse | Level | 0–100 | 35 |
+| Pulse | Hits | 0–100 | 30 |
 | Pulse | Swing | 50%–75% | 50% |
-| Pulse | Hats | 0–100 | 50 |
-| Space | Echo | 0–100 | 45 |
+| Pulse | Hats | 0–100 | 45 |
+| Space | Echo | 0–100 | 40 |
 | Space | Echo time | 1/4., 1/2, 1/2., 1 bar, 2 bars, 4 bars | 1 bar |
-| Space | Reverb | 0–100 | 65 |
-| Space | Size | 0–100 | 80 |
+| Space | Reverb | 0–100 | 75 |
+| Space | Size | 0–100 | 82 |
 | Setup | Root | C – B | D |
 | Setup | Tune | −50 – +50 cents | 0 |
 | Setup | MIDI out | Off, On | On |
@@ -534,16 +569,20 @@ The defaults are Garden's; each piece has its own.
 | Drone | Movement | 0–100 | 40 |
 | Drone | Tone | 0–100 | 50 |
 | Drone | Sound | Surf, Wind, Birds | Surf |
+| Event Tones | Level | 0–100 | 50 |
+| Event Tones | Timbre | 0–100 | 0 |
+| Event Tones | Shape | 0–100 | 0 |
+| Event Tones | Tone | 0–100 | 100 |
 | ALGORITHM | Mode | 8 modes, or Custom | Dorian |
 
-Drone Texture: 0 is a clean bed; 100 is strong detune plus the selected noise texture (Surf or Wind).
+Drone Texture: 0 is a clean bed; 100 is strong detune plus the selected noise texture (Surf, Wind or Birds).
 
 ---
 
-## 12. Credits
+## 13. Credits
 
 - **AMB-1**, the instrument Aspen Breeze grew from, was created by **Charles Vestal**. Aspen Breeze
-  is developed by Charles Vestal and Kieran Walsh.
+  is developed by **Kieran Walsh**.
 - Aspen Breeze is free software under the Mozilla Public License 2.0. If you share a changed version,
   share the source of the files you changed too.
 - The idea comes from Brian Eno's generative music: *Music for Airports*' tape loops of unequal

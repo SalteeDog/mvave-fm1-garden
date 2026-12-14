@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f6eeb5">
+<meta name="theme-color" content="#f7f2e8">
 <title>Aspen Breeze · A generative ambient garden</title>
 <meta name="description" content="Aspen Breeze: a generative ambient garden.">
 <style>
-/* the colours of Ambient 1: Music for Airports (1978): the map's paper, its greens, its rivers, the ink */
+/* Aspen Breeze: birch paper, aspen leaf, autumn amber and ink; distinct from AMB-1's Ambient 1 palette */
 :root {
-  --paper: #f6eeb5; --green-1: #d0dc92; --green-2: #c2ce7f; --green-3: #9cb16f;
-  --river: #85c3c1; --river-2: #549995; --ink: #1d1b02;
+  --paper: #f7f2e8; --green-1: #cfe0b9; --green-2: #b9cf9e; --green-3: #8fae78;
+  --river: #e0ad55; --river-2: #8a5418; --ink: #20312a;
   color-scheme: light;
 }
 body { background: var(--paper); color: var(--ink); margin: 0; padding-inline: 16px; padding-block: 12px 40px;
@@ -26,7 +26,7 @@ a { color: var(--ink); }
 button, select, input { font: inherit; color: var(--ink); }
 button { background: var(--green-1); border: 1px solid var(--ink); padding: 2px 10px; cursor: pointer; }
 button[aria-pressed="true"] { background: var(--river); }
-select { background: #fffbe0; border: 1px solid var(--ink); padding: 1px 2px; }
+select { background: #fbf6ec; border: 1px solid var(--ink); padding: 1px 2px; }
 input[type="range"] { accent-color: var(--river-2); width: 100%; margin: 0; }
 input[type="checkbox"] { accent-color: var(--river-2); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; }
@@ -53,7 +53,7 @@ table { width: 100%; border-collapse: collapse; }
 td { padding: 3px 0; vertical-align: middle; }
 td.n { width: 6.5em; }
 td.v { width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
-#scale button { width: 2.6em; padding: 2px 0; margin: 1px; background: #fffbe0; }
+#scale button { width: 2.6em; padding: 2px 0; margin: 1px; background: #fbf6ec; }
 #scale button[aria-pressed="true"] { background: var(--green-3); }
 #scale button.root { outline: 2px solid var(--river-2); outline-offset: -3px; }
 #go { font-size: 17px; padding: 4px 18px; background: var(--river); }
@@ -103,7 +103,7 @@ td.v { width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
 <hr>
 <footer id="foot">Click a note on the ring, or its button under Key, to add it to the scale or take it out. Each piece keeps its settings in this browser.
   <button id="reset">Reset this piece</button> <label><input type="checkbox" id="awake"> Keep screen on</label><br>
-  After Brian Eno, <i>Ambient 1: Music for Airports</i> (1978). The same engine runs on the M-VAVE FM-1. AMB-1 was created by Charles Vestal; Aspen Breeze is developed by Charles Vestal and Kieran Walsh.</footer>
+  After Brian Eno, <i>Ambient 1: Music for Airports</i> (1978). The same engine runs on the M-VAVE FM-1. AMB-1 was created by Charles Vestal; Aspen Breeze is developed by Kieran Walsh.</footer>
 </div>
 
 <script>
@@ -116,7 +116,7 @@ const NLOOP = 4, LOOP_MAX = 29;
 const STORE = "eno-app-1";
 // the layers, as the FM-1's pages: [parameter, its name there]
 const GROUPS = [
-  ["Garden", [[P.EVOLVE, "Evolve"], [P.MOTION, "Motion"], [P.DRIFT, "Drift"]]],
+  ["Landscape", [[P.EVOLVE, "Evolve"], [P.MOTION, "Motion"], [P.DRIFT, "Drift"]]],
   ["Pad", [[P.PAD, "Level"], [P.SWELL, "Swell"], [P.BRIGHT, "Bright"]]],
   ["Bells", [[P.BELLS, "Level"], [P.DENSITY, "Density"], [P.BTONE, "Tone"]]],
   ["Bass", [[P.BASS, "Level"], [P.BASSOCT, "Octave"], [P.GLIDE, "Glide"], [P.FIFTH, "Fifth"]]],
@@ -492,10 +492,10 @@ function refresh() {
   dirty = true;
 }
 
-// ------------------------------------------------------------------ the ring, in the cover's colours
+// ------------------------------------------------------------------ the ring, in Aspen Breeze's colours
 let state = null, drumPat = [0, 0, 0], dirty = true;
 const cv = $("ring"), g = cv.getContext("2d");
-const C = { paper: "#f6eeb5", g1: "#d0dc92", g2: "#c2ce7f", g3: "#9cb16f", river: "#85c3c1", river2: "#549995", ink: "#1d1b02" };
+const C = { paper: "#f7f2e8", g1: "#cfe0b9", g2: "#b9cf9e", g3: "#8fae78", river: "#e0ad55", river2: "#8a5418", ink: "#20312a" };
 const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 let geom = null;
 function size() {

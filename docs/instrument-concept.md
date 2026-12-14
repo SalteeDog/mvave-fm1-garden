@@ -1,10 +1,8 @@
-# GARDEN — Instrument Concept
-
-*Working name only; the name is not final.*
+# Aspen Breeze (GARDEN) — Instrument Concept
 
 ## Overview
 
-GARDEN is an experimental generative ambient instrument developed from AMB-1 (created by Charles Vestal; now Aspen Breeze) for the MVAVE FM-1. It is conceived as a small ecosystem of autonomous musical processes that the player cultivates, influences, observes, pauses, and allows to evolve.
+Aspen Breeze, developed under the working name GARDEN, is an experimental generative ambient instrument developed from AMB-1 (created by Charles Vestal) for the MVAVE FM-1. It is conceived as a small ecosystem of autonomous musical processes that the player cultivates, influences, observes, pauses, and allows to evolve.
 
 Rather than programming a fixed sequence, the player shapes behaviours and musical conditions. The instrument creates activity through probability, context, memory, movement, repetition, and intentional silence.
 
@@ -12,7 +10,7 @@ The result should feel organic but musically coherent: repetition is welcome, va
 
 ## Identity and experience
 
-GARDEN should not feel like:
+Aspen Breeze should not feel like:
 - a conventional step sequencer with probability added
 - a random-note generator
 - a preset demo that plays itself without meaningful interaction

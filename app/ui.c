@@ -23,7 +23,7 @@
  * Live 2, Matrix, Clock and Drone have no button: SEL opens Live from a sound page other than Drone
  * (on Drone it switches the banks), and PRESETS or SELECT-held picks the organism Live, Live 2 and Matrix edit. */
 enum { V_GARDEN, V_DRONE, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_LIVE, V_LIVE2, V_MATRIX, V_CLOCK, V_EVTONE, NVIEWS };
-static const char *const VIEW_NAME[NVIEWS] = {"Garden", "Drone", "Pad", "Bells", "Bass", "Pulse", "Space",
+static const char *const VIEW_NAME[NVIEWS] = {"Landscape", "Drone", "Pad", "Bells", "Bass", "Pulse", "Space",
                                                "Setup", "Layer Engine", "Layer Engine 2",
                                                "Matrix", "Clock", "Event Tones"};
 static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, 0xFF, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
@@ -823,7 +823,7 @@ static void input(void)
                 org_step(e);
             } else {
                 turn(EN_SELECT, P_TEMPO, e);
-                if (ui.view == V_GARDEN) {           /* Tempo is the Garden's first knob */
+                if (ui.view == V_GARDEN) {           /* Tempo is the Landscape's first knob */
                     ui.touched = 0;
                     ui.touch_until = plat_ms() + 1200u;
                 } else {
@@ -1361,7 +1361,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     int n = 0;
 #define L(t) (l[n++] = (t))
     switch (b) {
-    case B_HOME: L("THE GARDEN"); L("TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO; SEL: LIVE"); break;
+    case B_HOME: L("THE LANDSCAPE"); L("TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO; SEL: LIVE"); break;
     case B_ENV: L("THE PAD"); L("LEVEL, SWELL, BRIGHT,"); L("COLOUR"); break;
     case B_ARP: L("THE BELLS"); L("LEVEL, DENSITY, TONE,"); L("OCTAVE"); break;
     case B_LFO: L("THE BASS"); L("LEVEL, OCTAVE, GLIDE, FIFTH"); break;
@@ -1803,7 +1803,7 @@ static void sp_page(int all)
     sp_cat(mode_name());
     if (en_ext) {
         sp_cat(", tempo EXT");
-    } else if (ui.view != V_GARDEN) {          /* (the Garden's first knob says it) */
+    } else if (ui.view != V_GARDEN) {          /* (the Landscape's first knob says it) */
         sp_cat(", tempo ");
         sp_int((uint32_t)proj.par[P_TEMPO]);
     }
@@ -1874,7 +1874,7 @@ static void sp_help(void)
         sp_line(l[k]);
 }
 
-static void sp_piece_text(void)                /* "PIECE Departures, C# Ionian, tempo 60" */
+static void sp_piece_text(void)                /* "PIECE Nostalgia, Bb Aeolian, tempo 56" */
 {
     sp_n = 0;
     sp_buf[0] = 0;

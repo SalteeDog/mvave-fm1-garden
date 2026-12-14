@@ -54,12 +54,16 @@ shot screen-clock.png
 turn SELECT 1
 wait 200
 shot screen-event-tones.png
-# a piece with the sung pad, for the manual's Voices example
+# a piece with the sung pad, for the manual's Identity example
 turn SELECT 1
 wait 200
 turn PRESET 2
 wait 2600
+tap ENV
+wait 200
 shot screen-voices.png
+tap HOME
+wait 200
 turn PRESET -2
 wait 2600
 # the frozen chord, and the SAVE help card

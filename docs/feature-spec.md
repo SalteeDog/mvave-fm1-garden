@@ -1,4 +1,4 @@
-# GARDEN — Feature Specification
+# Aspen Breeze (GARDEN) — Feature Specification
 
 This is a product-level specification and staged target, not a statement of implemented features. Hardware capabilities and existing Aspen Breeze mappings must be inspected before implementation.
 

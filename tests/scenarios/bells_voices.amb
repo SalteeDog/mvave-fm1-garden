@@ -1,0 +1,38 @@
+# The factory pieces choose different Bells voices: Bell, Wood, Glass, Glass, Wood, Vibes, Pluck, Vibes
+wait 3300
+expect piece 0
+expect bellvoice 0
+turn PRESET 1 100
+expect piece 1
+expect bellvoice 2
+turn PRESET 1 100
+expect piece 2
+expect bellvoice 1
+turn PRESET 1 100
+expect piece 3
+expect bellvoice 1
+turn PRESET 1 100
+expect piece 4
+expect bellvoice 2
+turn PRESET 1 100
+expect piece 5
+expect bellvoice 4
+turn PRESET 1 100
+expect piece 6
+expect bellvoice 3
+turn PRESET 1 100
+expect piece 7
+expect bellvoice 4
+# holding SAVE returns the piece to its recipe voice, not just its parameters
+turn PRESET -6 100
+expect piece 1
+tap ARP
+tap SEL
+expect bellvoice 2
+turn K1 -2 60
+expect bellvoice 0
+press SAVE
+wait 1700
+release SAVE
+expect bellvoice 2
+expect store_writes 0
