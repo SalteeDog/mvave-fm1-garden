@@ -1,10 +1,15 @@
 # Aspen Breeze
 
-Aspen Breeze turns your M-VAVE FM-1 into a generative ambient machine, inspired by Brian Eno's
-*Music for Airports*. Switch it on and it starts playing by itself. You'll hear breathing voices,
-soft bells on tape loops of different lengths, a gliding bass and quiet Euclidean percussion, all
-through a short echo, a long tape loop and a plate reverb. You don't perform it so much as tend
-it: pick a piece and a scale, take notes out, put them back, and let it grow.
+Aspen Breeze turns your M-VAVE FM-1 into a generative ambient instrument, inspired by Brian Eno's
+*Music for Airports*. At its heart are four independent musical organisms — Pad, Bells, Bass and
+Pulse — each with its own character, behaviour and evolving musical habits. They generate their own
+material, but they can also listen to one another and respond through a Matrix of musical
+relationships: imitating, complementing, avoiding, competing or synchronising with events from their
+neighbours. These interactions create new musical events, voiced in the character of the organism
+responding. An additional Event Engine gives those events a shared voice, while the original sound
+layers, drone and spacious tape-inspired effects provide the landscape in which they unfold. You
+don't perform the music so much as tend it: shape the organisms, adjust their relationships, choose a
+piece and a scale, and see what grows.
 
 ![A drawing of the FM-1 running Aspen Breeze, each control labeled with what it does. The Controls section below says the same in words](img/fm1-panel.svg "The FM-1 (a drawing), running Aspen Breeze, each control labeled")
 

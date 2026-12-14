@@ -37,8 +37,8 @@ LANDING = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aspen Breeze · An ambient garden for the FM-1</title>
-<meta name="description" content="A generative ambient machine for the M-VAVE FM-1, inspired by Brian Eno's Music for Airports: breathing voices, bells on tape loops of unequal length, a slow tide.">
+<title>Aspen Breeze · A generative musical ecosystem for the M-VAVE FM-1</title>
+<meta name="description" content="Aspen Breeze is a generative ambient instrument for the M-VAVE FM-1, built around four independent musical organisms that listen, respond and evolve.">
 <meta name="theme-color" content="#f7f2e8">
 <style>
 /* Aspen Breeze's own palette: birch paper, aspen-leaf green, autumn amber and ink; distinct from AMB-1's
@@ -50,22 +50,14 @@ body { background: var(--paper); color: var(--ink); margin: 0; padding-inline: 1
        font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; }
 main { max-width: 42rem; margin: 0 auto; }
 h1 { font-size: 3rem; font-weight: 300; line-height: 1; letter-spacing: .06em; margin: 0 0 .3rem; }
-.sub { text-transform: uppercase; letter-spacing: .08em; font-size: .9rem; margin: 0 0 1.2rem; padding-bottom: .8rem; border-bottom: 1px solid var(--ink); }
-h2 { font-size: 1.1rem; font-weight: 400; text-transform: uppercase; letter-spacing: .06em; margin: 2.4rem 0 .6rem;
-     padding-top: .6rem; border-top: 1px solid var(--ink); }
+.sub { font-size: 1.15rem; font-weight: 400; letter-spacing: .01em; margin: 0 0 1.2rem; padding-bottom: .8rem; border-bottom: 1px solid var(--ink); }
+h2 { font-size: 1.35rem; font-weight: 400; letter-spacing: .01em; margin: 2.8rem 0 .7rem;
+     padding-top: .8rem; border-top: 1px solid var(--ink); }
 .lede { font-size: 1.15rem; margin: 0 0 1.6rem; max-width: 36rem; }
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 1.8rem; }
 .shots img { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--ink); }
-.ways { display: grid; gap: 10px; margin: 0 0 1rem; }
-.ways a { display: block; text-decoration: none; color: var(--ink); background: var(--sheet); border: 1px solid var(--ink); padding: 12px 16px; }
-.ways a:first-child { background: var(--amber); }
-.ways a:hover, .ways a:focus-visible { background: var(--leaf); }
-.ways a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.actions { margin: 0 0 1.8rem; font-size: 1.05rem; }
 a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.ways strong { font-weight: 400; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .05em; display: block; }
-.ways span { color: var(--muted); font-size: .95rem; }
-.ways a:first-child span { color: var(--ink); }
-.ways em.v { font-style: normal; text-transform: none; letter-spacing: 0; }
 ul.garden { padding-left: 1.2rem; margin: 0 0 1rem; }
 ul.garden li { margin: 0 0 .4rem; }
 ul.garden li::marker { color: var(--amber-2); }
@@ -77,38 +69,89 @@ code { font-size: .9em; }
 <body>
 <main>
 <h1>Aspen Breeze</h1>
-<p class="sub">An ambient garden for the M-VAVE FM-1</p>
-<p class="lede">Aspen Breeze is a generative ambient machine, inspired by Brian Eno's <i>Music for Airports</i>. Switch
-it on and it starts playing by itself. You don't perform it so much as tend it: pick a piece and a scale, take
-notes out, put them back, and let it grow.</p>
+<p class="sub">A generative musical ecosystem for the M-VAVE FM-1</p>
+<p class="lede">Aspen Breeze is an ambient instrument built around four independent musical organisms. Each has its
+own musical identity, its own behaviour and its own way of evolving. They generate music independently, but they can
+also listen to one another and respond.</p>
+<p>Inspired by Brian Eno's generative approach to music, Aspen Breeze is not a conventional synthesizer or
+sequencer. It is a small musical ecosystem. You establish the conditions, introduce relationships and let the music
+develop.</p>
+<nav class="actions" aria-label="Get Aspen Breeze">
+  <a href="emu/"><strong>Try it in the browser</strong></a> ·
+  <a href="install/"><strong>Install on your FM-1</strong></a> ·
+  <a href="manual/"><strong>Read the manual</strong></a> ·
+  <a href="__REPO__"><strong>Source code</strong></a>
+</nav>
 <div class="shots">
   <img src="img/screen-splash.png" width="240" height="240" alt="Aspen Breeze's startup screen">
   <img src="img/screen-garden.png" width="240" height="240" alt="Aspen Breeze's screen: Immortality on the Landscape page at dusk, the chord Dm7, the flock, the level bars and the pulse rings">
   <img src="img/screen-live2-space.png" width="240" height="240" alt="Aspen Breeze's Live 2 Space bank: Spread, Wander, USB channel and division">
   <img src="img/screen-voices.png" width="240" height="240" alt="Aspen Breeze's screen: the piece Identity, F Lydian, the chord FM7, the sung Voices">
 </div>
-<nav class="ways" aria-label="Get Aspen Breeze">
-  <a href="emu/"><strong>Try it in the browser</strong><span>Listen right here, and play it with a mouse, a touch screen or the keyboard. It runs the same code as the FM-1, so you don't need one.</span></a>
-  <a href="install/"><strong>Install <em class="v">v__VERSION__</em></strong><span>Connect your FM-1 by USB and install from Chrome or Edge. There's nothing to install on your computer.</span></a>
-  <a href="manual/"><strong>Manual</strong><span>Get started in a few minutes, then read about everything else.</span></a>
-  <a href="firmware/__PKG__"><strong>Download <em class="v">__PKG__</em></strong><span>For the command-line installer: <code>python3 base/tools/fm1_install.py __PKG__</code></span></a>
-  <a href="__REPO__"><strong>Source</strong><span>On GitHub under MPL-2.0. Built on fm1-base and felucca-bsp, which grew out of Felucca by Hügelton Instruments.</span></a>
-</nav>
 
-<h2>The garden</h2>
+<h2>The organisms</h2>
+<p>Four organisms form the heart of Aspen Breeze: Pad, Bells, Bass and Pulse.</p>
+<p>Each has its own pitch and envelope character, and its own controls for Activity, Probability, Density and Motion.
+They decide when to make events, how often to act and how their musical habits change over time.</p>
+<p>You can let them run freely, make them sparse and restrained, or encourage them to become more restless. Each can
+have its own seed, stereo position and output routing.</p>
+<p>They are independent, but they don't have to be isolated.</p>
+
+<h2>A musical relationship is more than a sequence</h2>
+<p>The Matrix lets each organism listen to the other three. Instead of simply playing alongside one another, they can
+form relationships.</p>
+<p>An organism can imitate, complement, avoid, reinforce, compete, synchronise or respond to another. These
+relationships are directional: the organism listening decides how to react when it receives an event from a source.</p>
+<p>A reaction is a new event generated by the listener. It carries the listener's own musical identity, rather than
+simply copying the source's sound.</p>
+<p>So when Bells listens to Pad, for example, a Pad event can provoke a new Bells event. The relationship determines the
+nature and timing of the response; Bells supplies its own sonic character.</p>
+<p>The result is a system of musical cause and effect, with each organism contributing both its own activity and its
+responses to the others.</p>
+
+<h2>The Event Engine</h2>
+<p>The Event Engine is an additional, shared tone generator. It can receive events from the organisms as well as the
+reactions created by the Matrix.</p>
+<p>Its own timbre, shape and tone controls provide a further sonic voice, separate from the original Pad, Bells, Bass
+and Pulse layers. Each organism can decide where its events are sent: to its original sound layer, the Event Engine,
+USB MIDI, or a combination.</p>
+<p>This makes it possible to build a piece from several overlapping kinds of activity: the original sound layers,
+additional event tones and the more intricate patterns created by organism interactions.</p>
+
+<h2>The original garden, extended</h2>
+<p>Aspen Breeze retains the musical foundation of AMB-1, while extending it into a more flexible generative
+instrument.</p>
 <ul class="garden">
-  <li>The <b>pad</b> is four breathing voices, a Rhodes or sung voices. Each one swells and fades on its own cycle, so the chord forms and dissolves, and now and then it drifts to another chord in the scale.</li>
-  <li>Soft FM <b>bells</b> play from four tape loops 13, 17, 23 and 29 beats long. The loops slide against each other, so the melody never quite repeats.</li>
-  <li>The <b>bass</b> plays the chord's root, low and gliding.</li>
-  <li>The <b>pulse</b> is a thump and two hats on Euclidean patterns of 16, 12 and 7 steps.</li>
-  <li>The <b>space</b> is a tape echo, a long tape loop and a plate reverb, and it's most of what you hear. Press REC to freeze the chord and let the reverb ring on forever.</li>
+  <li><b>Pad:</b> Breathing voices that swell and fade, allowing chords to form and dissolve.</li>
+  <li><b>Bells:</b> Soft FM tones moving through loops of different lengths.</li>
+  <li><b>Bass:</b> A low, gliding foundation that follows the harmony.</li>
+  <li><b>Pulse:</b> Quiet Euclidean percussion, with patterns that move against one another.</li>
+  <li><b>Drone:</b> An optional sustained layer that follows the chord.</li>
+  <li><b>Space:</b> Tape-inspired echo, a long loop and plate reverb create the atmosphere around everything.</li>
 </ul>
-<p>Choose from eight pieces, and each one remembers how you left it. The keys are the scale: press one to take
-its note out or put it back. A slow tide between sparse and full, with rests now and then, keeps it moving for
-hours. The bells have five instruments, and the factory pieces each choose one. An optional drone layer grows a low bed under the chord.</p>
-<p><b>New in Aspen Breeze:</b> four organisms with their own routings, seeds and stereo placement on the
-Layer Engine pages; a shared Event Tones engine; Matrix interactions; the Clock page; and the Drone layer.
-The <a href="manual/#s2">manual's What's new section</a> lists them all.</p>
+<p>Choose a piece and a scale, remove or restore notes, adjust the behaviour of the organisms and let the music
+evolve.</p>
+
+<h2>Shape the ecosystem</h2>
+<p>Aspen Breeze gives you control over how the system behaves without requiring you to compose every note.</p>
+<ul class="garden">
+  <li>Adjust each organism's activity, probability, density and motion.</li>
+  <li>Control how quickly its habits evolve.</li>
+  <li>Give organisms individual seeds for repeatable variations.</li>
+  <li>Set their stereo spread and movement.</li>
+  <li>Define relationships in the Matrix.</li>
+  <li>Control the Event Engine's clock divisions and transport behaviour.</li>
+  <li>Route events to the original layers, the Event Engine or USB MIDI.</li>
+</ul>
+<p>The eight factory pieces provide different starting points, but each remembers your changes.</p>
+
+<h2>An instrument to tend, not a performance to play</h2>
+<p>Switch it on and the garden begins to grow. You can leave it alone, or intervene: change a relationship, quiet an
+organism, alter the scale or redirect its events.</p>
+<p>There is no fixed arrangement to complete. The interest comes from the interactions, the changing patterns and the
+unexpected music that emerges from a small set of rules.</p>
+<p>Aspen Breeze is a generative ambient instrument for exploring that space between composition and emergence.</p>
+<p><strong>Built on AMB-1, extended by Aspen Breeze.</strong></p>
 <p class="small">To go back to the official firmware, use "Back to the stock firmware" in the installer, or
 M-VAVE's own updater, M-UPGRADE, from <a href="https://www.m-vave.com/download">m-vave.com/download</a>.
 M-VAVE and FM-1 are trademarks of their owners. Aspen Breeze is not affiliated with M-VAVE or Brian Eno.
@@ -121,14 +164,21 @@ Kieran Walsh. Aspen Breeze is a fork of AMB-1, maintained at SalteeDog/mvave-fm1
 
 # The manual is fm1-base's page; this restyle gives Aspen Breeze its own palette, distinct from AMB-1's
 # Ambient 1 paper/moss/river scheme. The selectors are fm1-base's, only the colours change.
-MANUAL_THEME = """<meta name="theme-color" content="#f7f2e8">
+MANUAL_THEME = """<meta name="theme-color" content="#f4efe4">
 <style>
 :root {
-  --paper: #f7f2e8; --sheet: #e8ddc8; --rule: #c9b99d; --ink: #20312a; --muted: #4f6256;
-  --hot: #b3671c; --hot-t: #f2dfc2; --cool: #6d8b5a; --cool-t: #dfe7cf;
-  --hot-ink: #7c4918;
+  --paper: #f4efe4; --sheet: #e4ddcb; --rule: #c5b99f; --ink: #16302a; --muted: #4b6157;
+  --hot: #b05a12; --hot-t: #efd9bb; --cool: #6f8f5a; --cool-t: #dbe5ca;
+  --hot-ink: #7a3f10;
 }
 body { background: var(--paper); }
+.site { background: var(--ink); color: var(--paper); border-bottom: 0; padding: .8rem 1rem;
+        border-radius: 0 0 6px 6px; }
+.site .home, .site nav a { color: var(--paper); }
+.site .home:hover, .site nav a:hover { color: var(--hot-t); background: none; }
+.site nav a[aria-current] { color: var(--hot-t); }
+.site a:focus-visible { outline-color: var(--paper); }
+h2 { border-top-color: var(--hot); }
 </style>"""
 
 
@@ -188,6 +238,10 @@ def main(pkg, version, out):
     if not (emu / "app.wasm").exists():
         raise SystemExit("no app/build/emu/app.wasm: run ./build.sh --web (needs Emscripten)")
     shutil.copytree(emu, out / "emu")
+    emu_page = out / "emu" / "index.html"             # build.py names the browser page from fm1.toml's file name;
+    if emu_page.exists():                             # show the product's title there instead
+        page = emu_page.read_text(encoding="utf-8")
+        emu_page.write_text(page.replace(conf["name"], conf.get("title", conf["name"])), encoding="utf-8")
     # the screen reader's words files (fm1-reader): every one ever made, for the devices that point at them
     shutil.copytree(SRC / "app" / "web" / "words", out / "words")
     shutil.copytree(BASE / "web" / "fonts", out / "fonts")   # the emulator's fonts (../fonts/fonts.css, fm1-base 61ab59e)
