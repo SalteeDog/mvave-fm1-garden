@@ -246,6 +246,23 @@ def main(pkg, version, out):
     emu_page = out / "emu" / "index.html"             # build.py names the browser page from fm1.toml's file name;
     if emu_page.exists():                             # show the product's title there instead
         page = emu_page.read_text(encoding="utf-8")
+        old_ac = '    const ac = new AudioContext({ sampleRate: 44100, latencyHint: "interactive" });\n'
+        new_ac = (
+            '    let ac;\n'
+            '    try {\n'
+            '        ac = new AudioContext({ sampleRate: 44100, latencyHint: "interactive" });\n'
+            '    } catch (e) {\n'
+            '        ac = new AudioContext({ latencyHint: "interactive" });\n'
+            '    }\n'
+            '    if (ac.state === "suspended") ac.resume().catch(() => {});\n'
+        )
+        old_ready = '    await ready;\n'
+        new_ready = ('    await Promise.race([ready, new Promise((_, rej) => setTimeout(() => rej('
+                     'new Error("The audio worklet did not start; reload the page or try another browser.")), '
+                     '12000))]);\n')
+        if old_ac not in page or old_ready not in page:
+            raise SystemExit(f"{emu_page}: start-up code changed; update the site's audio fallback")
+        page = page.replace(old_ac, new_ac, 1).replace(old_ready, new_ready, 1)
         emu_page.write_text(page.replace(conf["name"], conf.get("title", conf["name"])), encoding="utf-8")
     # the screen reader's words files (fm1-reader): every one ever made, for the devices that point at them
     shutil.copytree(SRC / "app" / "web" / "words", out / "words")
