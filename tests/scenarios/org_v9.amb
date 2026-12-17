@@ -5,7 +5,7 @@ expect piece 2
 storev9 55
 reboot
 wait 3300
-expect format 12
+expect format 13
 expect piece 2
 expect par0 55
 expect drone 0
@@ -16,7 +16,7 @@ expect drsound 0
 tap SAVE
 reboot
 wait 3300
-expect format 12
+expect format 13
 expect par0 55
 expect drsound 0
 shot org_v9.png

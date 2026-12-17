@@ -160,6 +160,17 @@ routing, clock, seed, interaction and drone-sound defaults, so they may sound di
 Per-organism clock division and transport apply only to the event engine; the legacy layers keep the global
 transport.
 
+## Sonic variety (0.9.11)
+
+- **Master filter**: a resonant low-pass across the final mix (the Filter page: Cutoff, Resonance, Sweep,
+  Depth), off at its defaults so the sound passes untouched.
+- **Pad Width**: the Pad page's SEL Voice bank spreads the four voices' detune from a single narrow voice
+  to a wide unison, for Rhodes and Voices alike.
+- **Chord colour and register**: the Chord page's **Harmony** leans the fourth voice toward the 7th, the 9th
+  or the 11th, and **Voicing** moves the pad up to ±12 semitones about its usual place.
+- **Project format 13**: formats 3–12 migrate, the new parameters at their defaults, so a saved piece sounds
+  as it did.
+
 ## Follow-ups
 
 - **Remove the redundant Clock transport mode.** `Global` (`TR_FOLLOW`) and `Playing` (`TR_PLAYING`)

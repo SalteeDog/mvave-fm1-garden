@@ -22,11 +22,12 @@
 /* the pages, one a layer (a button each); SELECT steps through them in this order. The garden's Live,
  * Live 2, Matrix, Clock and Drone have no button: SEL opens Live from a sound page other than Drone
  * (on Drone it switches the banks), and PRESETS or SELECT-held picks the organism Live, Live 2 and Matrix edit. */
-enum { V_GARDEN, V_DRONE, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_LIVE, V_LIVE2, V_MATRIX, V_CLOCK, V_EVTONE, NVIEWS };
+enum { V_GARDEN, V_DRONE, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_LIVE, V_LIVE2, V_MATRIX, V_CLOCK, V_EVTONE,
+       V_FILTER, V_CHORD, NVIEWS };
 static const char *const VIEW_NAME[NVIEWS] = {"Landscape", "Drone", "Pad", "Bells", "Bass", "Pulse", "Space",
                                                "Setup", "Layer Engine", "Layer Engine 2",
-                                               "Matrix", "Clock", "Event Tones"};
-static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, 0xFF, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+                                               "Matrix", "Clock", "Event Tones", "Filter", "Chord"};
+static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, 0xFF, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
 enum { K_LEDS = 100, K_CPU, K_NONE, K_ORGACT, K_ORGPROB, K_ORGDENS, K_ORGMOT,
        K_IX0, K_CLK0 = K_IX0 + 4, K_L2_0 = K_CLK0 + 4, K_BELL0 = K_L2_0 + 4 };
@@ -44,6 +45,8 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {K_IX0, K_IX0 + 1, K_IX0 + 2, K_IX0 + 3},
     {K_CLK0, K_CLK0 + 1, K_CLK0 + 2, K_CLK0 + 3},
     {P_EVENT, P_EVTTIM, P_EVTSHP, P_EVTTONE},
+    {P_VCUT, P_VRES, P_VLFO, P_VDEPTH},
+    {P_HARM, P_VOICE, K_NONE, K_NONE},
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Evolve", "Motion", "Drift"},
@@ -59,6 +62,8 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Pad", "Bells", "Bass", "Pulse"},
     {"Pad", "Bells", "Bass", "Pulse"},
     {"Level", "Timbre", "Shape", "Tone"},
+    {"Cutoff", "Resonance", "Sweep", "Depth"},
+    {"Harmony", "Voicing", "", ""},
 };
 /* Live 2 has two banks: the organism's behaviour, and its place/channel/time */
 static const char *const L2_ORG[4] = {"Ev Send", "Evolution", "Route", "Seed"};
@@ -74,6 +79,10 @@ static const char *knob_label(int view, int i, int bank)
         return (bank ? BELL_VOICE : BELL_SOUND)[i];
     if (view == V_DRONE)
         return (bank ? DRONE_SOUND : KNOB_LABEL[V_DRONE])[i];
+    if (view == V_PAD && bank) {
+        static const char *const PAD_VOICE[4] = {"Width", "", "", ""};   /* the pad's voice bank */
+        return PAD_VOICE[i];
+    }
     return KNOB_LABEL[view][i];
 }
 
@@ -109,6 +118,7 @@ static struct {
     uint8_t l2_bank;                   /* Live 2: 0 organism, 1 space */
     uint8_t drone_bank;                /* Drone: 0 body, 1 sound */
     uint8_t bells_bank;                /* Bells: 0 sound, 1 voice */
+    uint8_t pad_bank;                  /* Pad: 0 sound, 1 voice */
     uint8_t menu_active;               /* SEL + SELECT: choosing a page */
     uint8_t menu_view;
     uint32_t btn, keys, btn_used;
@@ -208,11 +218,13 @@ static const char *mode_name(void)
 /* ------------------------------------------------------------ values --- */
 static int org_sel(void) { return ui.sel_org < N_ORG ? ui.sel_org : ORG_PAD; }
 static int org_page(void) { return ui.view == V_LIVE || ui.view == V_LIVE2 || ui.view == V_MATRIX; }
-static int page_bank(int view) { return view == V_BELLS ? ui.bells_bank : view == V_DRONE ? ui.drone_bank : ui.l2_bank; }
+static int page_bank(int view) { return view == V_PAD ? ui.pad_bank : view == V_BELLS ? ui.bells_bank : view == V_DRONE ? ui.drone_bank : ui.l2_bank; }
 static int view_knob(int view, int i)
 {
     if (view == V_DRONE && ui.drone_bank && i == 0)
         return P_DRSOUND;
+    if (view == V_PAD && ui.pad_bank && i == 0)
+        return P_PWIDTH;
     return VIEW_KNOB[view][i];
 }
 
@@ -718,6 +730,10 @@ static void button(int b)
             ui.bells_bank ^= 1u;
             ui.touched = -1;
             say("BELLS", ui.bells_bank ? "VOICE" : "SOUND");
+        } else if (ui.view == V_PAD) {
+            ui.pad_bank ^= 1u;
+            ui.touched = -1;
+            say("PAD", ui.pad_bank ? "VOICE" : "SOUND");
         } else if (ui.view == V_MATRIX) {
             ui.ix_field = (uint8_t)((ui.ix_field + 1) % 3);
             ui.touched = -1;
@@ -1571,7 +1587,8 @@ static void draw_main(void)
 static void draw_knobs(void)
 {
     uint32_t h = hash(2166136261u, ui.view | (uint32_t)ui.touched << 8 | (uint32_t)ui.l2_bank << 16 |
-                                     (uint32_t)ui.bells_bank << 17 | (uint32_t)ui.drone_bank << 18), i;
+                                     (uint32_t)ui.bells_bank << 17 | (uint32_t)ui.drone_bank << 18 |
+                                     (uint32_t)ui.pad_bank << 19), i;
     int now_touch = plat_ms() < ui.touch_until;
     for (i = 0; i < 4; i++) {
         int k = view_knob(ui.view, i);
@@ -1789,6 +1806,8 @@ static void sp_page(int all)
         sp_cat(ui.drone_bank ? ". Sound bank" : ". Drone bank");
     } else if (ui.view == V_BELLS) {
         sp_cat(ui.bells_bank ? ". Voice bank" : ". Sound bank");
+    } else if (ui.view == V_PAD) {
+        sp_cat(ui.pad_bank ? ". Voice bank" : ". Pad bank");
     } else if (ui.view == V_CLOCK) {
         sp_cat(". Field ");
         sp_cat(ui.clock_field ? "transport" : "division");

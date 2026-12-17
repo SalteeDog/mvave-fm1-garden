@@ -52,13 +52,13 @@ updater, M-UPGRADE, works too.
 
 <details><summary>Install from the command line</summary>
 
-Download the firmware file (for example `aspen-0.9.8.fwsc`) from the
+Download the firmware file (for example `aspen-0.9.11.fwsc`) from the
 [releases page](https://github.com/SalteeDog/mvave-fm1-garden/releases), get the Aspen Breeze source from GitHub
 (`git clone --recursive --branch generative-instrument https://github.com/SalteeDog/mvave-fm1-garden`), install Python 3 with
 `pip3 install mido python-rtmidi`, and run:
 
 ```
-python3 base/tools/fm1_install.py aspen-0.9.8.fwsc
+python3 base/tools/fm1_install.py aspen-0.9.11.fwsc
 ```
 
 </details>
@@ -89,6 +89,12 @@ Aspen Breeze starts from AMB-1's four layers, pieces, scale, effects and screen 
 - **Seeds and stereo placement.** Each organism can be made reproducible with a **Seed**;
   **Spread** and **Wander** place it in the stereo field.
 - **The Clock page.** It sets each organism's event-engine **Division** and **Transport** together.
+- **A master filter.** The **Filter** page shapes the whole sound with a resonant low-pass: **Cutoff**,
+  **Resonance**, and a slow **Sweep** with **Depth**. At its defaults it is off, and the sound passes
+  untouched.
+- **A wider pad and richer chords.** The Pad page's Voice bank (**SEL**) spreads the voices' **Width**
+  into a wide unison; the **Chord** page leans the harmony into 9ths and 11ths (**Harmony**) and moves
+  the pad's **Voicing** up or down in semitones.
 - **New pieces and the Landscape page.** The Garden page is now **Landscape**, and the eight factory
   pieces are new: Immortality, Nostalgia, Identity, Mirror, Stalker, Coast, Slowness and 50 Miles,
   ranging from dark to soothing to uplifting.
@@ -245,10 +251,10 @@ uplifting, and several pieces bring in the Drone and Event Tones layers.
 Each of the four organisms has its own page and its own button, with four values on KNOB 1–4. On the
 layer pages KNOB 1 is the layer's level (the Drone's Sound bank puts its Sound selector there). Turn
 SELECT to step through the pages in this order: Landscape, Drone, Pad, Bells, Bass, Pulse, Space, Setup,
-then the garden's Layer Engine, Layer Engine 2, Matrix, Clock and Event Tones pages. Drone, Event Tones
-and the last four have no button of their own: press SEL from a sound page other than Drone to jump to
-Layer Engine, or keep turning SELECT. SEL + SELECT opens a page menu for any page if you'd rather jump
-than step.
+then the garden's Layer Engine, Layer Engine 2, Matrix, Clock, Event Tones, Filter and Chord pages.
+Drone, Event Tones and the last seven have no button of their own: press SEL from a sound page other than
+Drone to jump to Layer Engine, or keep turning SELECT. SEL + SELECT opens a page menu for any page if
+you'd rather jump than step.
 
 ### HOME: Landscape
 
@@ -286,6 +292,12 @@ Birds is a band-passed wind with short, high whistles drawn from the chord. It i
 - **Bright** opens the pad's filter and brightens the Rhodes. With Voices, it also moves the vowel
   from "oo" to "eh".
 - **Colour** picks Rhodes or Voices. Each piece keeps its own.
+
+Press SEL for the Pad's second bank (as with Bells and Drone): **Width** spreads the four voices'
+detune from a single narrow voice to a wide unison — for Rhodes and Voices alike. At 0 the pad is as
+it always was. It is saved with the piece.
+
+![The Pad page's Voice bank: WIDTH 0](img/screen-pad-voice.png "The Pad page, Voice bank")
 
 ### ARP: Bells
 
@@ -418,6 +430,26 @@ Shape 0, Tone 100 — it is the original sine sound. Event Level is also the fir
 
 Matrix replies are also sent to USB on the **listening** Organism’s channel when its Route includes `U`; they follow with a short note-off.
 
+### Filter: the master filter
+
+![The Filter page: CUTOFF 100, RESONANCE 0, SWEEP 0, DEPTH 0](img/screen-filter.png "The Filter page")
+
+A resonant low-pass across the whole sound, after the echo and reverb and before the output.
+**Cutoff** closes it from open (100) down to a dark low-pass; with the others at their defaults —
+Resonance 0, Sweep 0, Depth 0 — it is off and the sound passes untouched. **Resonance** adds a peak
+at the cutoff, from a gentle lift to a sharp ring. **Sweep** is a slow LFO that moves the cutoff;
+**Depth** sets how far it travels, up to about an octave and a half. A slow sweep with high Resonance
+is the classic "breathing" filter movement; all four are in the piece.
+
+### Chord: the harmony's colour and register
+
+![The Chord page: HARMONY 0, VOICING 0s](img/screen-chord.png "The Chord page")
+
+**Harmony** leans the chord into colour tones: at 0 the chords are as they always were (plain triads,
+or 7ths in the bigger scales); rising, the fourth voice trades the 7th for the 9th, then the 11th.
+**Voicing** moves the pad's register in semitones, down to −12 and up to +12 from its usual place:
+lower makes the pad heavier, higher airier. Both are in the piece.
+
 ## 9. MIDI
 
 MIDI comes in over USB and the TRS jack, and goes out over USB.
@@ -528,6 +560,7 @@ The defaults are Immortality's; each piece has its own.
 | Pad | Swell | 0–100 | 68 |
 | Pad | Bright | 0–100 | 55 |
 | Pad | Colour | Rhodes, Voices | Rhodes |
+| Pad | Width | 0–100 | 0 |
 | Bells | Level | 0–100 | 70 |
 | Bells | Density | 0–100 (0 to 5 notes a loop) | 45 |
 | Bells | Tone | 0–100 | 65 |
@@ -578,6 +611,12 @@ The defaults are Immortality's; each piece has its own.
 | Event Tones | Timbre | 0–100 | 0 |
 | Event Tones | Shape | 0–100 | 0 |
 | Event Tones | Tone | 0–100 | 100 |
+| Filter | Cutoff | 0–100 | 100 |
+| Filter | Resonance | 0–100 | 0 |
+| Filter | Sweep | 0–100 | 0 |
+| Filter | Depth | 0–100 | 0 |
+| Chord | Harmony | 0–100 | 0 |
+| Chord | Voicing | −12 – +12 semitones | 0 |
 | ALGORITHM | Mode | 8 modes, or Custom | Dorian |
 
 Drone Texture: 0 is a clean bed; 100 is strong detune plus the selected noise texture (Surf, Wind or Birds).

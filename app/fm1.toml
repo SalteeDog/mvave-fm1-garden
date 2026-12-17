@@ -2,7 +2,7 @@
 name = "Aspen"                 # the build's files: aspen.fwsc, aspen-X.Y.fwsc
 title = "Aspen Breeze"          # the name people see (the emulator page, firmware hubs)
 id_prefix = "FM-1_726"         # package identity prefix: dev FM-1_726
-identity = "FM-1_7260910"      # release identity (FM-1_ and 3 to 8 digits); 0.9.10
+identity = "FM-1_7260911"      # release identity (FM-1_ and 3 to 8 digits); 0.9.11
 usb_manufacturer = "Aspen Breeze"
 usb_product = "Aspen Breeze FM-1"
 ble = false                    # Aspen Breeze never uses the radio

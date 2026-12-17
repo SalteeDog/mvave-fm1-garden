@@ -14,7 +14,7 @@ expect drtone 30
 tap SAVE
 reboot
 wait 3300
-expect format 12
+expect format 13
 expect view 0
 expect drone 25
 expect drtext 35

@@ -1,0 +1,41 @@
+# the new pages: Filter and Chord sit after Event Tones; the Pad's SEL bank is the unison Width;
+# the new params survive a save and a restart
+wait 3300
+turn SELECT 13 100
+expect view 13
+turn K1 -40 60
+expect par38 60
+turn K2 20 60
+expect par39 20
+turn K4 40 60
+expect par41 40
+turn SELECT 1 100
+expect view 14
+turn K1 25 60
+expect par42 25
+turn K2 30 60
+expect par43 80
+tap ENV
+expect view 2
+tap SEL
+turn K1 30 60
+expect par37 30
+tap SAVE
+turn PRESET 1 100
+expect piece 1
+expect par37 0
+turn PRESET -1 100
+expect piece 0
+wait 200
+expect par37 30
+expect par38 60
+expect par42 25
+expect par43 80
+reboot
+wait 3300
+expect piece 0
+expect par37 30
+expect par38 60
+expect par42 25
+expect par43 80
+shot sonic.png

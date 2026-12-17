@@ -111,24 +111,30 @@ td.v { width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
 // ------------------------------------------------------------------ the engine's names (amb.h)
 const P = { PAD: 0, BELLS: 1, BASS: 2, PULSE: 3, DENSITY: 4, EVOLVE: 5, DRIFT: 6, HITS: 7, ECHO: 8, ETIME: 9, REVERB: 10, SIZE: 11,
             BRIGHT: 12, SWELL: 13, BTONE: 14, MOTION: 15, TUNE: 16, MIDI: 17, TEMPO: 18, ROOT: 19, MODE: 20, BOCT: 21, PADTONE: 22,
-            BASSOCT: 23, GLIDE: 24, FIFTH: 25, SWING: 26, HATS: 27 };
+            BASSOCT: 23, GLIDE: 24, FIFTH: 25, SWING: 26, HATS: 27, PWIDTH: 37, VCUT: 38, VRES: 39, VLFO: 40, VDEPTH: 41,
+            HARM: 42, VOICE: 43 };
 const NLOOP = 4, LOOP_MAX = 29;
 const STORE = "eno-app-1";
 // the layers, as the FM-1's pages: [parameter, its name there]
 const GROUPS = [
   ["Landscape", [[P.EVOLVE, "Evolve"], [P.MOTION, "Motion"], [P.DRIFT, "Drift"]]],
-  ["Pad", [[P.PAD, "Level"], [P.SWELL, "Swell"], [P.BRIGHT, "Bright"]]],
+  ["Pad", [[P.PAD, "Level"], [P.SWELL, "Swell"], [P.BRIGHT, "Bright"], [P.PWIDTH, "Width"]]],
   ["Bells", [[P.BELLS, "Level"], [P.DENSITY, "Density"], [P.BTONE, "Tone"]]],
   ["Bass", [[P.BASS, "Level"], [P.BASSOCT, "Octave"], [P.GLIDE, "Glide"], [P.FIFTH, "Fifth"]]],
   ["Pulse", [[P.PULSE, "Level"], [P.HITS, "Hits"], [P.SWING, "Swing"], [P.HATS, "Hats"]]],
   ["Space", [[P.ECHO, "Echo"], [P.ETIME, "Echo time"], [P.REVERB, "Reverb"], [P.SIZE, "Size"]]],
+  ["Filter", [[P.VCUT, "Cutoff"], [P.VRES, "Resonance"], [P.VLFO, "Sweep rate"], [P.VDEPTH, "Sweep depth"]]],
+  ["Chord", [[P.HARM, "Harmony"], [P.VOICE, "Voicing"]]],
 ];
 const TIP = { [P.DENSITY]: "notes per bell loop", [P.EVOLVE]: "how often things change and rest", [P.DRIFT]: "how long a chord lasts",
               [P.HITS]: "pulse hits", [P.ECHO]: "tape echo send", [P.ETIME]: "tape loop length", [P.REVERB]: "plate send",
               [P.SIZE]: "plate decay, echo feedback", [P.BRIGHT]: "pad filter", [P.SWELL]: "breath length",
               [P.BTONE]: "round to metallic", [P.MOTION]: "how far it drifts and swells", [P.BASSOCT]: "the bass an octave down or up",
               [P.GLIDE]: "how slowly the bass slides to its note", [P.FIFTH]: "how often the bass leans on the fifth",
-              [P.SWING]: "the off sixteenths late", [P.HATS]: "dark and long to bright and crisp" };
+              [P.SWING]: "the off sixteenths late", [P.HATS]: "dark and long to bright and crisp",
+              [P.PWIDTH]: "unison: how wide the pad's detune", [P.VCUT]: "the master filter's cutoff",
+              [P.VRES]: "the filter's peak", [P.VLFO]: "the sweep's speed", [P.VDEPTH]: "how far the sweep goes",
+              [P.HARM]: "the chord's colour: 7ths, 9ths, 11ths", [P.VOICE]: "the pad's register, up or down" };
 const $ = (id) => document.getElementById(id);
 // names in words, as the FM-1's screen reader says them (ui.c CHORD_Q, firmware/words.tsv)
 const SPOKEN_NOTE = { "C#": "C sharp", "Eb": "E flat", "F#": "F sharp", "Ab": "A flat", "Bb": "B flat" };

@@ -21,9 +21,10 @@
 enum { OBJ_PROJ, OBJ_PANEL, OBJ_NOBJ };
 #define APP_STORE_MAP {0xFC000u, 0xDC000u}
 #define PROJ_MAGIC 0x314F4E45u           /* "ENO1" */
-#define PROJ_FORMAT 12u                  /* 12: per-organism Event Send (11: the event layer's timbre,
-                                          * shape and tone; 10: the drone's noise texture; 9: bell voices
-                                          * and the drone layer;
+#define PROJ_FORMAT 13u                  /* 13: the sonic-variety params (master filter, pad width,
+                                          * chord colour and voicing; 12: per-organism Event Send (11: the
+                                          * event layer's timbre, shape and tone; 10: the drone's noise
+                                          * texture; 9: bell voices and the drone layer;
                                           * 8: stereo spread/drift; 7: routing, clock, interactions; 6:
                                           * each piece a whole garden; 5 carried over; 4 the GARDEN
                                           * organisms; older formats give the recipes) */

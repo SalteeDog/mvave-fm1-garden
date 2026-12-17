@@ -559,6 +559,24 @@ typedef struct {
     uint8_t rsv[16];
 } project_v11_t;
 
+/* format 12: before the sonic-variety params (the master filter, pad width, chord colour and voicing) */
+#define V12_NPARAMS 37
+typedef struct {
+    int16_t par[V12_NPARAMS];
+    uint16_t pool;
+    org_param_t org[N_ORG];
+    uint32_t org_seed[N_ORG];
+    gen_pair_t ix[N_ORG][N_ORG];
+} slot_v12_t;
+typedef struct {
+    uint32_t magic, format;
+    int16_t par[V12_NPARAMS];
+    uint16_t pool;
+    uint8_t leds, piece, rsv0[2];
+    slot_v12_t slot[NPIECES];
+    uint8_t rsv[16];
+} project_v12_t;
+
 static void from_v11(const project_v11_t *o)
 {
     int i, p;
@@ -581,6 +599,28 @@ static void from_v11(const project_v11_t *o)
     take(&proj.slot[proj.piece]);
 }
 
+static void from_v12(const project_v12_t *o)
+{
+    int i, p;
+    proj.magic = PROJ_MAGIC;
+    proj.format = PROJ_FORMAT;
+    proj.pool = o->pool;
+    proj.leds = o->leds;
+    proj.piece = o->piece < NPIECES ? o->piece : 0;
+    for (p = 0; p < P_NPARAMS; p++)
+        proj.par[p] = p < V12_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    for (i = 0; i < NPIECES; i++) {
+        slot_t *s = &proj.slot[i];
+        for (p = 0; p < P_NPARAMS; p++)
+            s->par[p] = p < V12_NPARAMS ? o->slot[i].par[p] : en_param_info(p)->def;
+        s->pool = o->slot[i].pool;
+        memcpy(s->org, o->slot[i].org, sizeof s->org);
+        memcpy(s->org_seed, o->slot[i].org_seed, sizeof s->org_seed);
+        memcpy(s->ix, o->slot[i].ix, sizeof s->ix);
+    }
+    take(&proj.slot[proj.piece]);
+}
+
 int project_load(void)
 {
     static union {
@@ -594,6 +634,7 @@ int project_load(void)
         project_v9_t v9;
         project_v10_t v10;
         project_v11_t v11;
+        project_v12_t v12;
     } buf;
     int n;
     memset(&buf, 0, sizeof buf);
@@ -616,6 +657,8 @@ int project_load(void)
         from_v10(&buf.v10);
     else if (n >= 8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 11u)
         from_v11(&buf.v11);
+    else if (n >= 8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 12u)
+        from_v12(&buf.v12);
     else
         proj = buf.now;
     if (n >= 8 && project_valid())

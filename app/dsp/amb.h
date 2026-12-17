@@ -62,6 +62,9 @@ enum {
     P_DRONE, P_DRTEXT, P_DRMOVE, P_DRTONE,            /* the evolving drone layer: level, texture, movement, tone */
     P_DRSOUND,                                        /* the drone's noise texture: surf or trees */
     P_EVTTIM, P_EVTSHP, P_EVTTONE,                    /* the event layer: timbre, shape, tone */
+    P_PWIDTH,                                         /* the pad's detune width (unison) */
+    P_VCUT, P_VRES, P_VLFO, P_VDEPTH,                 /* the master filter: cutoff, resonance, sweep */
+    P_HARM, P_VOICE,                                  /* the harmony: the chord's colour, the pad's register */
     P_NPARAMS
 };
 typedef struct {

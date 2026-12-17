@@ -33,6 +33,8 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Swing", 0, 100, 0},     {"Hats", 0, 100, 50},     {"Event", 0, 100, 50},
     {"Drone", 0, 100, 0},     {"Texture", 0, 100, 45},  {"Movement", 0, 100, 40}, {"Tone", 0, 100, 50},
     {"Sound", 0, 2, 0},      {"Timbre", 0, 100, 0},     {"Shape", 0, 100, 0},     {"ETone", 0, 100, 100},
+    {"Width", 0, 100, 0},    {"Cutoff", 0, 100, 100},   {"Resonance", 0, 100, 0}, {"Sweep", 0, 100, 0},
+    {"Depth", 0, 100, 0},    {"Harmony", 0, 100, 0},    {"Voicing", 0, 100, 50},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -44,14 +46,14 @@ static const struct {
     const char *name;
     int8_t v[P_NPARAMS];
 } PIECES[EN_NPIECES] = {
-    {"Immortality",  {60, 70, 45, 35, 45, 35, 25, 30, 40, 3, 75, 82, 55, 68, 65, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 45, 50, 0, 45, 40, 50, 0, 0, 0, 100}},
-    {"Nostalgia",    {65, 35, 50, 0, 25, 30, 45, 0, 65, 4, 88, 96, 25, 82, 30, 35, 0, 1, 56, 10, 5, -1, 0, -1, 45, 25, 0, 50, 35, 28, 55, 30, 25, 1, 20, 60, 45}},
-    {"Identity",     {85, 45, 35, 55, 55, 60, 30, 45, 35, 2, 60, 70, 60, 65, 40, 65, 0, 1, 84, 5, 3, 0, 1, 0, 30, 40, 20, 65, 70, 0, 45, 40, 50, 0, 55, 30, 70}},
-    {"Mirror",       {45, 80, 35, 25, 65, 55, 30, 20, 75, 2, 80, 90, 70, 50, 85, 60, 0, 1, 100, 7, 4, 1, 0, 0, 15, 50, 0, 55, 65, 0, 45, 40, 50, 0, 80, 20, 85}},
-    {"Stalker",      {40, 25, 60, 45, 30, 25, 60, 30, 55, 4, 75, 85, 15, 75, 20, 45, 0, 1, 64, 6, 2, -2, 0, -1, 55, 10, 15, 45, 45, 40, 65, 45, 20, 1, 30, 70, 25}},
-    {"Coast",        {55, 55, 35, 0, 20, 25, 50, 0, 80, 5, 85, 95, 45, 85, 60, 30, 0, 1, 68, 9, 6, -1, 0, 0, 35, 20, 0, 50, 25, 45, 70, 35, 40, 0, 10, 50, 70}},
-    {"Slowness",     {70, 30, 40, 0, 15, 20, 70, 0, 70, 5, 90, 98, 30, 90, 50, 25, 0, 1, 44, 3, 7, -1, 1, -1, 60, 15, 0, 50, 20, 35, 40, 20, 30, 2, 0, 80, 40}},
-    {"50 Miles",     {55, 75, 45, 60, 65, 55, 20, 60, 35, 1, 65, 75, 75, 55, 75, 65, 0, 1, 112, 4, 0, 1, 0, 0, 10, 45, 25, 75, 80, 0, 45, 40, 50, 0, 70, 15, 95}},
+    {"Immortality",  {60, 70, 45, 35, 45, 35, 25, 30, 40, 3, 75, 82, 55, 68, 65, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 45, 50, 0, 45, 40, 50, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 50}},
+    {"Nostalgia",    {65, 35, 50, 0, 25, 30, 45, 0, 65, 4, 88, 96, 25, 82, 30, 35, 0, 1, 56, 10, 5, -1, 0, -1, 45, 25, 0, 50, 35, 28, 55, 30, 25, 1, 20, 60, 45, 0, 100, 0, 0, 0, 0, 50}},
+    {"Identity",     {85, 45, 35, 55, 55, 60, 30, 45, 35, 2, 60, 70, 60, 65, 40, 65, 0, 1, 84, 5, 3, 0, 1, 0, 30, 40, 20, 65, 70, 0, 45, 40, 50, 0, 55, 30, 70, 0, 100, 0, 0, 0, 0, 50}},
+    {"Mirror",       {45, 80, 35, 25, 65, 55, 30, 20, 75, 2, 80, 90, 70, 50, 85, 60, 0, 1, 100, 7, 4, 1, 0, 0, 15, 50, 0, 55, 65, 0, 45, 40, 50, 0, 80, 20, 85, 0, 100, 0, 0, 0, 0, 50}},
+    {"Stalker",      {40, 25, 60, 45, 30, 25, 60, 30, 55, 4, 75, 85, 15, 75, 20, 45, 0, 1, 64, 6, 2, -2, 0, -1, 55, 10, 15, 45, 45, 40, 65, 45, 20, 1, 30, 70, 25, 0, 100, 0, 0, 0, 0, 50}},
+    {"Coast",        {55, 55, 35, 0, 20, 25, 50, 0, 80, 5, 85, 95, 45, 85, 60, 30, 0, 1, 68, 9, 6, -1, 0, 0, 35, 20, 0, 50, 25, 45, 70, 35, 40, 0, 10, 50, 70, 0, 100, 0, 0, 0, 0, 50}},
+    {"Slowness",     {70, 30, 40, 0, 15, 20, 70, 0, 70, 5, 90, 98, 30, 90, 50, 25, 0, 1, 44, 3, 7, -1, 1, -1, 60, 15, 0, 50, 20, 35, 40, 20, 30, 2, 0, 80, 40, 0, 100, 0, 0, 0, 0, 50}},
+    {"50 Miles",     {55, 75, 45, 60, 65, 55, 20, 60, 35, 1, 65, 75, 75, 55, 75, 65, 0, 1, 112, 4, 0, 1, 0, 0, 10, 45, 25, 75, 80, 0, 45, 40, 50, 0, 70, 15, 95, 0, 100, 0, 0, 0, 0, 50}},
 };
 
 const char *en_piece_name(int i) { return PIECES[(unsigned)i < EN_NPIECES ? i : 0].name; }
@@ -67,6 +69,7 @@ void en_piece(int i, int16_t *par, uint16_t *pool)
 static const char *const ETIME_NAME[6] = {"1/4.", "1/2", "1/2.", "1 bar", "2 bars", "4 bars"};
 static const float ETIME_BEATS[6] = {1.5f, 2.0f, 3.0f, 4.0f, 8.0f, 16.0f};
 
+static int voice_shift(int v) { return (v - 50) * 24 / 100; }   /* Voicing: ±12 semitones about the middle */
 static char *itoa_s(int v, char *b)
 {
     char t[8];
@@ -135,6 +138,17 @@ void en_param_text(int i, int v, char *b)
         *b = 0;
         return;
     }
+    if (i == P_VOICE) {                          /* the register: from the middle, in semitones */
+        int st = voice_shift(v);
+        if (st > 0)
+            *b++ = '+';
+        else if (st < 0)
+            *b++ = '-';
+        b = itoa_s(st < 0 ? -st : st, b);
+        *b++ = 's';
+        *b = 0;
+        return;
+    }
     if ((i == P_TUNE || i == P_BOCT || i == P_BASSOCT) && v > 0)
         *b++ = '+';
     itoa_s(v, b);
@@ -195,18 +209,30 @@ int en_scale(uint32_t pool, int *steps)
     return m;
 }
 
+static int16_t par[P_NPARAMS];
 int en_chord_tones(uint32_t pool, int root, int deg, int *pcs)
 {
     static const uint8_t OFF[7] = {0, 2, 4, 6, 1, 3, 5};   /* stacked thirds, then what's left */
-    int st[12], m = en_scale(pool, st), want, n = 0, i, j;
+    int st[12], m = en_scale(pool, st), want, n = 0, i, j, harm = par[P_HARM];
     want = m >= 6 ? 4 : 3;
+    if (harm > 0 && want < 4)
+        want = 4;                            /* Harmony prefers a fourth colour over a doubled root */
     deg = ((deg % m) + m) % m;
     for (i = 0; i < 7 && n < want; i++) {
-        int pc = (root + st[(deg + OFF[i]) % m]) % 12, dup = 0;
-        for (j = 0; j < n; j++)
-            dup |= pcs[j] == pc;
-        if (!dup)
-            pcs[n++] = pc;
+        int o = OFF[i];
+        if (i == 3) {                        /* the colour tone: the 7th, or the 9th, or the 11th */
+            if (harm >= 67)
+                o = OFF[5];
+            else if (harm >= 33)
+                o = OFF[4];
+        }
+        {
+            int pc = (root + st[(deg + o) % m]) % 12, dup = 0;
+            for (j = 0; j < n; j++)
+                dup |= pcs[j] == pc;
+            if (!dup)
+                pcs[n++] = pc;
+        }
     }
     return n;
 }
@@ -320,7 +346,6 @@ volatile uint8_t en_pulse_rest;
 volatile uint8_t en_pad_note[EN_NPAD];
 volatile float en_pad_amp[EN_NPAD];
 
-static int16_t par[P_NPARAMS];
 static uint32_t pool = 0xAADu;                  /* Ionian until told */
 static int nsteps, steps[12];                   /* the scale */
 static int deg;                                 /* the chord's scale degree */
@@ -848,8 +873,11 @@ static void pad_coefs(pad_t *v, int i)          /* every 32 samples: the breath,
     if (v->vib >= 1.0f)
         v->vib -= 1.0f;
     f = mtof(v->note + 0.08f * motion * org_motion(ORG_PAD) * mod[i].v);    /* a slow drift, as tape */
-    v->inc[0] = f * 0.99856f * (1.0f / EN_SR);  /* -2.5 and +2.5 cents */
-    v->inc[1] = f * 1.00144f * (1.0f / EN_SR);
+    {
+        float det = 2.5f + 0.5f * (float)par[P_PWIDTH], e = det * (1.0f / 1200.0f);   /* ±2.5 .. ±52.5 cents */
+        v->inc[0] = f * fm_exp2f(-e) * (1.0f / EN_SR);
+        v->inc[1] = f * fm_exp2f(e) * (1.0f / EN_SR);
+    }
     vw = fm_clampf((float)bright * 0.01f + 0.25f * arcm + 0.2f * motion * mod[(i + 2) % NMOD_PAD].v, 0.0f, 1.0f) * 2.999f;
     a = (int)vw;
     vw -= (float)a;
@@ -987,7 +1015,8 @@ static void pad_retarget(void)                  /* the chord's tones to the four
     chord_nt = en_chord_tones(pool, par[P_ROOT], deg, chord_pcs);
     for (i = 0; i < EN_NPAD; i++)
         from[i] = (int)(pad[i].target + 0.5f);
-    en_voice_lead(from, chord_pcs, chord_nt, to, 48, 77);
+en_voice_lead(from, chord_pcs, chord_nt, to, 48 + voice_shift(par[P_VOICE]),
+              77 + voice_shift(par[P_VOICE]));               /* Voicing: ±12 semitones, the window moved */
     for (i = 0; i < EN_NPAD; i++) {             /* each voice takes its note at its next breath */
         pad[i].target = (float)to[i];
         en_chord[i] = (uint8_t)to[i];
@@ -1576,6 +1605,10 @@ static inline void echoes(float in, float *el, float *er, float *xl, float *xr)
 /* ------------------------------------------------------------ parameters --- */
 static int pulse;
 static uint32_t ext_age;
+static float vc_cut = 1.0f, vc_res, vc_lfo, vc_depth;     /* the master filter: 0..1 */
+static float vc_c[4];                                     /* its SVF coefficients (a1, a2, a3, k) */
+static float vc_s0[2], vc_s1[2];                          /* the two channels' states */
+static float vc_ph;                                       /* the sweep LFO, in turns */
 
 static void tempo_set(void) { step_len = EN_SR * 60.0f / ((float)par[P_TEMPO] * 4.0f); }
 
@@ -1630,6 +1663,20 @@ static void apply(int p, int v)
         event_tone = (float)v * 0.01f;
         event_lp_a = event_tone >= 0.99f ? 1.0f :
                      1.0f - fm_expf(-FM_TWO_PI * (300.0f * fm_exp2f(4.5f * event_tone)) * (1.0f / EN_SR));
+        break;
+    case P_VCUT: vc_cut = (float)v * 0.01f; break;
+    case P_VRES: vc_res = (float)v * 0.01f; break;
+    case P_VLFO: vc_lfo = (float)v * 0.01f; break;
+    case P_VDEPTH: vc_depth = (float)v * 0.01f; break;
+    case P_HARM:                                 /* a new colour on the chord, the old notes fading */
+        if (nsteps) {
+            pad_retarget();
+            pad_leave();
+        }
+        break;
+    case P_VOICE:                                /* the register: a smooth crossfade to the new octave */
+        pad_retarget();
+        pad_handoff();
         break;
     case P_DRONE: drone_vol = (float)v * 0.01f; break;
     case P_DRTEXT: drone_tex = (float)v * 0.01f; break;
@@ -2333,7 +2380,7 @@ static void render_pad(uint32_t n)
     for (i = 0; i < EN_NPAD; i++) {
         pad_t *v = &pad[i];
         float p0 = v->ph[0], p1 = v->ph[1], amp = v->amp, s0 = v->ic[0], s1 = v->ic[1], s2 = v->ic[2], s3 = v->ic[3],
-              gl, gr, pn, tgt = 0.0f, idx = 0.0f;
+              w = 0.0f, gl, gr, pn, tgt = 0.0f, idx = 0.0f;
         uint32_t j;
         if (amp < 1e-5f && pad_gain < 1e-4f) {
             v->amp = 0.0f;
@@ -2350,6 +2397,7 @@ static void render_pad(uint32_t n)
                 pad_coefs(v, i);
                 br = breath(v->t);
                 tgt = br * v->peak * pad_gain * v->hf;
+                w = (float)par[P_PWIDTH];        /* the unison width: the twin's detune, its gains */
                 /* the Rhodes blooms: more overtones as the breath swells (index in turns) */
                 idx = (0.04f + 0.1f * bright * 0.01f + 0.1f * br) * (1.0f + 0.4f * arcm);
             }
@@ -2359,6 +2407,13 @@ static void render_pad(uint32_t n)
                 p0 += v->inc[0];
                 if (p0 >= 1.0f)
                     p0 -= 1.0f;
+                if (w > 0.0f) {                  /* its detuned twin: a Rhodes, wider */
+                    float mm = sine(p1) * idx;
+                    x = (x + (sine(p1 + mm + 1.0f) + 0.12f * sine(2.0f * p1)) * 1.2f) * 0.5f;
+                    p1 += v->inc[1];
+                    if (p1 >= 1.0f)
+                        p1 -= 1.0f;
+                }
                 amp += (tgt - amp) * 0.01f;
                 x *= amp;
                 padl[j] += x * gl;
@@ -2370,6 +2425,14 @@ static void render_pad(uint32_t n)
             p0 += v->inc[0];
             if (p0 >= 1.0f)
                 p0 -= 1.0f;
+            if (w > 0.0f) {                      /* its detuned twin: the two excitors share one vowel */
+                float e1 = (p1 < 0.5f ? 4.0f * p1 - 1.0f : 3.0f - 4.0f * p1) * 1.4f +
+                           0.45f * blep_saw(p1, v->inc[1]) + 0.6f * sine(p1);
+                x = (x + e1) * 0.5f;
+                p1 += v->inc[1];
+                if (p1 >= 1.0f)
+                    p1 -= 1.0f;
+            }
             v3 = x - s1;                         /* the first formant: TPT SVF (Zavalishin), bp and lp */
             v1 = v->c1[0] * s0 + v->c1[1] * v3;
             v2 = s1 + v->c1[1] * s0 + v->c1[2] * v3;
@@ -2576,6 +2639,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
 {
     uint32_t j;
     const float rg = rev_send * rev_in_gain * (1.0f - 0.25f * arcm), eg = echo_send;
+    const int vcf_on = vc_cut < 0.9999f || vc_res > 0.001f || vc_depth > 0.001f;   /* off at its defaults */
     for (j = 0; j < n; j++)
         mixl[j] = mixr[j] = rsend[j] = esend[j] = 0.0f;
     render_pad(n);
@@ -2590,6 +2654,29 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         reverb((rsend[j] * rg + (el + er + xl + xr) * 0.35f * rev_send) * 0.8f, &wl, &wr);
         l = (mixl[j] + 0.75f * el + 0.3f * xl + 1.3f * wl) * 0.36f * gain;
         r = (mixr[j] + 0.75f * er + 0.3f * xr + 1.3f * wr) * 0.36f * gain;
+        if (vcf_on) {
+            if (!(j & 31u)) {                    /* every 32 samples: the cutoff, resonance, the sweep */
+                float f = 300.0f * fm_exp2f(6.8f * vc_cut);
+                float k = 0.3f + 2.2f * vc_res;
+                vc_ph += (0.03f * fm_exp2f(5.0f * vc_lfo)) * (32.0f / EN_SR);
+                if (vc_ph >= 1.0f)
+                    vc_ph -= 1.0f;
+                f *= fm_exp2f(1.5f * vc_depth * sine(vc_ph));            /* ±1.5 octaves */
+                svf_coefs(vc_c, f, k);    /* low-pass only: c[3] (k) is kept for the pad formants, unused here */
+            }
+            {   /* a resonant low-pass a channel: the whole instrument through one voice */
+                float v1 = vc_c[0] * vc_s0[0] + vc_c[1] * (l - vc_s1[0]);
+                float v2 = vc_s1[0] + vc_c[1] * vc_s0[0] + vc_c[2] * (l - vc_s1[0]);
+                vc_s0[0] = 2.0f * v1 - vc_s0[0];
+                vc_s1[0] = 2.0f * v2 - vc_s1[0];
+                l = v2;
+                v1 = vc_c[0] * vc_s0[1] + vc_c[1] * (r - vc_s1[1]);
+                v2 = vc_s1[1] + vc_c[1] * vc_s0[1] + vc_c[2] * (r - vc_s1[1]);
+                vc_s0[1] = 2.0f * v1 - vc_s0[1];
+                vc_s1[1] = 2.0f * v2 - vc_s1[1];
+                r = v2;
+            }
+        }
         out[2 * j] = (int32_t)(fm_tanhf(l) * 8300000.0f);
         out[2 * j + 1] = (int32_t)(fm_tanhf(r) * 8300000.0f);
     }

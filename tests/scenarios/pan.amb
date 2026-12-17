@@ -34,14 +34,14 @@ release SEL
 wait 200
 expect view 11
 # SELECT wraps at the ends
-turn SELECT 2 100
+turn SELECT 4 100
 expect view 0
-turn SELECT -2 100
+turn SELECT -4 100
 expect view 11
 tap SAVE
 reboot
 wait 3300
-expect format 12
+expect format 13
 expect view 0
 expect org 0
 expect orgspan 90

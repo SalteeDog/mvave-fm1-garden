@@ -16,7 +16,7 @@ expect bellbody 60
 tap SAVE
 reboot
 wait 3300
-expect format 12
+expect format 13
 expect view 0
 expect bellvoice 1
 expect bellstrike 30

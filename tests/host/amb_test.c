@@ -172,6 +172,24 @@ int main(void)
         CHECK(!strcmp(t, "+1"), "boct: %s", t);
     }
 
+    /* the sonic-variety params: sane ranges, neutral defaults, their texts */
+    {
+        char t[12];
+        const int NEWP[7] = {P_PWIDTH, P_VCUT, P_VRES, P_VLFO, P_VDEPTH, P_HARM, P_VOICE};
+        const int DEF[7] = {0, 100, 0, 0, 0, 0, 50};
+        for (i = 0; i < 7; i++) {
+            const en_param_t *pi = en_param_info(NEWP[i]);
+            CHECK(pi->lo <= pi->def && pi->def <= pi->hi, "param %d in range", NEWP[i]);
+            CHECK(pi->def == DEF[i], "param %d default %d (want %d)", NEWP[i], pi->def, DEF[i]);
+        }
+        en_param_text(P_VOICE, 50, t);
+        CHECK(!strcmp(t, "0s"), "voice mid: %s", t);
+        en_param_text(P_VOICE, 75, t);
+        CHECK(!strcmp(t, "+6s"), "voice up: %s", t);
+        en_param_text(P_VOICE, 25, t);
+        CHECK(!strcmp(t, "-6s"), "voice down: %s", t);
+    }
+
     /* the render: silent at rest, sound when growing, never NaN, bounded */
     en_init();
     run(1.0f);

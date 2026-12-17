@@ -12,6 +12,11 @@ shot screen-drone.png
 turn SELECT 1
 wait 200
 shot screen-pad.png
+tap SEL
+wait 2600
+shot screen-pad-voice.png
+tap SEL
+wait 2600
 tap ARP
 wait 200
 shot screen-bells.png
@@ -54,7 +59,14 @@ shot screen-clock.png
 turn SELECT 1
 wait 200
 shot screen-event-tones.png
-# a piece with the sung pad, for the manual's Identity example
+# the new pages, right after Event Tones
+turn SELECT 1
+wait 200
+shot screen-filter.png
+turn SELECT 1
+wait 200
+shot screen-chord.png
+# and back round to the landscape: a piece with the sung pad, for the manual's Identity example
 turn SELECT 1
 wait 200
 turn PRESET 2

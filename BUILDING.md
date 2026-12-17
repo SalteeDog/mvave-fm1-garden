@@ -83,8 +83,8 @@ A release is built on GitHub from its tag, so anyone can check that the package 
 [`zvenson/fm1-build` at `v1`](https://github.com/zvenson/fm1-build/tree/v1) (as LOOM-8, MONK-1, X0X and Melodee do).
 The builder checks out the tagged commit and its submodules, installs JieLi's Linux toolchain and the AC79 SDK at its
 fixed tag, runs `./build.sh --release X.Y`, then attests and publishes `app/build/aspen-X.Y.fwsc`. The Firmware Hub
-shows such packages as built from source. The release identity is `identity` in `app/fm1.toml` (`FM-1_7260908` for
-0.9.8), and must be `FM-1_` plus 3 to 8 digits. The workflow's optional `test:` line is off; run
+shows such packages as built from source. The release identity is `identity` in `app/fm1.toml` (`FM-1_7260911` for
+0.9.11), and must be `FM-1_` plus 3 to 8 digits. The workflow's optional `test:` line is off; run
 `sh tests/run_tests.sh` locally before tagging.
 
 1. Push the tag: `git tag vX.Y && git push origin vX.Y`. The workflow builds, attests and publishes the release with
@@ -108,4 +108,4 @@ gh attestation verify "build/verify/aspen-${tag#v}.fwsc" --repo "$repo" \
 `SHA256SUMS` comes with the download; a checksum alone proves nothing about where a package was built.
 
 A local release build (`./build.sh --release X.Y`, package `app/build/aspen-X.Y.fwsc`; its identity from `app/fm1.toml`,
-`FM-1_7260908` for 0.9.8, is what the installer checks) is still how to try one on the FM-1 before tagging.
+`FM-1_7260911` for 0.9.11, is what the installer checks) is still how to try one on the FM-1 before tagging.
