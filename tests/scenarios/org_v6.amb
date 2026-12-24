@@ -1,15 +1,20 @@
 # a format-6 project (before the event engine and interactions) loads its settings, gardens and seeds;
-# the new fields get the new defaults, and a save upgrades it to format 8.
+# the new parameters come from each piece's recipe, and a save upgrades it to format 13.
 wait 300
-turn PRESET 3
-expect piece 3
+turn PRESET 4
+expect piece 4
 storev6 33
 reboot
 wait 300
 expect format 13
-expect piece 3
+expect piece 4
 expect par0 33
-expect par28 50
+expect par28 45
+expect drone 40
+expect drtext 65
+expect drmove 45
+expect drtone 20
+expect drsound 1
 expect org 0
 expect orgact 100
 expect orgprob 100

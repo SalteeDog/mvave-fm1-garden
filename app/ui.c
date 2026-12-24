@@ -1586,7 +1586,7 @@ static void draw_main(void)
  * square root and an arctangent per pixel). */
 static void draw_knobs(void)
 {
-    uint32_t h = hash(2166136261u, ui.view | (uint32_t)ui.touched << 8 | (uint32_t)ui.l2_bank << 16 |
+    uint32_t h = hash(2166136261u, ui.view | (uint32_t)(uint8_t)ui.touched << 8 | (uint32_t)ui.l2_bank << 16 |
                                      (uint32_t)ui.bells_bank << 17 | (uint32_t)ui.drone_bank << 18 |
                                      (uint32_t)ui.pad_bank << 19), i;
     int now_touch = plat_ms() < ui.touch_until;

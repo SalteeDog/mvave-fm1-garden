@@ -27,6 +27,17 @@ static void recipe(int i, slot_t *s)                           /* a piece's reci
     gen_ix_defaults_out(s->ix);
 }
 
+/* a parameter an old format did not have yet: the piece's recipe, not the shared default */
+static void from_recipe(int piece, int16_t *par, int first)
+{
+    int16_t r[P_NPARAMS];
+    uint16_t pool;
+    int p;
+    en_piece(piece, r, &pool);
+    for (p = first; p < P_NPARAMS; p++)
+        par[p] = r[p];
+}
+
 static void take(const slot_t *s)                /* a piece's settings into play, the globals kept */
 {
     int p;
@@ -219,8 +230,9 @@ static void slots_from_v45(const slot_v45_t *o)  /* the pieces as they were; eac
     int i, p;
     for (i = 0; i < NPIECES; i++) {
         slot_t *s = &proj.slot[i];
-        for (p = 0; p < P_NPARAMS; p++)
-            s->par[p] = p < V45_NPARAMS ? o[i].par[p] : en_param_info(p)->def;
+        for (p = 0; p < V45_NPARAMS; p++)
+            s->par[p] = o[i].par[p];
+        from_recipe(i, s->par, V45_NPARAMS);
         s->pool = o[i].pool;
         gen_org_defaults_out(s->org, s->org_seed);
         gen_ix_defaults_out(s->ix);
@@ -235,8 +247,9 @@ static void from_v4(const project_v4_t *o)
     proj.pool = o->pool;
     proj.leds = o->leds;
     proj.piece = o->piece < NPIECES ? o->piece : 0;
-    for (p = 0; p < P_NPARAMS; p++)
-        proj.par[p] = p < V45_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    for (p = 0; p < V45_NPARAMS; p++)
+        proj.par[p] = o->par[p];
+    from_recipe(proj.piece, proj.par, V45_NPARAMS);
     slots_from_v45(o->slot);
 }
 
@@ -272,8 +285,9 @@ static void slots_from_v6_orgs(const slot_v45_org_t *o)
     int i, p, j;
     for (i = 0; i < NPIECES; i++) {
         slot_t *s = &proj.slot[i];
-        for (p = 0; p < P_NPARAMS; p++)
-            s->par[p] = p < V45_NPARAMS ? o[i].par[p] : en_param_info(p)->def;
+        for (p = 0; p < V45_NPARAMS; p++)
+            s->par[p] = o[i].par[p];
+        from_recipe(i, s->par, V45_NPARAMS);
         s->pool = o[i].pool;
         for (j = 0; j < N_ORG; j++) {
             garden_v6(&s->org[j], &o[i].org[j], j);
@@ -293,8 +307,9 @@ static void from_v5(const project_v5_t *o)
     proj.pool = o->pool;
     proj.leds = o->leds;
     proj.piece = o->piece < NPIECES ? o->piece : 0;
-    for (p = 0; p < P_NPARAMS; p++)
-        proj.par[p] = p < V45_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    for (p = 0; p < V45_NPARAMS; p++)
+        proj.par[p] = o->par[p];
+    from_recipe(proj.piece, proj.par, V45_NPARAMS);
     slots_from_v45(o->slot);
     for (j = 0; j < N_ORG; j++) {                /* the garden it was playing */
         garden_v6(&live[j], &o->org[j], j);
@@ -313,8 +328,9 @@ static void from_v6(const project_v6_t *o)
     proj.pool = o->pool;
     proj.leds = o->leds;
     proj.piece = o->piece < NPIECES ? o->piece : 0;
-    for (p = 0; p < P_NPARAMS; p++)
-        proj.par[p] = p < V45_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    for (p = 0; p < V45_NPARAMS; p++)
+        proj.par[p] = o->par[p];
+    from_recipe(proj.piece, proj.par, V45_NPARAMS);
     slots_from_v6_orgs(o->slot);
     take(&proj.slot[proj.piece]);
 }
@@ -351,12 +367,14 @@ static void from_v7(const project_v7_t *o)
     proj.pool = o->pool;
     proj.leds = o->leds;
     proj.piece = o->piece < NPIECES ? o->piece : 0;
-    for (p = 0; p < P_NPARAMS; p++)
-        proj.par[p] = p < V7_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    for (p = 0; p < V7_NPARAMS; p++)
+        proj.par[p] = o->par[p];
+    from_recipe(proj.piece, proj.par, V7_NPARAMS);
     for (i = 0; i < NPIECES; i++) {
         slot_t *s = &proj.slot[i];
-        for (p = 0; p < P_NPARAMS; p++)
-            s->par[p] = p < V7_NPARAMS ? o->slot[i].par[p] : en_param_info(p)->def;
+        for (p = 0; p < V7_NPARAMS; p++)
+            s->par[p] = o->slot[i].par[p];
+        from_recipe(i, s->par, V7_NPARAMS);
         s->pool = o->slot[i].pool;
         for (j = 0; j < N_ORG; j++) {
             const org_param_v7_t *v = &o->slot[i].org[j];
@@ -414,12 +432,14 @@ static void from_v8(const project_v8_t *o)
     proj.pool = o->pool;
     proj.leds = o->leds;
     proj.piece = o->piece < NPIECES ? o->piece : 0;
-    for (p = 0; p < P_NPARAMS; p++)
-        proj.par[p] = p < V8_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    for (p = 0; p < V8_NPARAMS; p++)
+        proj.par[p] = o->par[p];
+    from_recipe(proj.piece, proj.par, V8_NPARAMS);
     for (i = 0; i < NPIECES; i++) {
         slot_t *s = &proj.slot[i];
-        for (p = 0; p < P_NPARAMS; p++)
-            s->par[p] = p < V8_NPARAMS ? o->slot[i].par[p] : en_param_info(p)->def;
+        for (p = 0; p < V8_NPARAMS; p++)
+            s->par[p] = o->slot[i].par[p];
+        from_recipe(i, s->par, V8_NPARAMS);
         s->pool = o->slot[i].pool;
         for (j = 0; j < N_ORG; j++) {
             const org_param_v8_t *v = &o->slot[i].org[j];
@@ -487,12 +507,14 @@ static void from_v9(const project_v9_t *o)
     proj.pool = o->pool;
     proj.leds = o->leds;
     proj.piece = o->piece < NPIECES ? o->piece : 0;
-    for (p = 0; p < P_NPARAMS; p++)
-        proj.par[p] = p < V9_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    for (p = 0; p < V9_NPARAMS; p++)
+        proj.par[p] = o->par[p];
+    from_recipe(proj.piece, proj.par, V9_NPARAMS);
     for (i = 0; i < NPIECES; i++) {
         slot_t *s = &proj.slot[i];
-        for (p = 0; p < P_NPARAMS; p++)
-            s->par[p] = p < V9_NPARAMS ? o->slot[i].par[p] : en_param_info(p)->def;
+        for (p = 0; p < V9_NPARAMS; p++)
+            s->par[p] = o->slot[i].par[p];
+        from_recipe(i, s->par, V9_NPARAMS);
         s->pool = o->slot[i].pool;
         orgs_from_v11(s, o->slot[i].org);
         memcpy(s->org_seed, o->slot[i].org_seed, sizeof s->org_seed);
@@ -527,12 +549,14 @@ static void from_v10(const project_v10_t *o)
     proj.pool = o->pool;
     proj.leds = o->leds;
     proj.piece = o->piece < NPIECES ? o->piece : 0;
-    for (p = 0; p < P_NPARAMS; p++)
-        proj.par[p] = p < V10_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    for (p = 0; p < V10_NPARAMS; p++)
+        proj.par[p] = o->par[p];
+    from_recipe(proj.piece, proj.par, V10_NPARAMS);
     for (i = 0; i < NPIECES; i++) {
         slot_t *s = &proj.slot[i];
-        for (p = 0; p < P_NPARAMS; p++)
-            s->par[p] = p < V10_NPARAMS ? o->slot[i].par[p] : en_param_info(p)->def;
+        for (p = 0; p < V10_NPARAMS; p++)
+            s->par[p] = o->slot[i].par[p];
+        from_recipe(i, s->par, V10_NPARAMS);
         s->pool = o->slot[i].pool;
         orgs_from_v11(s, o->slot[i].org);
         memcpy(s->org_seed, o->slot[i].org_seed, sizeof s->org_seed);
@@ -585,12 +609,14 @@ static void from_v11(const project_v11_t *o)
     proj.pool = o->pool;
     proj.leds = o->leds;
     proj.piece = o->piece < NPIECES ? o->piece : 0;
-    for (p = 0; p < P_NPARAMS; p++)
-        proj.par[p] = p < V11_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    for (p = 0; p < V11_NPARAMS; p++)
+        proj.par[p] = o->par[p];
+    from_recipe(proj.piece, proj.par, V11_NPARAMS);
     for (i = 0; i < NPIECES; i++) {
         slot_t *s = &proj.slot[i];
-        for (p = 0; p < P_NPARAMS; p++)
-            s->par[p] = p < V11_NPARAMS ? o->slot[i].par[p] : en_param_info(p)->def;
+        for (p = 0; p < V11_NPARAMS; p++)
+            s->par[p] = o->slot[i].par[p];
+        from_recipe(i, s->par, V11_NPARAMS);
         s->pool = o->slot[i].pool;
         orgs_from_v11(s, o->slot[i].org);
         memcpy(s->org_seed, o->slot[i].org_seed, sizeof s->org_seed);
@@ -607,12 +633,14 @@ static void from_v12(const project_v12_t *o)
     proj.pool = o->pool;
     proj.leds = o->leds;
     proj.piece = o->piece < NPIECES ? o->piece : 0;
-    for (p = 0; p < P_NPARAMS; p++)
-        proj.par[p] = p < V12_NPARAMS ? o->par[p] : en_param_info(p)->def;
+    for (p = 0; p < V12_NPARAMS; p++)
+        proj.par[p] = o->par[p];
+    from_recipe(proj.piece, proj.par, V12_NPARAMS);
     for (i = 0; i < NPIECES; i++) {
         slot_t *s = &proj.slot[i];
-        for (p = 0; p < P_NPARAMS; p++)
-            s->par[p] = p < V12_NPARAMS ? o->slot[i].par[p] : en_param_info(p)->def;
+        for (p = 0; p < V12_NPARAMS; p++)
+            s->par[p] = o->slot[i].par[p];
+        from_recipe(i, s->par, V12_NPARAMS);
         s->pool = o->slot[i].pool;
         memcpy(s->org, o->slot[i].org, sizeof s->org);
         memcpy(s->org_seed, o->slot[i].org_seed, sizeof s->org_seed);

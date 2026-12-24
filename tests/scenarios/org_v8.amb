@@ -1,21 +1,22 @@
-# a format-8 project loads with the new bell and drone defaults and saves as format 10
+# a format-8 project loads with the new bell defaults and the drone from each piece's recipe,
+# and saves as format 13
 wait 3300
-turn PRESET 2
-expect piece 2
+turn PRESET 4
+expect piece 4
 storev8 55
 reboot
 wait 3300
 expect format 13
-expect piece 2
+expect piece 4
 expect par0 55
 expect bellvoice 0
 expect bellstrike 50
 expect bellair 0
 expect bellbody 50
-expect drone 0
-expect drtext 45
-expect drmove 40
-expect drtone 50
+expect drone 40
+expect drtext 65
+expect drmove 45
+expect drtone 20
 tap SAVE
 reboot
 wait 3300
