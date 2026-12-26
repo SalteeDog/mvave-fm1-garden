@@ -1,12 +1,12 @@
 # a format-6 project (before the event engine and interactions) loads its settings, gardens and seeds;
-# the new parameters come from each piece's recipe, and a save upgrades it to format 13.
+# the new parameters come from each piece's recipe, and a save upgrades it to format 14.
 wait 300
 turn PRESET 4
 expect piece 4
 storev6 33
 reboot
 wait 300
-expect format 13
+expect format 14
 expect piece 4
 expect par0 33
 expect par28 45
@@ -33,7 +33,7 @@ expect ixmode0 0
 tap SAVE
 reboot
 wait 300
-expect format 13
+expect format 14
 expect par0 33
 expect orgroute 7
 expect ixmode2 4

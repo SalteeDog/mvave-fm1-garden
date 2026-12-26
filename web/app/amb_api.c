@@ -7,6 +7,17 @@
  *   web/app/build.sh  ->  build/app/amb.wasm */
 #include <stdint.h>
 #include "amb.h"
+#include "gen/userpiece.h"
+
+/* the saved slot's shape (app.h), kept local: app.h's device contract declares app_render with
+ * the device signature */
+typedef struct slot_tag {
+    int16_t par[P_NPARAMS];
+    uint16_t pool;
+    org_param_t org[N_ORG];
+    uint32_t org_seed[N_ORG];
+    gen_pair_t ix[N_ORG][N_ORG];
+} slot_t;
 
 #define API __attribute__((used, visibility("default")))
 
@@ -80,6 +91,38 @@ API float *app_state(void)
 }
 API int app_state_len(void) { return ST_N; }
 API int app_drum_pat(int d) { return (int)en_drum_pat[d % EN_NDRUM]; }
+
+/* ---- the composer: gen_user_piece into a slot the page copies out ---- */
+static slot_t composed;
+API int app_compose(int primary, int secondary, int speed, int root, int drone, int dial, int texture,
+                    int pad, int bass, int bells, int beat, int silences, unsigned seed)
+{
+    user_def_t d;
+    d.version = USER_VERSION;
+    d.primary = (uint8_t)primary;
+    d.secondary = secondary < 0 ? USER_NO_MOOD : (uint8_t)secondary;
+    d.speed = (uint8_t)speed;
+    d.root = root < 0 ? USER_ROOT_AUTO : (uint8_t)root;
+    d.drone = (uint8_t)(drone ? 1 : 0);
+    d.drone_dial = (uint8_t)dial;
+    d.texture = (uint8_t)texture;
+    d.pad = (uint8_t)(pad ? 1 : 0);
+    d.bass = (uint8_t)(bass ? 1 : 0);
+    d.bells = (uint8_t)(bells < 0 ? 0 : bells > N_BELLVOICE ? N_BELLVOICE : bells);
+    d.beat = (uint8_t)(beat ? 1 : 0);
+    d.silences = (uint8_t)(silences ? 1 : 0);
+    d.seed = seed;
+    return gen_user_piece(&d, &composed) == 0 ? 0 : -1;
+}
+API int app_compose_par(int p) { return composed.par[((p % P_NPARAMS) + P_NPARAMS) % P_NPARAMS]; }
+API int app_compose_pool(void) { return composed.pool; }
+API int app_compose_seed(int org) { return (int)composed.org_seed[((org % N_ORG) + N_ORG) % N_ORG]; }
+API int app_compose_bell_voice(void) { return composed.org[ORG_BELLS].bell_voice; }
+API int app_nmoods(void) { return USER_NMOODS; }
+API const char *app_mood_name(int m) { return user_mood_name(m); }
+API const char *app_texture_name(int t) { return user_texture_name(t); }
+API void app_reseed(unsigned s) { en_reseed((uint32_t)s); }
+API void app_org_seed(int org, unsigned s) { gen_org_seed_set((org_id_t)((org % N_ORG + N_ORG) % N_ORG), (uint32_t)s); }
 
 /* ---- the pure parts, for the page */
 static char text[32];

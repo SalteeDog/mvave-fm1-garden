@@ -1,0 +1,20 @@
+# a format-13 project loads with Silence off in every piece and saves as format 14
+wait 3300
+turn PRESET 2
+expect piece 2
+storev13 77
+reboot
+wait 3300
+expect format 14
+expect piece 2
+expect par0 77
+expect par44 0
+expect org 0
+expect orgroute 7
+tap SAVE
+reboot
+wait 3300
+expect format 14
+expect par0 77
+expect par44 0
+shot org_v13.png

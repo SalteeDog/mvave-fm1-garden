@@ -6,7 +6,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "amb.h"
+#include "app.h"
 
 static int fails;
 #define CHECK(c, ...)                                                                                              \
@@ -20,14 +20,22 @@ static int fails;
     } while (0)
 
 static uint32_t midi_count, midi_on, midi_off;
+static int midi_rec;
+static uint32_t rec_pc_mask, rec_pool;
+static int rec_root, rec_bad;
 void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
 {
-    (void)d1;
     if ((st & 0xF0u) == 0x90u && d2)
         midi_on++;
     else if ((st & 0xF0u) == 0x80u)
         midi_off++;
     midi_count++;
+    if (midi_rec && (st & 0xF0u) == 0x90u && d2 && (st & 0x0Fu) != 9u) {
+        int pc = (int)(((int)d1 - rec_root + 120) % 12);
+        rec_pc_mask |= 1u << pc;
+        if (!(rec_pool >> pc & 1u))
+            rec_bad++;
+    }
 }
 
 static uint32_t pat(const char *s)
@@ -103,6 +111,52 @@ static void replay(uint32_t alt)
     run(0.01f);
     en_play(1);                          /* the transport: grid phase 0, pulse armed (deterministic) */
     run(0.01f);
+}
+
+/* a composed piece as project_compose puts it into play: the slot applied, the shared stream reseeded,
+ * the garden regrown */
+static slot_t comp_slot;
+static int compose_apply(const user_def_t *d)
+{
+    int p;
+    if (gen_user_piece(d, &comp_slot) != 0)
+        return -1;
+    en_init();
+    en_play(0);
+    for (p = 0; p < P_NPARAMS; p++)
+        en_set(p, comp_slot.par[p]);
+    en_set(P_MIDI, 1);
+    en_pool(comp_slot.pool);
+    gen_org_load(comp_slot.org, comp_slot.org_seed);
+    gen_usb_channels_load();
+    gen_ix_load(comp_slot.ix);
+    en_reseed(d->seed);
+    en_regrow();
+    run(0.02f);
+    en_play(1);
+    run(0.02f);
+    return 0;
+}
+
+static user_def_t test_def(void)
+{
+    user_def_t d;
+    memset(&d, 0, sizeof d);
+    d.version = USER_VERSION;
+    d.primary = 1;
+    d.secondary = USER_NO_MOOD;
+    d.speed = 50;
+    d.root = 2;
+    d.drone = 1;
+    d.drone_dial = 4;
+    d.texture = USER_TEX_WIND;
+    d.pad = 1;
+    d.bass = 1;
+    d.bells = 1;
+    d.beat = 1;
+    d.silences = 0;
+    d.seed = 0x51ED270Bu;
+    return d;
 }
 
 int main(void)
@@ -746,6 +800,236 @@ int main(void)
     run(1.0f);
     CHECK(peak < 0.01f, "quiet after stopping (%f)", (double)peak);
     CHECK(midi_count > 50u, "MIDI out (%u)", midi_count);
+
+    /* the user-defined composer: deterministic replay (loops, pulse, chord, pads) */
+    {
+        user_def_t d = test_def();
+        int8_t loops1[EN_NLOOP][EN_LOOP_MAX];
+        uint32_t pat1[EN_NDRUM];
+        uint8_t chord1[4], pad1[EN_NPAD], lpos1[EN_NLOOP], dpos1[EN_NDRUM];
+        uint32_t bars1;
+        int k;
+        d.seed = 0x13572468u;
+        CHECK(compose_apply(&d) == 0, "compose def");
+        run(30.0f);
+        memcpy(loops1, (const void *)en_loop_note, sizeof loops1);
+        memcpy(pat1, (const void *)en_drum_pat, sizeof pat1);
+        memcpy(chord1, (const void *)en_chord, sizeof chord1);
+        memcpy(pad1, (const void *)en_pad_note, sizeof pad1);
+        memcpy(lpos1, (const void *)en_loop_pos, sizeof lpos1);
+        memcpy(dpos1, (const void *)en_drum_pos, sizeof dpos1);
+        bars1 = en_bars;
+        CHECK(compose_apply(&d) == 0, "compose def again");
+        run(30.0f);
+        CHECK(memcmp(loops1, (const void *)en_loop_note, sizeof loops1) == 0, "composed replay: loops");
+        CHECK(memcmp(pat1, (const void *)en_drum_pat, sizeof pat1) == 0, "composed replay: pulse patterns");
+        CHECK(memcmp(chord1, (const void *)en_chord, sizeof chord1) == 0, "composed replay: chord");
+        CHECK(memcmp(pad1, (const void *)en_pad_note, sizeof pad1) == 0, "composed replay: pad notes");
+        CHECK(memcmp(lpos1, (const void *)en_loop_pos, sizeof lpos1) == 0, "composed replay: loop positions");
+        CHECK(memcmp(dpos1, (const void *)en_drum_pos, sizeof dpos1) == 0, "composed replay: pulse positions");
+        CHECK(bars1 == en_bars, "composed replay: bars %u vs %u", bars1, en_bars);
+        CHECK(!bad, "NaN in composed replay");
+        (void)k;
+    }
+
+    /* the composer: every pitched note stays in the selected mode */
+    {
+        user_def_t d = test_def();
+        d.primary = 4;             /* Melancholy, Aeolian */
+        d.root = 2;                /* D */
+        d.beat = 0;                /* drums are not pitched in the scale */
+        int steps[12];
+        int nst, pc;
+        d.seed = 0x2468ACE1u;
+        CHECK(compose_apply(&d) == 0, "compose Aeolian");
+        nst = en_scale(comp_slot.pool, steps);
+        rec_root = d.root;
+        rec_pool = comp_slot.pool;
+        rec_bad = 0;
+        rec_pc_mask = 0;
+        midi_rec = 1;
+        bad = 0;
+        run(60.0f);
+        midi_rec = 0;
+        CHECK(!bad, "NaN in composed mode test");
+        CHECK(rec_pc_mask != 0, "composed piece made pitched notes");
+        CHECK(rec_bad == 0, "%d pitched notes outside the mode", rec_bad);
+        CHECK(nst == 7, "Aeolian scale has 7 notes");
+        (void)pc;
+    }
+
+    /* the composer: the identifying note is heard in the first minute, for every mood */
+    {
+        static const int IDX[6][2] = {{3, -1}, {2, 6}, {6, -1}, {5, -1}, {5, -1}, {1, -1}};
+        int mood, k;
+        for (mood = 0; mood < USER_NMOODS; mood++) {
+            user_def_t d = test_def();
+            int steps[12], nst, root, pc0, pc1;
+            d.primary = (uint8_t)mood;
+            d.root = 0;        /* C */
+            d.beat = 0;
+            d.drone = 0;
+            d.pad = 1;
+            d.bells = 1;
+            d.bass = 1;
+            d.seed = 0x77770000u + (uint32_t)mood * 37u;
+            CHECK(compose_apply(&d) == 0, "compose mood %d", mood);
+            nst = en_scale(comp_slot.pool, steps);
+            root = d.root;
+            rec_root = root;
+            rec_pool = comp_slot.pool;
+            rec_bad = 0;
+            rec_pc_mask = 0;
+            midi_rec = 1;
+            run(60.0f);
+            midi_rec = 0;
+            pc0 = (root + steps[IDX[mood][0] % nst]) % 12;
+            CHECK(rec_pc_mask >> pc0 & 1u, "mood %d identifying note %d not heard in 60 s", mood, pc0);
+            if (IDX[mood][1] >= 0) {
+                pc1 = (root + steps[IDX[mood][1] % nst]) % 12;
+                CHECK(rec_pc_mask >> pc1 & 1u, "mood %d second identifying note %d not heard", mood, pc1);
+            }
+            (void)k;
+        }
+    }
+
+    /* the composer: silences fade out, hold, return; spacing >= 3 min; first >= 3 min; pulse keeps running */
+    {
+        user_def_t d = test_def();
+        float t = 0.0f, step_s = 1.0f;
+        int fade_starts = 0, saw_zero = 0, saw_hold = 0, pulse_ok = 0;
+        int drone_tried = 0, drone_restored = 0, mid_checked = 0;
+        uint32_t fade_at[2] = {0, 0};
+        float last_gain = 1.0f, drone_peak = 0.0f;
+        int bars_hold0 = -1;
+        d.primary = 1;
+        d.pad = 1;
+        d.bass = 0;
+        d.bells = 0;
+        d.beat = 1;
+        d.drone = 0;
+        d.silences = 1;
+        d.seed = 0xABCD1234u;
+        CHECK(compose_apply(&d) == 0, "compose silences");
+        en_set(P_EVOLVE, 0);
+        run(0.2f);
+        t = 0.2f;
+        bad = 0;
+        while (t < 760.0f && (fade_starts < 2 || !pulse_ok)) {
+            float g;
+            run(step_s);
+            t += step_s;
+            g = en_silence_gain();
+            if (g < 0.999f && last_gain >= 0.999f) {
+                if (fade_starts < 2)
+                    fade_at[fade_starts] = (uint32_t)t;
+                fade_starts++;
+                CHECK(t >= 180.0f || fade_starts > 1, "first silence at %.0f s (before 3 min)", (double)t);
+                if (fade_starts <= 2)
+                    printf("  silence fade %d at %.0f s\n", fade_starts, (double)t);
+            }
+            if (g <= 0.001f) {
+                saw_zero = 1;
+                if (bars_hold0 < 0) {
+                    bars_hold0 = (int)en_bars;
+                } else if (en_bars > (uint32_t)bars_hold0) {
+                    pulse_ok = 1;
+                    saw_hold = 1;
+                }
+                if (!drone_tried) {
+                    drone_tried = 1;
+                    peak = 0.0f;
+                    run(0.2f);        /* other layers are silent in the hold */
+                    t += 0.2f;
+                    CHECK(peak < 0.002f, "other layers silent in the hold (peak %f)", (double)peak);
+                    en_set(P_DRONE, 40);
+                    en_set(P_DRTEXT, 50);
+                    run(0.4f);        /* the drone gate opens */
+                    t += 0.4f;
+                    peak = 0.0f;
+                    run(0.3f);
+                    t += 0.3f;
+                    drone_peak = peak;
+                    g = en_silence_gain();
+                    CHECK(en_silence_drone_gain() > 0.45f && en_silence_drone_gain() < 0.55f,
+                          "drone gain in the hold %.3f", (double)en_silence_drone_gain());
+                    CHECK(drone_peak > 0.0005f, "drone audible in the hold (peak %f)", (double)drone_peak);
+                    CHECK(en_drone_level() > 0.15f && en_drone_level() < 0.25f, "drone level halved (%f)",
+                          (double)en_drone_level());
+                    last_gain = g;
+                    continue;
+                }
+            } else if (bars_hold0 >= 0 && g > 0.999f) {
+                bars_hold0 = -1;
+                if (drone_tried && !drone_restored) {
+                    drone_restored = 1;
+                    CHECK(en_silence_drone_gain() > 0.99f, "drone restored after the silence %.3f",
+                          (double)en_silence_drone_gain());
+                }
+            }
+            if (g > 0.2f && g < 0.8f && !mid_checked) {
+                float want = 0.5f + 0.5f * g;
+                mid_checked = 1;
+                CHECK(en_silence_drone_gain() > want - 0.05f && en_silence_drone_gain() < want + 0.05f,
+                      "drone gain follows the fade %.3f vs %.3f", (double)en_silence_drone_gain(), (double)want);
+            }
+            last_gain = g;
+        }
+        CHECK(fade_starts >= 1, "no silence fade started");
+        CHECK(saw_zero, "silence did not reach zero (last gain %.3f)", (double)last_gain);
+        CHECK(saw_hold && pulse_ok, "the grid kept running through the hold");
+        CHECK(fade_starts >= 2, "no second silence within the run");
+        if (fade_starts >= 2) {
+            CHECK(fade_at[1] - fade_at[0] >= 179u, "silences %.0f s apart (under 3 min)",
+                  (double)(int32_t)(fade_at[1] - fade_at[0]));
+        }
+        CHECK(en_silence_gain() >= 0.0f && en_silence_gain() <= 1.0f, "silence gain in range");
+        CHECK(drone_tried && drone_restored, "drone silence behavior was exercised");
+        CHECK(!bad, "NaN during silences");
+    }
+
+    /* the composer: with Silences off there is no fade; a layer off is silent */
+    {
+        user_def_t d = test_def();
+        int p;
+        d.pad = 1;
+        d.bass = 0;
+        d.bells = 0;
+        d.drone = 0;
+        d.beat = 0;
+        d.silences = 0;
+        d.seed = 0x5555AAAAu;
+        CHECK(compose_apply(&d) == 0, "compose no silences");
+        run(5.0f);
+        for (p = 0; p < 200; p++) {
+            run(1.0f);
+            if (en_silence_gain() != 1.0f) {
+                CHECK(0, "silence gained with Silences off (%.3f at ~%d s)", (double)en_silence_gain(), p + 5);
+                break;
+            }
+        }
+        /* Bells off: P_BELLS is 0 and, with the other layers muted, nothing sounds */
+        d = test_def();
+        d.pad = 1;
+        d.bass = 0;
+        d.bells = 0;
+        d.beat = 0;
+        d.drone = 0;
+        d.seed = 0x6666BBBBu;
+        CHECK(compose_apply(&d) == 0, "compose bells off");
+        CHECK(comp_slot.par[P_BELLS] == 0, "composer bells off -> P_BELLS 0");
+        en_set(P_PAD, 0);
+        en_set(P_BASS, 0);
+        en_set(P_PULSE, 0);
+        en_set(P_DRONE, 0);
+        en_set(P_EVENT, 0);
+        run(15.0f);
+        peak = 0.0f;
+        run(10.0f);
+        CHECK(peak < 0.001f, "bells off is silent (peak %f)", (double)peak);
+        en_init();
+        en_play(1);
+    }
 
     printf(fails ? "amb: %d FAILED\n" : "amb: ok\n", fails);
     return fails != 0;

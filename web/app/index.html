@@ -93,6 +93,27 @@ td.v { width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
         <p id="msg" role="status"></p>
       </div>
     </div>
+    <fieldset id="compose">
+      <legend>Compose</legend>
+      <table>
+        <tr><td class="n"><label for="cPrimary">Mood</label></td><td><select id="cPrimary"></select></td>
+            <td class="n"><label for="cSecondary">Second</label></td><td><select id="cSecondary"></select></td></tr>
+        <tr><td class="n"><label for="cSpeed">Speed</label></td><td><input type="range" id="cSpeed" min="0" max="100" step="1" value="40"></td>
+            <td class="v" id="cSpeedV" aria-hidden="true">40</td><td></td></tr>
+        <tr><td class="n"><label for="cRoot">Root</label></td><td><select id="cRoot"></select></td>
+            <td class="n"><label for="cTexture">Texture</label></td><td><select id="cTexture"></select></td></tr>
+        <tr><td class="n"><label for="cDial">Drone dial</label></td><td><input type="range" id="cDial" min="1" max="10" step="1" value="4"></td>
+            <td class="v" id="cDialV" aria-hidden="true">4</td><td><label><input type="checkbox" id="cDrone" checked> Drone</label></td></tr>
+        <tr><td colspan="4">
+          <label><input type="checkbox" id="cPad" checked> Pad</label>
+          <label><input type="checkbox" id="cBass" checked> Bass</label>
+          <label>Bells <select id="cBells"><option value="0">Off</option><option value="1" selected>Bell</option><option value="2">Glass</option><option value="3">Wood</option><option value="4">Pluck</option><option value="5">Vibes</option></select></label>
+          <label><input type="checkbox" id="cBeat"> Beat</label>
+          <label><input type="checkbox" id="cSilences"> Silences</label>
+        </td></tr>
+        <tr><td><button id="cCreate" type="button">Create</button></td><td colspan="3" id="cMsg" role="status"></td></tr>
+      </table>
+    </fieldset>
   </div>
   <div id="right"></div>
 </div>
@@ -112,7 +133,7 @@ td.v { width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
 const P = { PAD: 0, BELLS: 1, BASS: 2, PULSE: 3, DENSITY: 4, EVOLVE: 5, DRIFT: 6, HITS: 7, ECHO: 8, ETIME: 9, REVERB: 10, SIZE: 11,
             BRIGHT: 12, SWELL: 13, BTONE: 14, MOTION: 15, TUNE: 16, MIDI: 17, TEMPO: 18, ROOT: 19, MODE: 20, BOCT: 21, PADTONE: 22,
             BASSOCT: 23, GLIDE: 24, FIFTH: 25, SWING: 26, HATS: 27, PWIDTH: 37, VCUT: 38, VRES: 39, VLFO: 40, VDEPTH: 41,
-            HARM: 42, VOICE: 43 };
+            HARM: 42, VOICE: 43, SILENCE: 44 };
 const NLOOP = 4, LOOP_MAX = 29;
 const STORE = "eno-app-1";
 // the layers, as the FM-1's pages: [parameter, its name there]
@@ -210,6 +231,8 @@ function sendAll() {
   for (let p = 0; p < W.app_nparams(); p++) send({ t: "set", p, v: par(p) });
   send({ t: "set", p: P.MIDI, v: 0 });
   send({ t: "pool", v: cur().pool });
+  const seeds = cur().seeds;
+  for (let o = 0; o < 4; o++) send({ t: "orgseed", org: o, v: seeds ? seeds[o] >>> 0 : 0 });
 }
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 async function begin() {
@@ -586,11 +609,76 @@ cv.addEventListener("click", (e) => {
   if (best >= 0) toggleNote(best);
 });
 
+// ------------------------------------------------------------------ the composer
+function buildComposer() {
+  const mood = $("cPrimary");
+  if (mood.options.length) return;
+  for (let m = 0; m < W.app_nmoods(); m++) {
+    const a = document.createElement("option");
+    a.value = m; a.textContent = cstr(W.app_mood_name(m));
+    mood.appendChild(a.cloneNode(true));
+    const b = document.createElement("option");
+    b.value = m; b.textContent = cstr(W.app_mood_name(m));
+    $("cSecondary").appendChild(b);
+  }
+  mood.value = 1;                                           // Calm
+  const none = document.createElement("option");
+  none.value = -1; none.textContent = "None";
+  $("cSecondary").insertBefore(none, $("cSecondary").firstChild);
+  $("cSecondary").value = -1;
+  const auto = document.createElement("option");
+  auto.value = -1; auto.textContent = "Auto";
+  $("cRoot").appendChild(auto);
+  for (let n = 0; n < 12; n++) {
+    const o = document.createElement("option");
+    o.value = n; o.textContent = note(n);
+    $("cRoot").appendChild(o);
+  }
+  $("cRoot").value = -1;
+  for (let t = 0; t < 3; t++) {
+    const o = document.createElement("option");
+    o.value = t; o.textContent = cstr(W.app_texture_name(t));
+    $("cTexture").appendChild(o);
+  }
+  $("cSpeed").oninput = () => { $("cSpeedV").textContent = $("cSpeed").value; };
+  $("cDial").oninput = () => { $("cDialV").textContent = $("cDial").value; };
+  $("cDrone").onchange = () => { $("cDial").disabled = !$("cDrone").checked; };
+  $("cCreate").onclick = compose;
+}
+function compose() {
+  const drone = $("cDrone").checked, pad = $("cPad").checked, bass = $("cBass").checked,
+        bells = +$("cBells").value, beat = $("cBeat").checked, silences = $("cSilences").checked;
+  if (!(drone || pad || bass || bells || beat)) { $("cMsg").textContent = "At least one layer on."; return; }
+  const seed = (((Date.now() & 0xffff) << 16) ^ ((Math.random() * 0xffffffff) >>> 0)) >>> 0 || 1;
+  const r = W.app_compose(+$("cPrimary").value, +$("cSecondary").value, +$("cSpeed").value, +$("cRoot").value,
+                          drone ? 1 : 0, +$("cDial").value, +$("cTexture").value,
+                          pad ? 1 : 0, bass ? 1 : 0, bells, beat ? 1 : 0, silences ? 1 : 0, seed);
+  if (r !== 0) { $("cMsg").textContent = "That definition is not valid."; return; }
+  S.slots[S.piece] = {
+    par: Array.from({ length: W.app_nparams() }, (_, p) => W.app_compose_par(p)),
+    pool: W.app_compose_pool(),
+    seeds: [0, 1, 2, 3].map((o) => W.app_compose_seed(o) >>> 0),
+  };
+  if (ready) {
+    sendAll();
+    send({ t: "reseed", v: seed });
+    send({ t: "regrow" });
+  }
+  save();
+  refresh();
+  const name = pieceName(S.piece);
+  $("cMsg").textContent = `Created ${name}`;
+  msg(`Created ${name}: ${ptext(P.ROOT, par(P.ROOT))} ${ptext(P.MODE, par(P.MODE))}, ${par(P.TEMPO)} bpm`);
+  heard.piece = `${name}, ${spokenKey()}`;
+  hear();
+}
+
 // ------------------------------------------------------------------ start
 (async function main() {
   await loadWasm();
   S = loadStore();
   if (typeof S.gain !== "number") S.gain = 2400;
+  buildComposer();
   refresh();
   size();
   new ResizeObserver(size).observe(cv);

@@ -16,6 +16,17 @@ check(cstr(ex.app_piece_name(2)) === "Identity", "piece 2 is Identity");
 check(ex.app_piece_par(1, 18) === 56, "Nostalgia's tempo 56");
 check(cstr(ex.app_param_text(6, 100)) === "5:00", "Drift's text");
 check(cstr(ex.app_chord_name(2, 2, 5, 9, 0)) === "Dm7", "a chord's name: " + cstr(ex.app_chord_name(2, 2, 5, 9, 0)));
+check(ex.app_nparams() === 45, "45 parameters");
+check(cstr(ex.app_param_text(44, 1)) === "On", "Silence text");
+check(ex.app_nmoods() === 6 && cstr(ex.app_mood_name(0)) === "Uplifted", "composer moods");
+check(ex.app_compose(0, -1, 80, 2, 1, 7, 1, 1, 0, 1, 1, 1, 12345) === 0, "compose a piece");
+check(ex.app_compose_par(18) === 77 && ex.app_compose_par(20) === 3 && ex.app_compose_par(44) === 1,
+      `composed parameters (tempo ${ex.app_compose_par(18)}, mode ${ex.app_compose_par(20)})`);
+check(ex.app_compose_pool() === 0xad5, "composed pool Lydian");
+check(ex.app_compose_seed(0) !== 0, "composed organism seed");
+check(ex.app_compose_bell_voice() === 0, "composed Bell voice");
+check(ex.app_compose(0, -1, 80, 2, 1, 7, 1, 1, 0, 3, 1, 1, 12345) === 0 && ex.app_compose_bell_voice() === 2, "composed Wood voice");
+check(ex.app_compose(1, -1, 40, 2, 0, 4, 0, 0, 0, 0, 0, 0, 1) !== 0, "empty definition refused");
 ex.app_init();
 for (let p = 0; p < ex.app_nparams(); p++) ex.app_set(p, ex.app_piece_par(0, p));
 ex.app_pool(ex.app_piece_pool(0));

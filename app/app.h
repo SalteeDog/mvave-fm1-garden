@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include "plat.h"
 #include "amb.h"
+#include "gen/userpiece.h"
 
 #define APP_NAME "AMB-1"
 #define APP_SPLASH                       /* the boot screen: the IMBASIAN mark (app/ui.c, app/splash_logo.h) */
@@ -21,7 +22,8 @@
 enum { OBJ_PROJ, OBJ_PANEL, OBJ_NOBJ };
 #define APP_STORE_MAP {0xFC000u, 0xDC000u}
 #define PROJ_MAGIC 0x314F4E45u           /* "ENO1" */
-#define PROJ_FORMAT 13u                  /* 13: the sonic-variety params (master filter, pad width,
+#define PROJ_FORMAT 14u                  /* 14: the composer's per-piece Silence; 13: the sonic-variety
+                                          * params (master filter, pad width,
                                           * chord colour and voicing; 12: per-organism Event Send (11: the
                                           * event layer's timbre, shape and tone; 10: the drone's noise
                                           * texture; 9: bell voices and the drone layer;
@@ -30,7 +32,7 @@ enum { OBJ_PROJ, OBJ_PANEL, OBJ_NOBJ };
                                           * organisms; older formats give the recipes) */
 #define NPIECES EN_NPIECES
 
-typedef struct {
+typedef struct slot_tag {
     int16_t par[P_NPARAMS];
     uint16_t pool;
     org_param_t org[N_ORG];              /* GARDEN: the piece's organisms (behaviour, routing, seeds) */
@@ -58,6 +60,7 @@ void project_apply(void);                /* every value to the engine (boot, loa
 const char *piece_name(int i);
 void project_piece(int i);               /* the playing piece kept, piece i taken up as it was left */
 void project_piece_reset(void);          /* the playing piece back to its recipe */
+int project_compose(const user_def_t *d, int slot);   /* a user-composed piece into a slot */
 
 void ui_init(void);
 void ui_frame(void);

@@ -649,6 +649,48 @@ static void from_v12(const project_v12_t *o)
     take(&proj.slot[proj.piece]);
 }
 
+/* format 13: before the composer's per-piece Silence parameter */
+#define V13_NPARAMS 44
+typedef struct {
+    int16_t par[V13_NPARAMS];
+    uint16_t pool;
+    org_param_t org[N_ORG];
+    uint32_t org_seed[N_ORG];
+    gen_pair_t ix[N_ORG][N_ORG];
+} slot_v13_t;
+typedef struct {
+    uint32_t magic, format;
+    int16_t par[V13_NPARAMS];
+    uint16_t pool;
+    uint8_t leds, piece, rsv0[2];
+    slot_v13_t slot[NPIECES];
+    uint8_t rsv[16];
+} project_v13_t;
+
+static void from_v13(const project_v13_t *o)
+{
+    int i, p;
+    proj.magic = PROJ_MAGIC;
+    proj.format = PROJ_FORMAT;
+    proj.pool = o->pool;
+    proj.leds = o->leds;
+    proj.piece = o->piece < NPIECES ? o->piece : 0;
+    for (p = 0; p < V13_NPARAMS; p++)
+        proj.par[p] = o->par[p];
+    proj.par[P_SILENCE] = en_param_info(P_SILENCE)->def;
+    for (i = 0; i < NPIECES; i++) {
+        slot_t *s = &proj.slot[i];
+        for (p = 0; p < V13_NPARAMS; p++)
+            s->par[p] = o->slot[i].par[p];
+        s->par[P_SILENCE] = en_param_info(P_SILENCE)->def;
+        s->pool = o->slot[i].pool;
+        memcpy(s->org, o->slot[i].org, sizeof s->org);
+        memcpy(s->org_seed, o->slot[i].org_seed, sizeof s->org_seed);
+        memcpy(s->ix, o->slot[i].ix, sizeof s->ix);
+    }
+    take(&proj.slot[proj.piece]);
+}
+
 int project_load(void)
 {
     static union {
@@ -663,6 +705,7 @@ int project_load(void)
         project_v10_t v10;
         project_v11_t v11;
         project_v12_t v12;
+        project_v13_t v13;
     } buf;
     int n;
     memset(&buf, 0, sizeof buf);
@@ -687,6 +730,8 @@ int project_load(void)
         from_v11(&buf.v11);
     else if (n >= 8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 12u)
         from_v12(&buf.v12);
+    else if (n >= 8 && buf.now.magic == PROJ_MAGIC && buf.now.format == 13u)
+        from_v13(&buf.v13);
     else
         proj = buf.now;
     if (n >= 8 && project_valid())
@@ -714,6 +759,21 @@ void project_piece_reset(void)
     recipe(proj.piece, &s);
     proj.slot[proj.piece] = s;          /* the recipe is the piece from now on, not just its parameters */
     take(&s);
+}
+
+int project_compose(const user_def_t *d, int slot)
+{
+    slot_t s;
+    if (!d || gen_user_piece(d, &s) != 0)
+        return -1;
+    slot = ((slot % NPIECES) + NPIECES) % NPIECES;
+    proj.slot[slot] = s;
+    proj.piece = (uint8_t)slot;
+    take(&proj.slot[slot]);
+    en_reseed(d->seed);
+    project_apply();
+    en_regrow();
+    return 0;
 }
 
 void project_apply(void)

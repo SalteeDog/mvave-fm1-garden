@@ -33,15 +33,22 @@ turn SELECT 1 100
 release SEL
 wait 200
 expect view 11
-# SELECT wraps at the ends
+# SELECT reaches the Compose page and wraps to the first page; the page menu wraps back
 turn SELECT 4 100
+expect view 15
+turn SELECT 1 100
 expect view 0
-turn SELECT -4 100
-expect view 11
+turn SELECT -1 100
+expect view 15
+press SEL
+turn SELECT 1 100
+release SEL
+wait 200
+expect view 0
 tap SAVE
 reboot
 wait 3300
-expect format 13
+expect format 14
 expect view 0
 expect org 0
 expect orgspan 90

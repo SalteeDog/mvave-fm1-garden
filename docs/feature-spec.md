@@ -142,6 +142,14 @@ Initial target is USB MIDI output from FM-1 to a computer host/router, then onwa
 
 A reproducible random seed/state is desirable for debugging and later user-facing recall. Preset/configuration save and load are later-stage features unless existing Aspen Breeze support makes them low-risk and approved.
 
+### User-defined composer
+
+A user-facing composer builds a piece from non-musical inputs (mood, speed, key, layer toggles,
+drone dial/texture, silences) and a seed: `app/gen/userpiece.c` maps a `user_def_t` to a `slot_t` recipe
+source, the on-device **Compose** page and the web composer both call it, and the resulting piece is
+saved into one of the existing slots. The definition itself is not persisted; the piece replays
+deterministically from its seed, and **Silence** is stored as a per-piece parameter (`P_SILENCE`).
+
 ## 11. Resource and reliability requirements
 
 Consider MCU CPU, RAM, flash, scheduling, audio latency, event throughput, MIDI throughput, allocation patterns, and long-duration stability.

@@ -1,12 +1,12 @@
 # a format-12 project loads with the sonic-variety params taken from their defaults (the master
-# filter open, the pad narrow, the harmony plain, the register central) and saves as format 13
+# filter open, the pad narrow, the harmony plain, the register central) and saves as format 14
 wait 3300
 turn PRESET 2
 expect piece 2
 storev12 77
 reboot
 wait 3300
-expect format 13
+expect format 14
 expect piece 2
 expect par0 77
 expect par37 0
@@ -19,7 +19,7 @@ expect par43 50
 tap SAVE
 reboot
 wait 3300
-expect format 13
+expect format 14
 expect par0 77
 expect par37 0
 expect par38 100

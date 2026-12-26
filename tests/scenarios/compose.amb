@@ -1,0 +1,70 @@
+# the Compose page builds a user piece: K1 picks a field, K2 sets its value, SELECT moves pages
+wait 3300
+expect view 0
+turn SELECT 15 100
+expect view 15
+expect dirty 0
+# field 0: Mood Calm -> Uplifted
+spin K2 -1
+# field 1: Second stays None
+spin K1 1
+# field 2: Speed 40 -> 80 (wait so the host spin is not read as a fast sweep)
+spin K1 1
+wait 2500
+spin K2 40
+# field 3: Root Auto -> D (encoded 3: Auto 0, C 1, C# 2, D 3)
+spin K1 1
+spin K2 3
+# field 4: Drone on; field 5: dial 4 -> 7
+spin K1 1
+spin K1 1
+spin K2 3
+# field 6: Texture Wind -> Surf
+spin K1 1
+spin K2 1
+# field 7: Pad on; field 8: Bass on -> off
+spin K1 1
+spin K1 1
+spin K2 -1
+# field 9: Bells Bell -> Glass (off, Bell, Glass, Wood, Pluck, Vibes)
+spin K1 1
+spin K2 1
+# field 10: Beat off -> on; field 11: Silence off -> on
+spin K1 1
+spin K2 1
+spin K1 1
+spin K2 1
+expect dirty 0
+# Create on the last field
+tap SEL
+expect dirty 0
+# Uplifted Lydian, speed 80 -> tempo 77, brightness 75, root D, no Bass, Glass bells, Pulse on, Silence on
+expect piece 0
+expect par18 77
+expect par20 3
+expect par12 75
+expect par19 2
+expect par29 70
+expect par33 0
+expect par2 0
+expect par3 35
+expect par44 1
+expect pool 0xAD5
+expect bellvoice 1
+wait 4000
+shot compose.png
+reboot
+wait 3300
+expect format 14
+expect piece 0
+expect par18 77
+expect par20 3
+expect par19 2
+expect par29 70
+expect par33 0
+expect par2 0
+expect par3 35
+expect par44 1
+expect pool 0xAD5
+expect bellvoice 1
+shot compose_reboot.png

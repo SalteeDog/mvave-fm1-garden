@@ -23,14 +23,14 @@
  * Live 2, Matrix, Clock and Drone have no button: SEL opens Live from a sound page other than Drone
  * (on Drone it switches the banks), and PRESETS or SELECT-held picks the organism Live, Live 2 and Matrix edit. */
 enum { V_GARDEN, V_DRONE, V_PAD, V_BELLS, V_BASS, V_PULSE, V_SPACE, V_SETUP, V_LIVE, V_LIVE2, V_MATRIX, V_CLOCK, V_EVTONE,
-       V_FILTER, V_CHORD, NVIEWS };
+       V_FILTER, V_CHORD, V_COMPOSE, NVIEWS };
 static const char *const VIEW_NAME[NVIEWS] = {"Landscape", "Drone", "Pad", "Bells", "Bass", "Pulse", "Space",
                                                "Setup", "Layer Engine", "Layer Engine 2",
-                                               "Matrix", "Clock", "Event Tones", "Filter", "Chord"};
-static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, 0xFF, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+                                               "Matrix", "Clock", "Event Tones", "Filter", "Chord", "Compose"};
+static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, 0xFF, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
 enum { K_LEDS = 100, K_CPU, K_NONE, K_ORGACT, K_ORGPROB, K_ORGDENS, K_ORGMOT,
-       K_IX0, K_CLK0 = K_IX0 + 4, K_L2_0 = K_CLK0 + 4, K_BELL0 = K_L2_0 + 4 };
+       K_IX0, K_CLK0 = K_IX0 + 4, K_L2_0 = K_CLK0 + 4, K_BELL0 = K_L2_0 + 4, K_CFIELD = K_BELL0 + 4, K_COMP = K_BELL0 + 5 };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_TEMPO, P_EVOLVE, P_MOTION, P_DRIFT},
     {P_DRONE, P_DRTEXT, P_DRMOVE, P_DRTONE},
@@ -47,6 +47,7 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_EVENT, P_EVTTIM, P_EVTSHP, P_EVTTONE},
     {P_VCUT, P_VRES, P_VLFO, P_VDEPTH},
     {P_HARM, P_VOICE, K_NONE, K_NONE},
+    {K_CFIELD, K_COMP, K_NONE, K_NONE},
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Evolve", "Motion", "Drift"},
@@ -64,6 +65,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Level", "Timbre", "Shape", "Tone"},
     {"Cutoff", "Resonance", "Sweep", "Depth"},
     {"Harmony", "Voicing", "", ""},
+    {"Field", "Value", "", ""},
 };
 /* Live 2 has two banks: the organism's behaviour, and its place/channel/time */
 static const char *const L2_ORG[4] = {"Ev Send", "Evolution", "Route", "Seed"};
@@ -137,6 +139,178 @@ static struct {
     uint32_t frame;
     uint32_t sig[3];                   /* what each band shows: redrawn when it changes */
 } ui;
+
+/* ------------------------------------------------------------- Compose --- */
+/* A user-defined piece: the wizard's fields live only until Create; the slot keeps only the generated
+ * piece, not the definition. */
+static void itoa_u(uint32_t v, char *b);
+enum { C_PRIMARY, C_SECONDARY, C_SPEED, C_ROOT, C_DRONE, C_DIAL, C_TEXTURE,
+       C_PAD, C_BASS, C_BELLS, C_BEAT, C_SILENCES, C_NFIELDS };
+static user_def_t compose_def;
+static uint8_t compose_field;
+
+static void compose_reset(void)
+{
+    uint32_t now = plat_ms();
+    compose_def.version = USER_VERSION;
+    compose_def.primary = 1;                 /* Calm */
+    compose_def.secondary = USER_NO_MOOD;
+    compose_def.speed = 40;
+    compose_def.root = USER_ROOT_AUTO;
+    compose_def.drone = 1;
+    compose_def.drone_dial = 4;
+    compose_def.texture = USER_TEX_WIND;
+    compose_def.pad = 1;
+    compose_def.bass = 1;
+    compose_def.bells = 1;
+    compose_def.beat = 0;
+    compose_def.silences = 0;
+    compose_def.seed = (now * 2654435761u) ^ 0x5A17C0DEu;
+    if (!compose_def.seed)
+        compose_def.seed = 1;
+    compose_field = 0;
+}
+
+static int compose_lo(int f)
+{
+    if (f == C_DIAL)
+        return 1;
+    return 0;
+}
+
+static int compose_hi(int f)
+{
+    switch (f) {
+    case C_PRIMARY: return USER_NMOODS - 1;
+    case C_SECONDARY: return USER_NMOODS;
+    case C_SPEED: return 100;
+    case C_ROOT: return 12;
+    case C_BELLS: return N_BELLVOICE;
+    case C_DRONE: case C_PAD: case C_BASS: case C_BEAT: case C_SILENCES: return 1;
+    case C_DIAL: return 10;
+    case C_TEXTURE: return USER_NTEXTURES - 1;
+    default: return 0;
+    }
+}
+
+static int compose_value(int f)
+{
+    switch (f) {
+    case C_PRIMARY: return compose_def.primary;
+    case C_SECONDARY: return compose_def.secondary == USER_NO_MOOD ? 0 : compose_def.secondary + 1;
+    case C_SPEED: return compose_def.speed;
+    case C_ROOT: return compose_def.root == USER_ROOT_AUTO ? 0 : compose_def.root + 1;
+    case C_DRONE: return compose_def.drone;
+    case C_DIAL: return compose_def.drone_dial;
+    case C_TEXTURE: return compose_def.texture;
+    case C_PAD: return compose_def.pad;
+    case C_BASS: return compose_def.bass;
+    case C_BELLS: return compose_def.bells;
+    case C_BEAT: return compose_def.beat;
+    case C_SILENCES: return compose_def.silences;
+    default: return 0;
+    }
+}
+
+static void compose_set(int f, int v)
+{
+    if (v < compose_lo(f))
+        v = compose_lo(f);
+    if (v > compose_hi(f))
+        v = compose_hi(f);
+    switch (f) {
+    case C_PRIMARY: compose_def.primary = (uint8_t)v; break;
+    case C_SECONDARY: compose_def.secondary = v ? (uint8_t)(v - 1) : USER_NO_MOOD; break;
+    case C_SPEED: compose_def.speed = (uint8_t)v; break;
+    case C_ROOT: compose_def.root = v ? (uint8_t)(v - 1) : USER_ROOT_AUTO; break;
+    case C_DRONE: compose_def.drone = (uint8_t)v; break;
+    case C_DIAL: compose_def.drone_dial = (uint8_t)v; break;
+    case C_TEXTURE: compose_def.texture = (uint8_t)v; break;
+    case C_PAD: compose_def.pad = (uint8_t)v; break;
+    case C_BASS: compose_def.bass = (uint8_t)v; break;
+    case C_BELLS: compose_def.bells = (uint8_t)v; break;
+    case C_BEAT: compose_def.beat = (uint8_t)v; break;
+    case C_SILENCES: compose_def.silences = (uint8_t)v; break;
+    default: break;
+    }
+}
+
+static const char *compose_label(int f)
+{
+    static const char *const L[C_NFIELDS] = {"Mood", "Second", "Speed", "Root", "Drone", "Drone dial",
+                                             "Texture", "Pad", "Bass", "Bells", "Beat", "Silence"};
+    return (f >= 0 && f < C_NFIELDS) ? L[f] : "";
+}
+
+static const char *compose_text(int f, char *b)
+{
+    switch (f) {
+    case C_PRIMARY: {
+        const char *n = user_mood_name(compose_value(f));
+        while ((*b++ = *n++))
+            ;
+        return b;
+    }
+    case C_SECONDARY: {
+        int v = compose_value(f);
+        const char *n = v ? user_mood_name(v - 1) : "None";
+        while ((*b++ = *n++))
+            ;
+        return b;
+    }
+    case C_ROOT: {
+        int v = compose_value(f);
+        const char *n = v ? EN_NOTE_NAME[v - 1] : "Auto";
+        while ((*b++ = *n++))
+            ;
+        return b;
+    }
+    case C_TEXTURE: {
+        const char *n = user_texture_name(compose_value(f));
+        while ((*b++ = *n++))
+            ;
+        return b;
+    }
+    case C_BELLS: {
+        int v = compose_value(f);
+        const char *n = v ? gen_bell_voice_name(v - 1) : "Off";
+        while ((*b++ = *n++))
+            ;
+        return b;
+    }
+    case C_DRONE: case C_PAD: case C_BASS: case C_BEAT: case C_SILENCES: {
+        const char *n = compose_value(f) ? "On" : "Off";
+        while ((*b++ = *n++))
+            ;
+        return b;
+    }
+    default:
+        itoa_u((uint32_t)compose_value(f), b);
+        return b;
+    }
+}
+
+static int compose_field_count(void)
+{
+    return compose_def.drone ? C_NFIELDS : C_NFIELDS - 1;
+}
+
+static int compose_field_at(int idx)
+{
+    if (!compose_def.drone && idx >= C_DIAL)
+        return idx + 1;
+    return idx;
+}
+
+static int compose_field_index(int f)
+{
+    return (!compose_def.drone && f > C_DIAL) ? f - 1 : f;
+}
+
+static int compose_layers_ok(void)
+{
+    return compose_def.drone || compose_def.pad || compose_def.bass || compose_def.bells || compose_def.beat;
+}
 
 /* the screen reader (announce.c; speak() below): a message went to it this frame, so speak() leaves what it
  * changed be; and the transport as last said (PLAY says its own: the engine takes it a block later) */
@@ -325,6 +499,10 @@ static int knob_get(int k)
         p = i == 0 ? P_BELLS : i == 1 ? P_DENSITY : i == 2 ? P_BTONE : P_BOCT;
         return proj.par[p];
     }
+    if (k == K_CFIELD)
+        return compose_field_index(compose_field);
+    if (k == K_COMP)
+        return compose_value(compose_field);
     o = gen_org_param((org_id_t)org_sel());
     if (!o)
         return 0;
@@ -362,6 +540,12 @@ static void knob_range(int k, int *lo, int *hi)
             *lo = en_param_info(p)->lo;
             *hi = en_param_info(p)->hi;
         }
+    } else if (k == K_CFIELD) {
+        *lo = 0;
+        *hi = compose_field_count() - 1;
+    } else if (k == K_COMP) {
+        *lo = compose_lo(compose_field);
+        *hi = compose_hi(compose_field);
     } else {
         *lo = 0;
         *hi = k == K_LEDS ? 2 : 100;
@@ -387,6 +571,10 @@ static const char *knob_name(int k)
         return knob_label(V_LIVE2, k - K_L2_0, ui.l2_bank);
     if (k >= K_BELL0 && k < K_BELL0 + 4)
         return knob_label(V_BELLS, k - K_BELL0, ui.bells_bank);
+    if (k == K_CFIELD)
+        return "Field";
+    if (k == K_COMP)
+        return compose_label(compose_field);
     if (k >= K_IX0 && k < K_CLK0)
         return gen_org_name((org_id_t)(k - K_IX0));
     if (k >= K_CLK0 && k < K_CLK0 + 4)
@@ -474,6 +662,12 @@ static void knob_text(int k, char *b)
         const char *n = o ? (ui.clock_field ? gen_transport_name(o->transport) : gen_clock_name(o->clock_div)) : "";
         while ((*b++ = *n++))
             ;
+    } else if (k == K_CFIELD) {
+        const char *n = compose_label(compose_field);
+        while ((*b++ = *n++))
+            ;
+    } else if (k == K_COMP) {
+        compose_text(compose_field, b);
     } else {
         itoa_u((uint32_t)v, b);
     }
@@ -489,6 +683,14 @@ static void knob_set(int k, int v)
     v = v < lo ? lo : v > hi ? hi : v;
     if (v == knob_get(k))
         return;
+    if (k == K_CFIELD) {                         /* K1 picks the field; not a project change yet */
+        compose_field = (uint8_t)compose_field_at(v);
+        return;
+    }
+    if (k == K_COMP) {                           /* K2 sets the field's value */
+        compose_set(compose_field, v);
+        return;
+    }
     if (k < P_NPARAMS) {
         proj.par[k] = (int16_t)v;
         en_set(k, v);
@@ -647,9 +849,30 @@ static void set_piece(int i)                    /* the piece playing kept as it 
     mark_dirty();
 }
 
+static void compose_create(void)
+{
+    if (!compose_layers_ok()) {
+        warn("NO LAYER", "AT LEAST ONE");
+        return;
+    }
+    if (project_compose(&compose_def, proj.piece) != 0) {
+        warn("COMPOSE", "NOT VALID");
+        return;
+    }
+    mark_dirty();
+    if (project_save() == 0)
+        ui.dirty = 0;
+    else
+        warn("NOT SAVED", "FLASH ERROR");
+    say_as("PIECE", piece_name(proj.piece), 0);
+    sp_piece();
+}
+
 /* ------------------------------------------------------------ buttons --- */
 static void set_view(int v)
 {
+    if (v == V_COMPOSE && ui.view != V_COMPOSE)
+        compose_reset();
     ui.view = (uint8_t)v;
     ui.touched = -1;
 }
@@ -742,6 +965,11 @@ static void button(int b)
             ui.clock_field ^= 1u;
             ui.touched = -1;
             say("CLOCK", ui.clock_field ? "TRANSPORT" : "DIVISION");
+        } else if (ui.view == V_COMPOSE) {         /* tap SEL on the last field: Create */
+            if (compose_field == C_SILENCES)
+                compose_create();
+            else
+                say("COMPOSE", "CREATE ON SILENCE");
         } else if (ui.view != V_LIVE) {            /* SEL on the sound pages: the garden's Live pages */
             set_view(V_LIVE);
             say("LIVE", gen_org_name((org_id_t)org_sel()));
@@ -864,14 +1092,18 @@ static void input(void)
         ui.turn_t = plat_ms();
     }
     if ((e = plat_enc(EN_ALGO)) != 0) {          /* ALGORITHM: the mode; on Live, the organism's routing */
-        if (ui.view == V_LIVE)
+        if (ui.view == V_COMPOSE) {
+            /* the composer's mood sets the mode */
+        } else if (ui.view == V_LIVE)
             org_route(e);
         else
             set_mode(proj.par[P_MODE] + (e > 0 ? 1 : -1));
         ui.turn_t = plat_ms();
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {        /* PRESETS: the piece; on Live, the organism */
-        if (org_page())
+        if (ui.view == V_COMPOSE) {
+            /* the composer creates a piece rather than browsing them */
+        } else if (org_page())
             org_step(e);
         else
             set_piece(proj.piece + (e > 0 ? 1 : -1));
@@ -894,6 +1126,12 @@ static void input(void)
             ui.touch_until = plat_ms() + 1200u;
             ui.act_t = ui.turn_t = plat_ms();
         }
+    if (ui.view == V_COMPOSE && (btn >> B_SEL & 1u) && !(ui.btn_used & (1u << B_SEL)) &&
+        compose_field == C_SILENCES && plat_ms() - ui.down_t[B_SEL] > 900u) {
+        ui.btn_used |= 1u << B_SEL;              /* held SEL on the last field: Create */
+        ui.help = 0;
+        compose_create();
+    }
     help_tick(btn, keys);
 }
 
@@ -1486,6 +1724,51 @@ static void draw_clock(void)
     cv_blit(0, MAIN_Y);
 }
 
+static uint32_t compose_sig(void)
+{
+    uint32_t h = hash(2166136261u, 0xC0A9u ^ (uint32_t)compose_field << 8);
+    int i;
+    for (i = 0; i < C_NFIELDS; i++)
+        h = hash(h, (uint32_t)compose_value(i));
+    return h;
+}
+
+static void draw_compose(void)
+{
+    char t[24], u[24];
+    int i;
+    bg_begin(MAIN_Y, MAIN_H);
+    cv_text(10, 4, &FONT_XS, "COMPOSE", K_ACC);
+    itoa_u((uint32_t)(compose_field + 1u), t);
+    {
+        char n[16] = "FIELD ";
+        int k = 6, j = 0;
+        while (t[j] && k < 15)
+            n[k++] = t[j++];
+        n[k++] = '/';
+        n[k++] = '1';
+        n[k++] = '2';
+        n[k] = 0;
+        cv_text(232 - text_w(&FONT_XS, n), 4, &FONT_XS, n, K_DIM);
+    }
+    for (i = 0; i < C_NFIELDS; i++) {
+        int col = i / 6, row = i % 6;
+        int32_t x = 8 + col * 118, y = 22 + row * 19;
+        int sel = i == compose_field;
+        if (sel)
+            cv_round(x - 4, y - 4, 112, 18, 4, K_PANEL);
+        if (i == C_DIAL && !compose_def.drone) {
+            cv_text(x, y, &FONT_XS, "Drone dial", K_LINE);
+            cv_text(x + 74, y, &FONT_XS, "-", K_LINE);
+            continue;
+        }
+        cv_text(x, y, &FONT_XS, compose_label(i), sel ? K_ACC : K_DIM);
+        compose_text(i, u);
+        cv_text(x + 106 - text_w(&FONT_XS, u), y, &FONT_XS, u, sel ? K_TEXT : K_DIM);
+    }
+    cv_blit(0, MAIN_Y);
+}
+
 static uint32_t matrix_sig(void)
 {
     uint32_t h = hash(2166136261u, ui.view | (uint32_t)org_sel() << 8 | (uint32_t)ui.ix_field << 12 |
@@ -1531,6 +1814,14 @@ static void draw_main(void)
             draw_help();
             cv_blit(0, MAIN_Y);
         }
+        return;
+    }
+    if (ui.view == V_COMPOSE) {
+        uint32_t ch = compose_sig();
+        if (ch == ui.sig[1])
+            return;
+        ui.sig[1] = ch;
+        draw_compose();
         return;
     }
     if (ui.view == V_MATRIX || ui.view == V_CLOCK) {
@@ -1780,9 +2071,21 @@ static void sp_page(int all)
     sp_buf[0] = 0;
     sp_cat(VIEW_NAME[ui.view]);
     sp_cat(" page");
-    for (i = 0; i < 4; i++) {
-        sp_cat(i ? ", " : ": ");
-        sp_knob(ui.view, i);
+    if (ui.view == V_COMPOSE) {
+        char t[16];
+        sp_cat(": ");
+        sp_cat(compose_label(compose_field));
+        sp_cat(" ");
+        compose_text(compose_field, t);
+        sp_cat(t);
+        sp_cat(", field ");
+        sp_int((uint32_t)compose_field + 1u);
+        sp_cat(" of 12");
+    } else {
+        for (i = 0; i < 4; i++) {
+            sp_cat(i ? ", " : ": ");
+            sp_knob(ui.view, i);
+        }
     }
     if (ui.view == V_LIVE2) {
         uint32_t sd = gen_org_seed((org_id_t)org_sel());
@@ -2029,8 +2332,11 @@ static void speak_dump(void)
                                          {"CLOCK", "Division"}, {"CLOCK", "Transport"}, {"SEED OFF", 0},
                                          {"PAN", "Spread"}, {"PAN", "Wander"}};
     static const char *const WARN[][2] = {{"THE ROOT STAYS", "(SETUP)"}, {"3 NOTES", "AT LEAST"},
-                                          {"NOT SAVED", "FLASH ERROR"}};
+                                          {"NOT SAVED", "FLASH ERROR"}, {"NO LAYER", "AT LEAST ONE"},
+                                          {"COMPOSE", "NOT VALID"}};
     project_t keep = proj;
+    user_def_t keep_compose = compose_def;
+    uint8_t keep_cfield = compose_field;
     org_param_t keep_org = *gen_org_param((org_id_t)(ui.sel_org < N_ORG ? ui.sel_org : ORG_PAD));
     uint8_t keep_view = ui.view, keep_help = ui.help, keep_dirty = ui.dirty, keep_play = sp_tp.playing;
     uint8_t keep_ext = en_ext, keep_frozen = en_frozen, keep_rest = en_pulse_rest;
@@ -2040,6 +2346,25 @@ static void speak_dump(void)
         ui.view = (uint8_t)v;
         sp_page(0);
         sp_print("SCREEN", sp_buf);
+        if (v == V_COMPOSE) {
+            int f;
+            for (f = 0; f < C_NFIELDS; f++) {
+                compose_field = (uint8_t)f;
+                sp_n = 0;
+                sp_knob(v, 0);
+                sp_print("KNOB", sp_buf);
+                knob_range(K_COMP, &lo, &hi);
+                for (x = lo; x <= hi; x++) {
+                    compose_set(compose_field, x);
+                    sp_n = 0;
+                    sp_knob(v, 1);
+                    sp_print("KNOB", sp_buf);
+                }
+            }
+            compose_def = keep_compose;
+            compose_field = keep_cfield;
+            continue;
+        }
         for (i = 0; i < 4; i++) {
             int k = view_knob(v, i);
             knob_range(k, &lo, &hi);
@@ -2066,6 +2391,8 @@ static void speak_dump(void)
             proj = keep;
         }
     }
+    compose_def = keep_compose;
+    compose_field = keep_cfield;
     for (x = 0; x < 8; x++) {                         /* WHERE: growing, resting, unsaved, a clock, frozen, custom */
         ui.view = (uint8_t)(x * 3 % NVIEWS);
         sp_tp.playing = (uint8_t)(x & 1);
@@ -2147,6 +2474,8 @@ static void speak_dump(void)
         sp_print("MSG", t);
     }
     proj = keep;
+    compose_def = keep_compose;
+    compose_field = keep_cfield;
     gen_org_set((org_id_t)(ui.sel_org < N_ORG ? ui.sel_org : ORG_PAD), &keep_org);
     sp_print("MSG", "Tempo EXT");
     sp_print("MSG", "Tempo 72");
@@ -2184,6 +2513,7 @@ void ui_init(void)
 {
     uint32_t now = plat_ms();
     memset(&ui, 0, sizeof ui);
+    compose_reset();
     ui.touched = -1;
     /* The platform draws the splash, then calls app_init and app_ui_init. Leave the image up for three
      * seconds after it first appeared, so it can be read; the layer below (host) clears the screen between

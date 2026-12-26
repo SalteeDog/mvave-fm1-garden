@@ -25,9 +25,11 @@ run() {
     fi
 }
 run amb sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -Iapp -Iapp/dsp -Ibase/include \
-    -o $OUT/amb_test tests/host/amb_test.c app/dsp/amb.c app/gen/org.c app/gen/event.c app/gen/route.c -lm && $OUT/amb_test"
+    -o $OUT/amb_test tests/host/amb_test.c app/dsp/amb.c app/gen/org.c app/gen/userpiece.c app/gen/event.c app/gen/route.c -lm && $OUT/amb_test"
 run gen sh -c "$CC -O2 -std=c99 -Wall -Wextra -Werror -Iapp -Iapp/gen -o $OUT/gen_test tests/host/gen_test.c \
     app/gen/org.c app/gen/event.c app/gen/route.c && $OUT/gen_test"
+run userpiece sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -Iapp -Iapp/dsp -Iapp/gen -Ibase/include \
+    -o $OUT/userpiece_test tests/host/userpiece_test.c app/gen/userpiece.c app/dsp/amb.c app/gen/org.c app/gen/event.c app/gen/route.c -lm && $OUT/userpiece_test"
 if [ -f $B/aspen.fwsc ]; then
     run ota-entry sh -c "$CC -w -o $OUT/ota_test base/tests/ota_test.c && $OUT/ota_test $B/aspen.fwsc"
     run update-loader sh -c "head -c 100000 $B/aspen.bin > $OUT/old_app.bin && \

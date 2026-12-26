@@ -5,7 +5,7 @@
  *
  * AMB-1's checks: playing frozen view piece pool dirty sixteenths ext pad_level bass_level chordroot chordN loopnotes
  * parN battery drone drtext drmove drtone drsound dronebank birdvoices birdcalls bellvoice bellstrike bellair bellbody (fm1-base's own:
- * store_writes clocks_out midi_out peak_db_max peak_db_min). Its commands: storev3 N..storev9 N (the project as
+ * store_writes clocks_out midi_out peak_db_max peak_db_min). Its commands: storev3 N..storev13 N (the project as
  * older formats wrote it, the playing piece's Pad at N); battery N (the battery read as N, plat.h's plat_battery:
  * -1..4; "battery off" the simulator's own, full). */
 
@@ -395,6 +395,30 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         o.piece = proj.piece;
         for (i = 0; i < NPIECES; i++) {
             for (k = 0; k < V12_NPARAMS; k++)
+                o.slot[i].par[k] = proj.slot[i].par[k];
+            o.slot[i].pool = proj.slot[i].pool;
+            { int j; for (j = 0; j < N_ORG; j++) memcpy(&o.slot[i].org[j], &proj.slot[i].org[j], sizeof o.slot[i].org[j]); }
+            memcpy(o.slot[i].org_seed, proj.slot[i].org_seed, sizeof o.slot[i].org_seed);
+            memcpy(o.slot[i].ix, proj.slot[i].ix, sizeof o.slot[i].ix);
+        }
+        o.slot[proj.piece].par[P_PAD] = o.par[P_PAD];
+        plat_store_save(OBJ_PROJ, &o, sizeof o);
+        return 1;
+    }
+    if (!strcmp(cmd, "storev13")) {              /* the project before the composer's Silence, format 13 */
+        static project_v13_t o;
+        int i, k;
+        memset(&o, 0, sizeof o);
+        o.magic = PROJ_MAGIC;
+        o.format = 13u;
+        for (k = 0; k < V13_NPARAMS; k++)
+            o.par[k] = proj.par[k];
+        o.par[P_PAD] = (int16_t)atoi(a);
+        o.pool = proj.pool;
+        o.leds = proj.leds;
+        o.piece = proj.piece;
+        for (i = 0; i < NPIECES; i++) {
+            for (k = 0; k < V13_NPARAMS; k++)
                 o.slot[i].par[k] = proj.slot[i].par[k];
             o.slot[i].pool = proj.slot[i].pool;
             { int j; for (j = 0; j < N_ORG; j++) memcpy(&o.slot[i].org[j], &proj.slot[i].org[j], sizeof o.slot[i].org[j]); }

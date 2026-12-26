@@ -35,6 +35,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Sound", 0, 2, 0},      {"Timbre", 0, 100, 0},     {"Shape", 0, 100, 0},     {"ETone", 0, 100, 100},
     {"Width", 0, 100, 0},    {"Cutoff", 0, 100, 100},   {"Resonance", 0, 100, 0}, {"Sweep", 0, 100, 0},
     {"Depth", 0, 100, 0},    {"Harmony", 0, 100, 0},    {"Voicing", 0, 100, 50},
+    {"Silence", 0, 1, 0},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
@@ -46,14 +47,14 @@ static const struct {
     const char *name;
     int8_t v[P_NPARAMS];
 } PIECES[EN_NPIECES] = {
-    {"Immortality",  {60, 70, 45, 35, 45, 35, 25, 30, 40, 3, 75, 82, 55, 68, 65, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 45, 50, 0, 45, 40, 50, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 50}},
-    {"Nostalgia",    {65, 35, 50, 0, 25, 30, 45, 0, 65, 4, 88, 96, 25, 82, 30, 35, 0, 1, 56, 10, 5, -1, 0, -1, 45, 25, 0, 50, 35, 28, 55, 30, 25, 1, 20, 60, 45, 0, 100, 0, 0, 0, 0, 50}},
-    {"Identity",     {85, 45, 35, 55, 55, 60, 30, 45, 35, 2, 60, 70, 60, 65, 40, 65, 0, 1, 84, 5, 3, 0, 1, 0, 30, 40, 20, 65, 70, 0, 45, 40, 50, 0, 55, 30, 70, 0, 100, 0, 0, 0, 0, 50}},
-    {"Mirror",       {45, 80, 35, 25, 65, 55, 30, 20, 75, 2, 80, 90, 70, 50, 85, 60, 0, 1, 100, 7, 4, 1, 0, 0, 15, 50, 0, 55, 65, 0, 45, 40, 50, 0, 80, 20, 85, 0, 100, 0, 0, 0, 0, 50}},
-    {"Stalker",      {40, 25, 60, 45, 30, 25, 60, 30, 55, 4, 75, 85, 15, 75, 20, 45, 0, 1, 64, 6, 2, -2, 0, -1, 55, 10, 15, 45, 45, 40, 65, 45, 20, 1, 30, 70, 25, 0, 100, 0, 0, 0, 0, 50}},
-    {"Coast",        {55, 55, 35, 0, 20, 25, 50, 0, 80, 5, 85, 95, 45, 85, 60, 30, 0, 1, 68, 9, 6, -1, 0, 0, 35, 20, 0, 50, 25, 45, 70, 35, 40, 0, 10, 50, 70, 0, 100, 0, 0, 0, 0, 50}},
-    {"Slowness",     {70, 30, 40, 0, 15, 20, 70, 0, 70, 5, 90, 98, 30, 90, 50, 25, 0, 1, 44, 3, 7, -1, 1, -1, 60, 15, 0, 50, 20, 35, 40, 20, 30, 2, 0, 80, 40, 0, 100, 0, 0, 0, 0, 50}},
-    {"50 Miles",     {55, 75, 45, 60, 65, 55, 20, 60, 35, 1, 65, 75, 75, 55, 75, 65, 0, 1, 112, 4, 0, 1, 0, 0, 10, 45, 25, 75, 80, 0, 45, 40, 50, 0, 70, 15, 95, 0, 100, 0, 0, 0, 0, 50}},
+    {"Immortality",  {60, 70, 45, 35, 45, 35, 25, 30, 40, 3, 75, 82, 55, 68, 65, 50, 0, 1, 72, 2, 1, 0, 0, 0, 20, 35, 0, 45, 50, 0, 45, 40, 50, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 50, 0}},
+    {"Nostalgia",    {65, 35, 50, 0, 25, 30, 45, 0, 65, 4, 88, 96, 25, 82, 30, 35, 0, 1, 56, 10, 5, -1, 0, -1, 45, 25, 0, 50, 35, 28, 55, 30, 25, 1, 20, 60, 45, 0, 100, 0, 0, 0, 0, 50, 0}},
+    {"Identity",     {85, 45, 35, 55, 55, 60, 30, 45, 35, 2, 60, 70, 60, 65, 40, 65, 0, 1, 84, 5, 3, 0, 1, 0, 30, 40, 20, 65, 70, 0, 45, 40, 50, 0, 55, 30, 70, 0, 100, 0, 0, 0, 0, 50, 0}},
+    {"Mirror",       {45, 80, 35, 25, 65, 55, 30, 20, 75, 2, 80, 90, 70, 50, 85, 60, 0, 1, 100, 7, 4, 1, 0, 0, 15, 50, 0, 55, 65, 0, 45, 40, 50, 0, 80, 20, 85, 0, 100, 0, 0, 0, 0, 50, 0}},
+    {"Stalker",      {40, 25, 60, 45, 30, 25, 60, 30, 55, 4, 75, 85, 15, 75, 20, 45, 0, 1, 64, 6, 2, -2, 0, -1, 55, 10, 15, 45, 45, 40, 65, 45, 20, 1, 30, 70, 25, 0, 100, 0, 0, 0, 0, 50, 0}},
+    {"Coast",        {55, 55, 35, 0, 20, 25, 50, 0, 80, 5, 85, 95, 45, 85, 60, 30, 0, 1, 68, 9, 6, -1, 0, 0, 35, 20, 0, 50, 25, 45, 70, 35, 40, 0, 10, 50, 70, 0, 100, 0, 0, 0, 0, 50, 0}},
+    {"Slowness",     {70, 30, 40, 0, 15, 20, 70, 0, 70, 5, 90, 98, 30, 90, 50, 25, 0, 1, 44, 3, 7, -1, 1, -1, 60, 15, 0, 50, 20, 35, 40, 20, 30, 2, 0, 80, 40, 0, 100, 0, 0, 0, 0, 50, 0}},
+    {"50 Miles",     {55, 75, 45, 60, 65, 55, 20, 60, 35, 1, 65, 75, 75, 55, 75, 65, 0, 1, 112, 4, 0, 1, 0, 0, 10, 45, 25, 75, 80, 0, 45, 40, 50, 0, 70, 15, 95, 0, 100, 0, 0, 0, 0, 50, 0}},
 };
 
 const char *en_piece_name(int i) { return PIECES[(unsigned)i < EN_NPIECES ? i : 0].name; }
@@ -104,6 +105,8 @@ void en_param_text(int i, int v, char *b)
         static const char *const n[3] = {"Surf", "Wind", "Birds"};
         s = n[(unsigned)v < 3u ? (unsigned)v : 0u];
     }
+    else if (i == P_SILENCE)
+        s = ONOFF[v ? 1 : 0];
     else if (i == P_MODE)
         s = EN_MODE_NAME[(unsigned)v < EN_NMODES ? v : 0];
     else if (i == P_ROOT)
@@ -1130,6 +1133,56 @@ static void loop_publish(int l)
         en_loop_note[l][i] = i < EN_LOOP_LEN[l] ? loop_note[l][i] : -1;
 }
 
+/* A user-composed piece is marked by all four organism seeds being set. Its home chord is chosen from
+ * the seed so the mode's identifying note is a chord tone, and the first bell loop carries that note. */
+static int user_seeded(void)
+{
+    int o;
+    for (o = 0; o < N_ORG; o++)
+        if (!gen_org_seed((org_id_t)o))
+            return 0;
+    return 1;
+}
+
+static int mode_ident_index(void)               /* the mode's identifying scale degree (0..6), -1 none */
+{
+    if (pool != EN_MODE_POOL[par[P_MODE]])
+        return -1;
+    switch (par[P_MODE]) {
+    case MODE_IONIAN: return 2;                 /* major 3rd (and 7th: see home_degree) */
+    case MODE_DORIAN: return 5;                 /* natural 6th */
+    case MODE_PHRYGIAN: return 1;               /* flat 2nd */
+    case MODE_LYDIAN: return 3;                 /* sharp 4th */
+    case MODE_MIXOLYDIAN: return 6;             /* flat 7th */
+    case MODE_AEOLIAN: return 5;                /* flat 6th */
+    default: return -1;
+    }
+}
+
+static int home_degree(void)
+{
+    int idx, d, n = 0, valid[7], off;
+    uint32_t s;
+    if (!user_seeded() || nsteps != 7)
+        return 0;
+    idx = mode_ident_index();
+    if (idx < 0)
+        return 0;
+    s = gen_org_seed(ORG_PAD) ^ (gen_org_seed(ORG_BELLS) * 2654435761u) ^
+        (gen_org_seed(ORG_BASS) * 2246822519u) ^ (gen_org_seed(ORG_PULSE) * 3266489917u);
+    if (par[P_MODE] == MODE_IONIAN) {           /* both the 3rd and the 7th in the chord */
+        valid[0] = 0;
+        valid[1] = 2;
+        return valid[s & 1u];
+    }
+    for (d = 0; d < 7; d++) {
+        off = (idx - d + 7) % 7;
+        if (off == 0 || off == 2 || off == 4 || off == 6)
+            valid[n++] = d;
+    }
+    return n ? valid[s % (uint32_t)n] : 0;
+}
+
 static void loop_regrow(int l)
 {
     int i, n = loop_target();
@@ -1137,6 +1190,28 @@ static void loop_regrow(int l)
         loop_note[l][i] = -1;
     for (i = 0; i < n; i++)
         loop_add(l);
+    if (l == 0 && user_seeded() && par[P_BELLS] > 0) {
+        int idx = mode_ident_index();
+        if (idx >= 0) {
+            int off = (idx - deg + nsteps * 2) % nsteps, len = EN_LOOP_LEN[0], s, slot = -1;
+            for (s = 0; s < len; s++)
+                if (loop_note[0][s] == off) {
+                    slot = s;
+                    break;
+                }
+            if (slot < 0 && n < 5)
+                for (s = 0; s < len; s++)
+                    if (loop_note[0][s] < 0) {
+                        slot = s;
+                        break;
+                    }
+            if (slot < 0)
+                slot = 0;
+            loop_note[0][slot] = (int8_t)off;
+            if (loop_vel[0][slot] < 40)
+                loop_vel[0][slot] = 64;
+        }
+    }
     loop_publish(l);
 }
 
@@ -1610,6 +1685,100 @@ static float vc_c[4];                                     /* its SVF coefficient
 static float vc_s0[2], vc_s1[2];                          /* the two channels' states */
 static float vc_ph;                                       /* the sweep LFO, in turns */
 
+/* ------------------------------------------------------------ silences --- */
+/* A slow master fade at the very output: every layer (the pulse too) fades together and returns in
+ * phase, because the engine keeps running under the output gain. */
+enum { SIL_IDLE, SIL_OUT, SIL_HOLD, SIL_IN };
+#define SIL_FADE   ((uint32_t)(10.0f * EN_SR))
+#define SIL_HOLD_S ((uint32_t)(10.0f * EN_SR))
+#define SIL_CYCLE  (2u * SIL_FADE + SIL_HOLD_S)
+static float sil_gain = 1.0f, sil_drone_gain = 1.0f;
+static uint8_t sil_phase;
+static uint32_t sil_left, sil_wait;
+static uint8_t sil_armed;
+
+static void sil_reset(void)
+{
+    sil_gain = 1.0f;
+    sil_drone_gain = 1.0f;
+    sil_phase = SIL_IDLE;
+    sil_left = 0;
+    sil_wait = 0;
+    sil_armed = 0;
+}
+
+static uint32_t sil_random_gap(void)                    /* 3..6 minutes */
+{
+    uint32_t span = (uint32_t)(180.0f * EN_SR);
+    return (uint32_t)(180.0f * EN_SR) + (uint32_t)((float)(rnd() >> 8) * ((float)span * (1.0f / 16777216.0f)));
+}
+
+static void silence_control(uint32_t n)
+{
+    if (!par[P_SILENCE]) {
+        if (sil_phase != SIL_IDLE || sil_gain != 1.0f || sil_drone_gain != 1.0f || sil_armed)
+            sil_reset();
+        return;
+    }
+    if (!sil_armed) {
+        sil_armed = 1;
+        sil_wait = sil_random_gap();
+        sil_phase = SIL_IDLE;
+        sil_gain = 1.0f;
+        sil_drone_gain = 1.0f;
+        sil_left = 0;
+    }
+    if (sil_phase == SIL_IDLE) {
+        if (sil_wait > n) {
+            sil_wait -= n;
+            return;
+        }
+        sil_wait = 0;
+        sil_phase = SIL_OUT;
+        sil_left = SIL_FADE;
+        sil_gain = 1.0f;
+        sil_drone_gain = 1.0f;
+    }
+    switch (sil_phase) {
+    case SIL_OUT:
+        if (sil_left <= n) {
+            sil_left = SIL_HOLD_S;
+            sil_gain = 0.0f;
+            sil_drone_gain = 0.5f;
+            sil_phase = SIL_HOLD;
+        } else {
+            sil_left -= n;
+            sil_gain = (float)sil_left * (1.0f / (float)SIL_FADE);
+            sil_drone_gain = 0.5f + 0.5f * sil_gain;
+        }
+        break;
+    case SIL_HOLD:
+        if (sil_left <= n) {
+            sil_left = SIL_FADE;
+            sil_phase = SIL_IN;
+        } else {
+            sil_left -= n;
+        }
+        break;
+    case SIL_IN:
+        if (sil_left <= n) {
+            uint32_t gap = sil_random_gap();
+            sil_left = 0;
+            sil_gain = 1.0f;
+            sil_drone_gain = 1.0f;
+            sil_phase = SIL_IDLE;
+            sil_wait = gap > SIL_CYCLE ? gap - SIL_CYCLE : SIL_FADE;
+        } else {
+            sil_left -= n;
+            sil_gain = 1.0f - (float)sil_left * (1.0f / (float)SIL_FADE);
+            sil_drone_gain = 0.5f + 0.5f * sil_gain;
+        }
+        break;
+    default:
+        break;
+    }
+}
+
 static void tempo_set(void) { step_len = EN_SR * 60.0f / ((float)par[P_TEMPO] * 4.0f); }
 
 static void apply(int p, int v)
@@ -1683,6 +1852,7 @@ static void apply(int p, int v)
     case P_DRMOVE: drone_move = (float)v * 0.01f; break;
     case P_DRTONE: drone_tone = (float)v * 0.01f; break;
     case P_DRSOUND: drone_sound = (uint8_t)v; break;
+    case P_SILENCE: if (!v) sil_reset(); break;
     case P_BOCT:                                 /* let it be heard now: a bell from the first loop */
         if (en_playing && nsteps) {
             int l, k;
@@ -1730,16 +1900,23 @@ static void pool_set(uint32_t p)
 
 static void regrow(void)                        /* a new piece: fresh loops, home chord, patterns home */
 {
-    int l;
+    int l, seeded = user_seeded();
+    org_streams();                             /* pick up the piece's seeds before growing its phrases */
     for (l = 0; l < N_ORG; l++)
         mem_clear((org_id_t)l);                /* a new piece: nothing remembered, a new key's phrases */
     pulse_last_dir = 0;
+    if (seeded) {
+        deg = home_degree();
+        pad_retarget();
+    }
     for (l = 0; l < EN_NLOOP; l++) {
         loop_regrow(l);
         loop_rest[l] = 0;
     }
-    deg = 0;
-    pad_retarget();
+    if (!seeded) {
+        deg = 0;
+        pad_retarget();
+    }
     pad_handoff();
     bass_to(chord_pcs[0]);
     bass.rest = 0;
@@ -1748,6 +1925,7 @@ static void regrow(void)                        /* a new piece: fresh loops, hom
     drums_pattern();
     drift_reset();
     change_pending = 0;
+    sil_reset();
 }
 
 static void notes_off(void)
@@ -1777,6 +1955,7 @@ static void quiet(void)
     for (i = 0; i < N_BIRD; i++)
         bird[i].on = 0;
     ev_all_off(0xffu);                   /* the event engine, too */
+    sil_reset();
     notes_off();
 }
 
@@ -1789,6 +1968,8 @@ void en_init(void)
     gen_route_init();
     gen_org_defaults();
     gen_usb_channels_load();
+    for (i = 0; i < NBELL; i++)
+        bell[i].on = 0;
     for (i = 0; i < EV_NVOICE; i++)
         evv[i].on = 0;
     reply_midi_reset();
@@ -1870,6 +2051,7 @@ void en_init(void)
     arc_left = 0;
     head_left = 0;
     pad_gain = 0.0f;
+    sil_reset();
     for (i = 0; i < P_NPARAMS; i++)
         apply(i, PARAMS[i].def);
     pool_set(EN_MODE_POOL[par[P_MODE]]);
@@ -1932,6 +2114,7 @@ static void play_stop(void)
     pad_gate = 0.0f;
     if (!en_ext)
         midi(0xFC, 0, 0);
+    sil_reset();
     notes_off();
 }
 
@@ -1995,6 +2178,7 @@ static void drain(void)
 /* --------------------------------------------------------------- render --- */
 #define BLK 256
 static float mixl[BLK], mixr[BLK], rsend[BLK], esend[BLK];
+static float dmixl[BLK], dmixr[BLK], drsend[BLK], desend[BLK];   /* the drone, kept apart for silences */
 
 static void render_events(uint32_t n)
 {
@@ -2272,10 +2456,10 @@ static void render_drone(uint32_t n)
                 lp[i] += (w - lp[i]) * lp_a;
                 w = lp[i] * amp * base * (i == 0 ? shape0 : shape1);
                 if (i == 0)
-                    mixl[j] += w;
+                    dmixl[j] += w;
                 else
-                    mixr[j] += w;
-                rsend[j] += w * 0.35f;
+                    dmixr[j] += w;
+                drsend[j] += w * 0.35f;
             }
         }
     }
@@ -2289,10 +2473,10 @@ static void render_drone(uint32_t n)
                 continue;
             for (j = 0; j < n; j++) {
                 float x = sine(v->ph) * v->env * v->amp * bbase;
-                mixl[j] += x * v->gl;
-                mixr[j] += x * v->gr;
-                rsend[j] += x * 0.35f;
-                esend[j] += x * 0.15f;
+                dmixl[j] += x * v->gl;
+                dmixr[j] += x * v->gr;
+                drsend[j] += x * 0.35f;
+                desend[j] += x * 0.15f;
                 v->ph += v->inc;
                 if (v->ph >= 1.0f)
                     v->ph -= 1.0f;
@@ -2322,10 +2506,10 @@ static void render_drone(uint32_t n)
             float x = (sine(ph0) * v->a0 + sine(ph1) * v->a1) * v->lfo_amp;
             lp += (x - lp) * drone_alpha;
             x = lp * g;
-            mixl[j] += x * v->gl;
-            mixr[j] += x * v->gr;
-            rsend[j] += x * 0.55f;
-            esend[j] += x * 0.20f;
+            dmixl[j] += x * v->gl;
+            dmixr[j] += x * v->gr;
+            drsend[j] += x * 0.55f;
+            desend[j] += x * 0.20f;
             ph0 += v->inc[0];
             ph1 += v->inc[1];
             if (ph0 >= 1.0f) ph0 -= 1.0f;
@@ -2642,6 +2826,8 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     const int vcf_on = vc_cut < 0.9999f || vc_res > 0.001f || vc_depth > 0.001f;   /* off at its defaults */
     for (j = 0; j < n; j++)
         mixl[j] = mixr[j] = rsend[j] = esend[j] = 0.0f;
+    for (j = 0; j < n; j++)
+        dmixl[j] = dmixr[j] = drsend[j] = desend[j] = 0.0f;
     render_pad(n);
     render_bass(n);
     render_bells(n);
@@ -2650,10 +2836,14 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     render_drone(n);
     for (j = 0; j < n; j++) {
         float wl, wr, l, r, el, er, xl, xr;
-        echoes(esend[j] * eg, &el, &er, &xl, &xr);
-        reverb((rsend[j] * rg + (el + er + xl + xr) * 0.35f * rev_send) * 0.8f, &wl, &wr);
-        l = (mixl[j] + 0.75f * el + 0.3f * xl + 1.3f * wl) * 0.36f * gain;
-        r = (mixr[j] + 0.75f * er + 0.3f * xr + 1.3f * wr) * 0.36f * gain;
+        const float og = sil_gain, dg = sil_drone_gain;
+        const float wg = par[P_DRONE] > 0 ? 1.0f : og;   /* with a drone on, its wet tail stays too */
+        float es = esend[j] * og + desend[j] * dg;
+        float rs = rsend[j] * og + drsend[j] * dg;
+        echoes(es * eg, &el, &er, &xl, &xr);
+        reverb((rs * rg + (el + er + xl + xr) * 0.35f * rev_send) * 0.8f, &wl, &wr);
+        l = (mixl[j] * og + dmixl[j] * dg + (0.75f * el + 0.3f * xl + 1.3f * wl) * wg) * 0.36f * gain;
+        r = (mixr[j] * og + dmixr[j] * dg + (0.75f * er + 0.3f * xr + 1.3f * wr) * wg) * 0.36f * gain;
         if (vcf_on) {
             if (!(j & 31u)) {                    /* every 32 samples: the cutoff, resonance, the sweep */
                 float f = 300.0f * fm_exp2f(6.8f * vc_cut);
@@ -2717,10 +2907,12 @@ static void infl_publish(void)                   /* once a chunk: measure, and e
     }
 }
 
+float en_silence_gain(void) { return sil_gain; }
+float en_silence_drone_gain(void) { return sil_drone_gain; }
 float en_infl(org_id_t og) { return (og < N_ORG) ? infl_in[og] : 0.0f; }
 float en_infl_sig(org_id_t og) { return (og < N_ORG) ? infl_sig[og] : 0.0f; }
 float en_pan(org_id_t og) { return (og < N_ORG) ? pans[og].v : 0.0f; }
-float en_drone_level(void) { return drone_vol * drone_gate; }
+float en_drone_level(void) { return drone_vol * drone_gate * sil_drone_gain; }
 float en_drone_note(int i) { return (i >= 0 && i < N_DRONE) ? drone[i].note : 0.0f; }
 int en_drone_bird_voices(void)
 {
@@ -2744,6 +2936,7 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
     tend_step(n);
     pan_step(n);
     drone_control(n);
+    silence_control(n);
     infl_publish();
     for (i = 0; i < N_ORG; i++) {               /* the legacy gate: a quick, click-free fade */
         float tgt = gen_legacy_on((org_id_t)i) ? 1.0f : 0.0f;

@@ -65,6 +65,7 @@ enum {
     P_PWIDTH,                                         /* the pad's detune width (unison) */
     P_VCUT, P_VRES, P_VLFO, P_VDEPTH,                 /* the master filter: cutoff, resonance, sweep */
     P_HARM, P_VOICE,                                  /* the harmony: the chord's colour, the pad's register */
+    P_SILENCE,                                        /* the whole mix fades to silence, holds, returns */
     P_NPARAMS
 };
 typedef struct {
@@ -83,6 +84,8 @@ void en_next(void);                            /* the next chord: on the next ba
 void en_freeze(int on);
 void en_seed(uint32_t s);                      /* stir some entropy into the generators */
 void en_reseed(uint32_t s);                    /* a fixed, reproducible state (a seed replays the garden) */
+float en_silence_gain(void);                    /* the silence fade's output gain, 1 = clear, 0 = silent (for tests) */
+float en_silence_drone_gain(void);              /* the drone's gain during a silence: 1 normally, 0.5 in the hold (for tests) */
 float en_infl(org_id_t org);                   /* the influence an organism currently feels (smoothed) */
 float en_infl_sig(org_id_t org);               /* the activity it broadcasts (its recent sound) */
 int en_ev_voices(void);                        /* voices sounding in the event engine (for tests) */

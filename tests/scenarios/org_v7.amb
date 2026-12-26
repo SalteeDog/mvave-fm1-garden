@@ -1,12 +1,12 @@
 # a format-7 project (before stereo spread/drift) loads its settings, gardens and interactions; the new
-# pan fields get their defaults, the drone comes from the piece's recipe, and a save upgrades it to format 13.
+# pan fields get their defaults, the drone comes from the piece's recipe, and a save upgrades it to format 14.
 wait 3300
 turn PRESET 4
 expect piece 4
 storev7 44
 reboot
 wait 3300
-expect format 13
+expect format 14
 expect piece 4
 expect par0 44
 expect drone 40
@@ -19,7 +19,7 @@ expect ixstr2 25
 tap SAVE
 reboot
 wait 3300
-expect format 13
+expect format 14
 expect par0 44
 expect orgspan 100
 shot org_v7.png

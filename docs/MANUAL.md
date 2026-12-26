@@ -98,9 +98,12 @@ Aspen Breeze starts from AMB-1's four layers, pieces, scale, effects and screen 
 - **New pieces and the Landscape page.** The Garden page is now **Landscape**, and the eight factory
   pieces are new: Immortality, Nostalgia, Identity, Mirror, Stalker, Coast, Slowness and 50 Miles,
   ranging from dark to soothing to uplifting.
+- **A composer.** The **Compose** page builds a piece from a few simple choices: mood, speed, key,
+  layers, drone dial and texture, and silences. **Create** puts it into the current piece, saved with
+  everything else, and it replays identically from its seed.
 - **Everything is saved.** A save includes the organisms' behaviour, routing, channels, clocks, seeds
-  and stereo places, the interaction matrix and the new layers, as well as the original knobs and
-  scale.
+  and stereo places, the interaction matrix, the new layers and the composer's Silence setting, as
+  well as the original knobs and scale.
 
 ---
 
@@ -180,7 +183,7 @@ A key, a knob or another button puts the card away, and letting go does nothing 
 - On the left are the five layers' levels as they sound: pad, bells, bass, pulse and drone.
 - On the right are the three pulse rings: the thump (16 steps), the closed hat (12) and the open
   hat (7). The hits fade while the pulse sits a few bars out.
-- At the bottom are the page's name and thirteen dots, one for each page, then its four values, one
+- At the bottom are the page's name and sixteen dots, one for each page, then its four values, one
   for each knob. Each value has a dial (or, for a switch, its positions). The one you're turning
   lights up.
 
@@ -251,7 +254,8 @@ uplifting, and several pieces bring in the Drone and Event Tones layers.
 Each of the four organisms has its own page and its own button, with four values on KNOB 1–4. On the
 layer pages KNOB 1 is the layer's level (the Drone's Sound bank puts its Sound selector there). Turn
 SELECT to step through the pages in this order: Landscape, Drone, Pad, Bells, Bass, Pulse, Space, Setup,
-then the garden's Layer Engine, Layer Engine 2, Matrix, Clock, Event Tones, Filter and Chord pages.
+then the garden's Layer Engine, Layer Engine 2, Matrix, Clock, Event Tones, Filter, Chord and Compose
+pages.
 Drone, Event Tones and the last seven have no button of their own: press SEL from a sound page other than
 Drone to jump to Layer Engine, or keep turning SELECT. SEL + SELECT opens a page menu for any page if
 you'd rather jump than step.
@@ -450,6 +454,29 @@ or 7ths in the bigger scales); rising, the fourth voice trades the 7th for the 9
 **Voicing** moves the pad's register in semitones, down to −12 and up to +12 from its usual place:
 lower makes the pad heavier, higher airier. Both are in the piece.
 
+### Compose: build a piece
+
+The **Compose** page is a small wizard for a user-defined ambient piece. **KNOB 1** selects one of
+its twelve fields, **KNOB 2** sets that field's value, and **SELECT** moves between pages as usual.
+The page lists all the fields:
+
+- **Mood** (Uplifted, Calm, Warm, Reflective, Melancholy or Mysterious) sets the mode, brightness and
+  register; **Second** adds a second mood, averaging brightness and tempo while the primary keeps the
+  mode and register. Choose None for a single mood.
+- **Speed** sets the tempo within the mood's range and scales note density and chord change.
+- **Root** picks the key, or Auto for a seed-chosen root.
+- **Drone** turns the drone layer on, **Drone dial** sets its level and texture depth, and **Texture**
+  chooses Wind, Surf or Birds.
+- **Pad**, **Bass** and **Beat** switch those layers on or off; **Bells** chooses Off, Bell, Glass,
+  Wood, Pluck or Vibes. At least one of the layers (or the drone) must be on.
+- **Silence** (Off or On) makes the mix fade out for ten seconds, hold for ten, and fade back in, at
+  random intervals of three to six minutes, never more than once in three minutes. If the drone is on,
+  it is not silenced: its level halves during the silence and returns to its setting afterwards.
+
+On the last field (Silence), tap SEL (or hold it) to **Create**. The generated piece replaces the contents of the
+current piece, is saved, and keeps the current piece's name. It replays identically from its seed; the
+composer's inputs themselves are not stored, so opening Compose again starts fresh.
+
 ## 9. MIDI
 
 MIDI comes in over USB and the TRS jack, and goes out over USB.
@@ -484,7 +511,8 @@ never sees it.
 
 Aspen Breeze keeps all eight pieces in the FM-1's memory, each as you left it: the knobs, the scale,
 the tempo, the organisms' behaviour, routing, USB channels, clocks, seeds and stereo places, the
-interaction matrix, the pad's sound and the bells' octave, plus Tune, MIDI out and Lights.
+interaction matrix, the pad's sound, the bells' octave and the composer's Silence setting, plus
+Tune, MIDI out and Lights.
 
 - Aspen Breeze saves by itself a few seconds after a change, but only while it rests. Writing to the
   memory interrupts the sound for a moment, so it never saves while the garden grows. A dot at the
@@ -618,6 +646,7 @@ The defaults are Immortality's; each piece has its own.
 | Chord | Harmony | 0–100 | 0 |
 | Chord | Voicing | −12 – +12 semitones | 0 |
 | ALGORITHM | Mode | 8 modes, or Custom | Dorian |
+| Compose | Silence | Off, On | Off |
 
 Drone Texture: 0 is a clean bed; 100 is strong detune plus the selected noise texture (Surf, Wind or Birds).
 
