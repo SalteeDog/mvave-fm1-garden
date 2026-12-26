@@ -52,13 +52,13 @@ updater, M-UPGRADE, works too.
 
 <details><summary>Install from the command line</summary>
 
-Download the firmware file (for example `aspen-0.9.11.fwsc`) from the
+Download the firmware file (for example `aspen-0.9.12.fwsc`) from the
 [releases page](https://github.com/SalteeDog/mvave-fm1-garden/releases), get the Aspen Breeze source from GitHub
 (`git clone --recursive --branch generative-instrument https://github.com/SalteeDog/mvave-fm1-garden`), install Python 3 with
 `pip3 install mido python-rtmidi`, and run:
 
 ```
-python3 base/tools/fm1_install.py aspen-0.9.11.fwsc
+python3 base/tools/fm1_install.py aspen-0.9.12.fwsc
 ```
 
 </details>
@@ -66,6 +66,32 @@ python3 base/tools/fm1_install.py aspen-0.9.11.fwsc
 ---
 
 ## 2. What's new in Aspen Breeze
+
+### 0.9.12
+
+- **Compose: build your own piece.** The new **Compose** page turns a few simple choices into a
+  complete piece. **KNOB 1** selects one of twelve fields and **KNOB 2** sets its value; **SELECT**
+  moves between pages as usual. The fields are:
+  - **Mood** (Uplifted, Calm, Warm, Reflective, Melancholy or Mysterious) and an optional **Second**
+    mood, which averages brightness and tempo while the primary keeps the mode and register.
+  - **Speed**, which sets the tempo within the mood's range and scales note density and chord change.
+  - **Root** (a key or Auto), **Drone** on/off, **Drone dial** and **Texture** (Wind, Surf or Birds).
+  - **Pad**, **Bass**, **Beat** and **Bells** layers, with **Bells** choosing Off, Bell, Glass, Wood,
+    Pluck or Vibes. At least one layer (or the drone) must be on.
+  - **Silence** on/off.
+- **Create and replay.** On the last field (Silence), tap or hold **SEL** to **Create**. The piece
+  replaces the current piece, keeps its name, is saved with everything else, and replays identically
+  from its seed. The composer inputs themselves are not stored; opening Compose again starts fresh.
+- **Silences.** When a piece has **Silence** on, the mix fades out over ten seconds, holds for ten and
+  fades back in, at random intervals of three to six minutes (never more than once in three minutes).
+  If the **Drone** is on, it is not silenced: it gradually drops to **50% volume** for the hold and
+  returns to its setting at the end.
+- **Web emulator composer.** The browser emulator has the same Compose panel, Bell voice choice and
+  drone-during-silence behavior, and its standalone web app has the same composer.
+- **Projects save as format 14.** Older saved projects load with **Silence** off in every piece;
+  existing pieces, seeds and settings are preserved.
+
+### Earlier additions
 
 Aspen Breeze starts from AMB-1's four layers, pieces, scale, effects and screen reader. It adds:
 
@@ -98,12 +124,9 @@ Aspen Breeze starts from AMB-1's four layers, pieces, scale, effects and screen 
 - **New pieces and the Landscape page.** The Garden page is now **Landscape**, and the eight factory
   pieces are new: Immortality, Nostalgia, Identity, Mirror, Stalker, Coast, Slowness and 50 Miles,
   ranging from dark to soothing to uplifting.
-- **A composer.** The **Compose** page builds a piece from a few simple choices: mood, speed, key,
-  layers, drone dial and texture, and silences. **Create** puts it into the current piece, saved with
-  everything else, and it replays identically from its seed.
 - **Everything is saved.** A save includes the organisms' behaviour, routing, channels, clocks, seeds
-  and stereo places, the interaction matrix, the new layers and the composer's Silence setting, as
-  well as the original knobs and scale.
+  and stereo places, the interaction matrix and the new layers, as well as the original knobs and
+  scale.
 
 ---
 

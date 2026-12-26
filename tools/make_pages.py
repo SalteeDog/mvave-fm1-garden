@@ -145,6 +145,7 @@ evolve.</p>
   <li>Define relationships in the Matrix.</li>
   <li>Control the Event Engine's clock divisions and transport behaviour.</li>
   <li>Route events to the original layers, the Event Engine or USB MIDI.</li>
+  <li>Build a piece on the Compose page from a mood, speed, key, textures, Bell voice and silences.</li>
 </ul>
 <p>The eight factory pieces provide different starting points, but each remembers your changes.</p>
 
