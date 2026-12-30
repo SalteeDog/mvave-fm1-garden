@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 Charles Vestal */
+ * Copyright (C) 2026 Kieran Walsh */
 /* GARDEN organisms: the live per-organism behaviour and routing. The generators' decision code lives with
  * the engine (dsp/amb.c), which reads these; this file owns the state and its ranges. Real-time safe. */
 #include <stdint.h>
@@ -122,6 +122,19 @@ void gen_org_seed_set(org_id_t org, uint32_t s)
 {
     if (org < N_ORG)
         orgs.seed[org] = s;             /* 0: unseeded, the shared stream (the engine falls back safely) */
+}
+
+uint32_t gen_piece_seed(void)
+{
+    static const uint32_t M[N_ORG] = {1u, 2654435761u, 2246822519u, 3266489917u};
+    int o;
+    uint32_t s = 0;
+    for (o = 0; o < N_ORG; o++) {
+        if (!orgs.seed[o])
+            return 0;
+        s ^= orgs.seed[o] * M[o];
+    }
+    return s ? s : 1u;
 }
 
 void gen_org_load(const org_param_t *par, const uint32_t *seed)

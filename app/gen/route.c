@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 Charles Vestal */
+ * Copyright (C) 2026 Kieran Walsh */
 /* GARDEN routing: destinations and independent USB note lifecycle. See route.h.
  *
  * route.c is pure and platform-free: it decides *where* an event goes, publishes it to the event bus and

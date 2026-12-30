@@ -113,8 +113,8 @@ static void replay(uint32_t alt)
     run(0.01f);
 }
 
-/* a composed piece as project_compose puts it into play: the slot applied, the shared stream reseeded,
- * the garden regrown */
+/* a composed piece as project_compose puts it into play: the slot applied and the garden regrown from
+ * its own seeds */
 static slot_t comp_slot;
 static int compose_apply(const user_def_t *d)
 {
@@ -130,7 +130,6 @@ static int compose_apply(const user_def_t *d)
     gen_org_load(comp_slot.org, comp_slot.org_seed);
     gen_usb_channels_load();
     gen_ix_load(comp_slot.ix);
-    en_reseed(d->seed);
     en_regrow();
     run(0.02f);
     en_play(1);
@@ -811,6 +810,7 @@ int main(void)
         int k;
         d.seed = 0x13572468u;
         CHECK(compose_apply(&d) == 0, "compose def");
+        en_seed(0x1111u);                        /* pressing PLAY's clock stir must not alter a fixed seed */
         run(30.0f);
         memcpy(loops1, (const void *)en_loop_note, sizeof loops1);
         memcpy(pat1, (const void *)en_drum_pat, sizeof pat1);
@@ -820,6 +820,7 @@ int main(void)
         memcpy(dpos1, (const void *)en_drum_pos, sizeof dpos1);
         bars1 = en_bars;
         CHECK(compose_apply(&d) == 0, "compose def again");
+        en_seed(0x2222u);
         run(30.0f);
         CHECK(memcmp(loops1, (const void *)en_loop_note, sizeof loops1) == 0, "composed replay: loops");
         CHECK(memcmp(pat1, (const void *)en_drum_pat, sizeof pat1) == 0, "composed replay: pulse patterns");

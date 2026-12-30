@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 Charles Vestal */
+ * Copyright (C) 2026 Kieran Walsh */
 /* GARDEN environment: the shared musical context organisms read (tempo, root, scale, current chord,
  * global density/energy). A single instance kept by the engine (dsp/amb.c), refreshed at the start of each
  * audio block; organisms (and the router) read it but do not write it. Real-time safe: plain values. */

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 Charles Vestal */
+ * Copyright (C) 2026 Kieran Walsh */
 /* GARDEN routing: an event's destinations, and the independent note lifecycle that keeps USB MIDI correct.
  *
  * Two jobs, kept deliberately thin:

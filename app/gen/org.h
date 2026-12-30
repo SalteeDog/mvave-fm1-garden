@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 Charles Vestal */
+ * Copyright (C) 2026 Kieran Walsh */
 /* GARDEN organisms: identity, per-organism behaviour and the abstract event an organism emits. This is the
  * decoupling layer the feature spec asks for: an organism makes a musical decision and publishes an *event*;
  * a destination (a legacy sound engine, the additive event engine, a USB MIDI receiver) turns that event into
@@ -118,6 +118,7 @@ const char *gen_org_name(org_id_t org);         /* "Pad", "Bells", "Bass", "Puls
 const char *gen_bell_voice_name(int voice);     /* "Bell", "Glass", "Wood", ... */
 uint32_t gen_org_seed(org_id_t org);            /* its reproducible seed (0 while unset) */
 void gen_org_seed_set(org_id_t org, uint32_t s);/* 0 clears: the shared stream */
+uint32_t gen_piece_seed(void);                   /* the shared seed of a user piece (all four seeds set), else 0 */
 /* the whole garden, for the project (app.h): load from / store into a saved record */
 void gen_org_load(const org_param_t *par, const uint32_t *seed);
 void gen_org_store(org_param_t *par, uint32_t *seed);

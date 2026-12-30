@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 Charles Vestal */
+ * Copyright (C) 2026 Kieran Walsh */
 /* User-defined ambient pieces: a small non-musical definition (moods, speed, key, layers, texture,
  * silences, seed) becomes a complete slot_t through gen_user_piece(). Pure and host-testable: no
  * allocation, no libm, fixed tables. The generator is a recipe source, not a ninth piece. */

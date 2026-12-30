@@ -430,7 +430,7 @@ static uint8_t mem_pick(org_id_t og)            /* a remembered note, 0 if the m
         return 0;
     n = n < EN_MEM ? n : EN_MEM;
     x = mem_note[og][(org_rnd(og) >> 8) % n];
-    return x ? x : 1;                            /* 0 is the empty/of-the-chord marker; a real note stays above */
+    return x;                                    /* 0 is the chord's root, a real bell note too */
 }
 
 /* GARDEN Phase 2 tendencies: each organism's slow disposition toward action (0 shy .. 1 bold; 0.5 the
@@ -1168,8 +1168,7 @@ static int home_degree(void)
     idx = mode_ident_index();
     if (idx < 0)
         return 0;
-    s = gen_org_seed(ORG_PAD) ^ (gen_org_seed(ORG_BELLS) * 2654435761u) ^
-        (gen_org_seed(ORG_BASS) * 2246822519u) ^ (gen_org_seed(ORG_PULSE) * 3266489917u);
+    s = gen_piece_seed();
     if (par[P_MODE] == MODE_IONIAN) {           /* both the 3rd and the 7th in the chord */
         valid[0] = 0;
         valid[1] = 2;
@@ -1902,6 +1901,8 @@ static void regrow(void)                        /* a new piece: fresh loops, hom
 {
     int l, seeded = user_seeded();
     org_streams();                             /* pick up the piece's seeds before growing its phrases */
+    if (seeded)
+        rng = gen_piece_seed();                /* a composed piece's shared stream replays from its seeds */
     for (l = 0; l < N_ORG; l++)
         mem_clear((org_id_t)l);                /* a new piece: nothing remembered, a new key's phrases */
     pulse_last_dir = 0;
@@ -2145,9 +2146,11 @@ static void drain(void)
             break;
         case C_FREEZE: en_frozen = (uint8_t)(a != 0); break;
         case C_SEED:
-            rng ^= (uint32_t)(b & 0xFFFF) * 2654435761u;
-            if (!rng)
-                rng = 1u;
+            if (!user_seeded()) {               /* a composed piece replays from its stored seeds */
+                rng ^= (uint32_t)(b & 0xFFFF) * 2654435761u;
+                if (!rng)
+                    rng = 1u;
+            }
             break;
         case C_RESED:                           /* a fixed, reproducible state: the whole stream */
             rng = (uint32_t)(a & 0xFFFF) << 16 | (uint32_t)b;

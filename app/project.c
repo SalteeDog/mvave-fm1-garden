@@ -770,7 +770,7 @@ int project_compose(const user_def_t *d, int slot)
     proj.slot[slot] = s;
     proj.piece = (uint8_t)slot;
     take(&proj.slot[slot]);
-    en_reseed(d->seed);
+    en_reseed(gen_piece_seed());
     project_apply();
     en_regrow();
     return 0;

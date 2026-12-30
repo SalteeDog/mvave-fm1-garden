@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 Charles Vestal */
+ * Copyright (C) 2026 Kieran Walsh */
 /* GARDEN event bus and peer history. A bounded, audio-thread-only ring of the events organisms emit, plus
  * each organism's short memory of what it last sounded (used by the interaction modes and synchronize/
  * respond). Platform- and DSP-free, real-time safe: fixed arrays, no allocation.

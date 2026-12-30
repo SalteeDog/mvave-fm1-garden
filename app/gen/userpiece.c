@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 Charles Vestal */
+ * Copyright (C) 2026 Kieran Walsh */
 /* User-defined ambient pieces: the definition -> slot_t mapping. Real-time safe and deterministic: no
  * allocation, no libm, and every derived value comes from the definition and seed. */
 #include "userpiece.h"
